@@ -81,7 +81,7 @@ private class SCOEntradaLeadTest {
       LastName = 'Lead ' + chave,
       Company = 'Empresa ' + chave + ' Ltda',
       Email = email,
-      LeadSource = 'Indicacao',
+      LeadSource = 'Lista_Outbound',
       Status = 'Novo'
     );
   }
@@ -255,7 +255,7 @@ private class SCOEntradaLeadTest {
         LastName = 'Segundo',
         Company = 'Organizacao Zulu SA',
         Email = 'unidade.t6@scoteste.invalid',
-        LeadSource = 'Indicacao',
+        LeadSource = 'Lista_Outbound',
         Unidade_Origem__c = 'SCO'
       );
 
