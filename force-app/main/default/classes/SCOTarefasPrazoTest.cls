@@ -27,6 +27,13 @@ private class SCOTarefasPrazoTest {
           psas.add(new PermissionSetAssignment(AssigneeId = u.Id, PermissionSetId = ps.Id));
         }
       }
+      // O usuário que roda o teste (admin) não tem FLS nos campos SCO: por
+      // convenção, a FLS de campo de BU fica só no PS da BU. Sem ela, o SOQL de
+      // verificação acusa "No such column". Recebe o mesmo PS, só no teste.
+      Id psSco = [SELECT Id FROM PermissionSet WHERE Name = 'PS_SCO_Comercial'].Id;
+      if ([SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :UserInfo.getUserId() AND PermissionSetId = :psSco] == 0) {
+        psas.add(new PermissionSetAssignment(AssigneeId = UserInfo.getUserId(), PermissionSetId = psSco));
+      }
       insert psas;
     }
   }
@@ -205,13 +212,15 @@ private class SCOTarefasPrazoTest {
       update new Lead(Id = l.Id, Status = 'Em contato');
     }
     Datetime depois = Datetime.now();
-    update new Lead(
-      Id = l.Id,
-      Status = 'Em nutrição',
-      SCO_Motivo_Nutricao__c = 'Sem retorno',
-      SCO_Data_Retomada__c = Date.today().addDays(30)
-    );
-    update new Lead(Id = l.Id, Status = 'Em contato');
+    System.runAs(a) {
+      update new Lead(
+        Id = l.Id,
+        Status = 'Em nutrição',
+        SCO_Motivo_Nutricao__c = 'Sem retorno',
+        SCO_Data_Retomada__c = Date.today().addDays(30)
+      );
+      update new Lead(Id = l.Id, Status = 'Em contato');
+    }
     Test.stopTest();
 
     List<Task> ts = tarefas(l.Id, TIPO_AGENDAR);
@@ -317,7 +326,8 @@ private class SCOTarefasPrazoTest {
       LastName = 'T12144 Lead SOL',
       Company = 'T12144 Empresa SOL',
       LeadSource = 'Pago',
-      Status = 'Recebido - MQL'
+      Status = 'Recebido - MQL',
+      CNPJ__c = '11222333000181'
     );
     insert l;
 
@@ -341,17 +351,18 @@ private class SCOTarefasPrazoTest {
     for (Integer i = 0; i < 200; i++) {
       Lead l = novoLeadSco('Lista_Outbound', 'Novo');
       l.LastName = 'T12144 Lead ' + i;
-      l.OwnerId = a.Id;
       ls.add(l);
     }
-    insert ls;
-    for (Lead l : ls) {
-      l.Status = 'Em contato';
-    }
+    System.runAs(a) {
+      insert ls;
+      for (Lead l : ls) {
+        l.Status = 'Em contato';
+      }
 
-    Test.startTest();
-    update ls;
-    Test.stopTest();
+      Test.startTest();
+      update ls;
+      Test.stopTest();
+    }
 
     Assert.areEqual(
       200,
