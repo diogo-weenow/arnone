@@ -91,10 +91,20 @@ private class SCOTarefasPrazoTest {
     return Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get(devName).getRecordTypeId();
   }
 
-  /** Rodízio determinístico: grupo de teste e ponteiro ativo (estado SCO_BDR do 12157). */
+  /** Rodízio determinístico: grupo de teste e estado SCO_BDR ativo, em vigência desde ontem (12157). */
   private static void rodizioCom(String grupo) {
+    rodizioCom(grupo, System.now().addDays(-1));
+  }
+
+  private static void rodizioCom(String grupo, Datetime inicioVigencia) {
     SCORodizioService.grupoOverride = grupo;
-    insert new SOL_Distribuicao_Estado__c(Name = 'SCO_BDR', Chave__c = 'SCO_BDR', Ativo__c = true, Total_Distribuido__c = 0);
+    insert new SOL_Distribuicao_Estado__c(
+      Name = 'SCO_BDR',
+      Chave__c = 'SCO_BDR',
+      Ativo__c = true,
+      Total_Distribuido__c = 0,
+      Inicio_Vigencia__c = inicioVigencia
+    );
   }
 
   private static Lead ler(Id leadId) {
@@ -249,14 +259,17 @@ private class SCOTarefasPrazoTest {
     Assert.areEqual(b.Id, ts[0].OwnerId, 'T5: dono = BDR que assumiu.');
   }
 
-  // T5b. Lead "Pago" anterior à vigência (SCO_Distribuicao__c vazio) com troca de dono: nenhuma tarefa.
+  // T5b. Lead "Pago" anterior à vigência do rodízio (SCO_Distribuicao__c vazio)
+  //      com troca de dono: nenhuma tarefa. Mesmo padrão do SCODistribuicaoLeadTest
+  //      (T16): vigência no futuro, então o Lead criado agora é "anterior" a ela.
   @IsTest
-  static void t5bLeadAntigoNaoGera() {
-    rodizioCom(GRUPO_VAZIO);
+  static void t5bLeadAnteriorAVigenciaNaoGera() {
+    rodizioCom(GRUPO_SO_B, System.now().addDays(1));
     User a = usuario('bdra');
     Lead l = criarComo(a, novoLeadSco('Pago', 'Novo'));
-    // Mesmo padrão do SCODistribuicaoLeadTest (T16): simula Lead criado antes do deploy do 12157.
-    update new Lead(Id = l.Id, SCO_Distribuicao__c = null, OwnerId = a.Id);
+    Lead antes = ler(l.Id);
+    Assert.isNull(antes.SCO_Distribuicao__c, 'T5b: anterior à vigência, sem distribuição.');
+    Assert.areEqual(a.Id, antes.OwnerId, 'T5b: fica com quem cadastrou.');
 
     Test.startTest();
     update new Lead(Id = l.Id, OwnerId = usuario('bdrb').Id);
