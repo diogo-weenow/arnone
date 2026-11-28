@@ -286,6 +286,11 @@ private class SCODistribuicaoLeadTest {
     List<User> b = bdrs();
     ponteiro(b[0].Id, true);
     Lead l = novoLead('Pago', 6);
+    // A regra de atribuição manda para a fila e a plataforma troca o RT para o
+    // padrão da fila (vazio); com Unidade de origem SCO, o
+    // Lead_AfterCreate_DefinirUnidade devolve o RT SCO na mesma transação
+    // (é o canal real: formulário/integração). Ver pacote do 12157.
+    l.Unidade_Origem__c = 'SCO';
     Database.DMLOptions dmo = new Database.DMLOptions();
     dmo.assignmentRuleHeader.useDefaultRule = true;
     l.setOptions(dmo);
@@ -309,6 +314,11 @@ private class SCODistribuicaoLeadTest {
     List<User> b = bdrs();
     ponteiro(b[0].Id, true);
     Lead l = novoLead('Pago', 7);
+    // A regra de atribuição manda para a fila e a plataforma troca o RT para o
+    // padrão da fila (vazio); com Unidade de origem SCO, o
+    // Lead_AfterCreate_DefinirUnidade devolve o RT SCO na mesma transação
+    // (é o canal real: formulário/integração). Ver pacote do 12157.
+    l.Unidade_Origem__c = 'SCO';
     Database.DMLOptions dmo = new Database.DMLOptions();
     dmo.assignmentRuleHeader.useDefaultRule = true;
     l.setOptions(dmo);
@@ -320,7 +330,7 @@ private class SCODistribuicaoLeadTest {
     Test.stopTest();
 
     Lead d = ler(l.Id);
-    Assert.areEqual(b[1].Id, d.OwnerId, 'Assignment rule roda antes do flow after-save; o rodízio dá a palavra final.');
+    Assert.areEqual(b[1].Id, d.OwnerId, 'Depois da regra de atribuição, o rodízio dá a palavra final.');
     Assert.areEqual('Rodízio', d.SCO_Distribuicao__c, 'Resultado rodízio.');
   }
 
