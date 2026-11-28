@@ -4,6 +4,7 @@
         <members>SCOExecutivoResponsavelInvocable</members>
         <members>SCOExecutivoResponsavelService</members>
         <members>SCOExecutivoResponsavelTest</members>
+        <members>SCOFunilLeadTest</members>
         <name>ApexClass</name>
     </types>
     <types>
