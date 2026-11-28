@@ -4,9 +4,11 @@
  * SCO_Tarefa_Emitir_Proposta, a FLS dos campos novos por persona e o carimbo de
  * BU existente (Acesso_BU_Tarefa_Carimbar).
  *
- * Os Leads são criados por um BDR com papel Comercial_SCO e o dono é trocado
- * por DML: o Lead fica com quem cadastrou, sem interferência do rodízio
- * (CLICKUP-12157). As tarefas são sempre filtradas por SCO_Tipo_Tarefa__c. O
+ * Adendo (decisão 1b do PO): todo Lead SCO inbound passa pelo rodízio real do
+ * CLICKUP-12157, aqui determinístico com grupos de teste via
+ * SCORodizioService.grupoOverride. Leads que não tratam de "Primeiro contato"
+ * usam origem Lista_Outbound ("Fora do rodízio": ficam com quem cadastrou).
+ * As tarefas são sempre filtradas por SCO_Tipo_Tarefa__c. O
  * prazo esperado é recalculado pela própria SCOPrazoHorasUteisInvocable entre
  * os instantes anterior e posterior ao DML (o flow usa $Flow.CurrentDateTime).
  */
@@ -15,6 +17,9 @@ private class SCOTarefasPrazoTest {
   private static final String TIPO_PRIMEIRO = 'Primeiro contato';
   private static final String TIPO_AGENDAR = 'Agendamento de reunião';
   private static final String TIPO_PROPOSTA = 'Emissão de proposta';
+  private static final String GRUPO_SO_A = 'T12144_Rodizio_So_A';
+  private static final String GRUPO_SO_B = 'T12144_Rodizio_So_B';
+  private static final String GRUPO_VAZIO = 'T12144_Rodizio_Vazio';
 
   @TestSetup
   static void semear() {
@@ -35,6 +40,23 @@ private class SCOTarefasPrazoTest {
         psas.add(new PermissionSetAssignment(AssigneeId = UserInfo.getUserId(), PermissionSetId = psSco));
       }
       insert psas;
+
+      // Grupos de teste do rodízio (CLICKUP-12157), via SCORodizioService.grupoOverride:
+      // não dependem dos membros reais do SCO_Rodizio_BDR.
+      List<Group> gs = new List<Group>{
+        new Group(Name = 'T12144 So B', DeveloperName = GRUPO_SO_B, Type = 'Regular'),
+        new Group(Name = 'T12144 So A', DeveloperName = GRUPO_SO_A, Type = 'Regular'),
+        new Group(Name = 'T12144 Vazio', DeveloperName = GRUPO_VAZIO, Type = 'Regular')
+      };
+      insert gs;
+      Map<String, Id> porApelido = new Map<String, Id>();
+      for (User u : us) {
+        porApelido.put(u.LastName.removeStart('Sco '), u.Id);
+      }
+      insert new List<GroupMember>{
+        new GroupMember(GroupId = gs[0].Id, UserOrGroupId = porApelido.get('bdrb')),
+        new GroupMember(GroupId = gs[1].Id, UserOrGroupId = porApelido.get('bdra'))
+      };
     }
   }
 
@@ -67,6 +89,16 @@ private class SCOTarefasPrazoTest {
 
   private static Id rt(String devName) {
     return Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get(devName).getRecordTypeId();
+  }
+
+  /** Rodízio determinístico: grupo de teste e ponteiro ativo (estado SCO_BDR do 12157). */
+  private static void rodizioCom(String grupo) {
+    SCORodizioService.grupoOverride = grupo;
+    insert new SOL_Distribuicao_Estado__c(Name = 'SCO_BDR', Chave__c = 'SCO_BDR', Ativo__c = true, Total_Distribuido__c = 0);
+  }
+
+  private static Lead ler(Id leadId) {
+    return [SELECT Id, OwnerId, SCO_Distribuicao__c FROM Lead WHERE Id = :leadId];
   }
 
   private static Id filaSco() {
@@ -136,56 +168,76 @@ private class SCOTarefasPrazoTest {
 
   // ============================================================ Primeiro contato
 
-  // T1. BDR cadastra Lead "Pago": dono = criador, nenhuma tarefa.
-  // T2. Dono trocado para BDR B: 1 tarefa para B, com tipo, prazo e vencimento.
-  // T3. Segunda troca de dono: continua 1 tarefa.
+  // T1. BDR A cria Lead "Pago" -> o rodízio (grupo só com B) dá o Lead a B ->
+  //     1 tarefa para B, com tipo, prazo e vencimento.
+  // T3. Nova troca de dono: continua 1 tarefa (idempotência).
   // T14. A tarefa recebe BU_Atividade__c = SCO (carimbo existente).
   @IsTest
-  static void t1t2t3t14PrimeiroContato() {
+  static void t1t3t14RodizioDaAoBdrB() {
     User a = usuario('bdra');
     User b = usuario('bdrb');
-    User exec = usuario('exec');
-    Lead l = criarComo(a, novoLeadSco('Pago', 'Novo'));
-    Assert.areEqual(a.Id, [SELECT OwnerId FROM Lead WHERE Id = :l.Id].OwnerId, 'T1: Lead fica com quem cadastrou.');
-    Assert.areEqual(0, tarefas(l.Id, TIPO_PRIMEIRO).size(), 'T1: dono = criador não gera tarefa.');
-
+    rodizioCom(GRUPO_SO_B);
     Test.startTest();
     Datetime antes = Datetime.now();
-    update new Lead(Id = l.Id, OwnerId = b.Id);
+    Lead l = criarComo(a, novoLeadSco('Pago', 'Novo'));
     Datetime depois = Datetime.now();
+    Lead d = ler(l.Id);
+    Assert.areEqual(b.Id, d.OwnerId, 'T1: o rodízio dá o Lead a B.');
+    Assert.areEqual('Rodízio', d.SCO_Distribuicao__c, 'T1: distribuição "Rodízio".');
     List<Task> ts = tarefas(l.Id, TIPO_PRIMEIRO);
-    Assert.areEqual(1, ts.size(), 'T2: uma tarefa "Primeiro contato".');
+    Assert.areEqual(1, ts.size(), 'T1: uma tarefa "Primeiro contato".');
 
-    update new Lead(Id = l.Id, OwnerId = exec.Id);
+    update new Lead(Id = l.Id, OwnerId = usuario('exec').Id);
     Test.stopTest();
 
     Task t = ts[0];
-    Assert.areEqual(b.Id, t.OwnerId, 'T2: dono da tarefa = novo dono do Lead.');
-    Assert.areEqual('Primeiro contato', t.Subject, 'T2: Subject.');
-    Assert.areEqual(TIPO_PRIMEIRO, t.SCO_Tipo_Tarefa__c, 'T2: tipo.');
-    Assert.areEqual(l.Id, t.WhoId, 'T2: vinculada ao Lead.');
-    Assert.areEqual('Open', t.Status, 'T2: status padrão da org.');
+    Assert.areEqual(b.Id, t.OwnerId, 'T1: dono da tarefa = BDR sorteado.');
+    Assert.areEqual('Primeiro contato', t.Subject, 'T1: Subject.');
+    Assert.areEqual(TIPO_PRIMEIRO, t.SCO_Tipo_Tarefa__c, 'T1: tipo.');
+    Assert.areEqual(l.Id, t.WhoId, 'T1: vinculada ao Lead.');
+    Assert.areEqual('Open', t.Status, 'T1: status padrão da org.');
     assertPrazoNaJanela(t, antes, depois, 9);
     Assert.areEqual('SCO', t.BU_Atividade__c, 'T14: BU carimbada pelo Acesso_BU_Tarefa_Carimbar.');
-    Assert.areEqual(1, tarefas(l.Id, TIPO_PRIMEIRO).size(), 'T3: segunda troca de dono não duplica.');
+    Assert.areEqual(1, tarefas(l.Id, TIPO_PRIMEIRO).size(), 'T3: nova troca de dono não duplica.');
   }
 
-  // T4. Origem outbound com troca de dono: nenhuma tarefa.
+  // T2. Grupo só com A; A cria Lead "Pago" -> o rodízio devolve a A -> 1 tarefa para A.
+  @IsTest
+  static void t2RodizioDevolveAoCriador() {
+    User a = usuario('bdra');
+    rodizioCom(GRUPO_SO_A);
+    Test.startTest();
+    Lead l = criarComo(a, novoLeadSco('Pago', 'Novo'));
+    Test.stopTest();
+    Lead d = ler(l.Id);
+    Assert.areEqual(a.Id, d.OwnerId, 'T2: o rodízio devolve o Lead ao criador.');
+    Assert.areEqual('Rodízio', d.SCO_Distribuicao__c, 'T2: distribuição "Rodízio".');
+    List<Task> ts = tarefas(l.Id, TIPO_PRIMEIRO);
+    Assert.areEqual(1, ts.size(), 'T2: uma tarefa mesmo com dono = criador.');
+    Assert.areEqual(a.Id, ts[0].OwnerId, 'T2: tarefa para A.');
+  }
+
+  // T4. "Lista_Outbound" ("Fora do rodízio") com troca de dono: nenhuma tarefa.
   @IsTest
   static void t4OutboundNaoGera() {
+    rodizioCom(GRUPO_SO_B);
     Lead l = criarComo(usuario('bdra'), novoLeadSco('Lista_Outbound', 'Novo'));
+    Assert.areEqual('Fora do rodízio', ler(l.Id).SCO_Distribuicao__c, 'T4: outbound fica fora do rodízio.');
     Test.startTest();
     update new Lead(Id = l.Id, OwnerId = usuario('bdrb').Id);
     Test.stopTest();
     Assert.areEqual(0, tarefas(l.Id, TIPO_PRIMEIRO).size(), 'T4: outbound nunca gera "Primeiro contato".');
   }
 
-  // T5. Lead colocado na fila por update; BDR B assume: 1 tarefa para B.
+  // T5. Grupo vazio -> fila ("Contingência") sem tarefa; BDR B assume -> 1 tarefa para B.
   @IsTest
-  static void t5AssumirDaFila() {
+  static void t5ContingenciaDepoisAssume() {
     User b = usuario('bdrb');
+    rodizioCom(GRUPO_VAZIO);
     Lead l = criarComo(usuario('bdra'), novoLeadSco('Organico_Site', 'Novo'));
-    update new Lead(Id = l.Id, OwnerId = filaSco());
+    Lead d = ler(l.Id);
+    Assert.areEqual(filaSco(), d.OwnerId, 'T5: sem BDR no grupo, o Lead vai para a fila.');
+    Assert.areEqual('Contingência', d.SCO_Distribuicao__c, 'T5: distribuição "Contingência".');
     Assert.areEqual(0, tarefas(l.Id, TIPO_PRIMEIRO).size(), 'T5: Lead na fila não gera.');
 
     Test.startTest();
@@ -193,8 +245,25 @@ private class SCOTarefasPrazoTest {
     Test.stopTest();
 
     List<Task> ts = tarefas(l.Id, TIPO_PRIMEIRO);
-    Assert.areEqual(1, ts.size(), 'T5: BDR assume da fila gera 1 tarefa.');
+    Assert.areEqual(1, ts.size(), 'T5: BDR assume da fila e a tarefa nasce.');
     Assert.areEqual(b.Id, ts[0].OwnerId, 'T5: dono = BDR que assumiu.');
+  }
+
+  // T5b. Lead "Pago" anterior à vigência (SCO_Distribuicao__c vazio) com troca de dono: nenhuma tarefa.
+  @IsTest
+  static void t5bLeadAntigoNaoGera() {
+    rodizioCom(GRUPO_VAZIO);
+    User a = usuario('bdra');
+    Lead l = criarComo(a, novoLeadSco('Pago', 'Novo'));
+    // Mesmo padrão do SCODistribuicaoLeadTest (T16): simula Lead criado antes do deploy do 12157.
+    update new Lead(Id = l.Id, SCO_Distribuicao__c = null, OwnerId = a.Id);
+
+    Test.startTest();
+    update new Lead(Id = l.Id, OwnerId = usuario('bdrb').Id);
+    Test.stopTest();
+
+    Assert.isNull(ler(l.Id).SCO_Distribuicao__c, 'T5b: Lead antigo segue sem distribuição.');
+    Assert.areEqual(0, tarefas(l.Id, TIPO_PRIMEIRO).size(), 'T5b: Lead antigo não gera.');
   }
 
   // ============================================================ Agendar reunião
@@ -204,7 +273,7 @@ private class SCOTarefasPrazoTest {
   @IsTest
   static void t6t7AgendarReuniao() {
     User a = usuario('bdra');
-    Lead l = criarComo(a, novoLeadSco('Indicacao', 'Novo'));
+    Lead l = criarComo(a, novoLeadSco('Lista_Outbound', 'Novo'));
 
     Test.startTest();
     Datetime antes = Datetime.now();
@@ -231,12 +300,14 @@ private class SCOTarefasPrazoTest {
     Assert.areEqual('Em contato', [SELECT Status FROM Lead WHERE Id = :l.Id].Status, 'T7: Lead voltou a "Em contato".');
   }
 
-  // T8. Lead na fila entra em "Em contato": nenhuma tarefa; BDR assume: 1 tarefa.
+  // T8. Lead na fila por contingência entra em "Em contato": nenhuma "Agendar
+  //     reunião"; BDR assume: 1 tarefa.
   @IsTest
-  static void t8FilaEmContatoDepoisAssume() {
+  static void t8ContingenciaEmContatoDepoisAssume() {
     User b = usuario('bdrb');
-    Lead l = criarComo(usuario('bdra'), novoLeadSco('Lista_Outbound', 'Novo'));
-    update new Lead(Id = l.Id, OwnerId = filaSco());
+    rodizioCom(GRUPO_VAZIO);
+    Lead l = criarComo(usuario('bdra'), novoLeadSco('Pago', 'Novo'));
+    Assert.areEqual('Contingência', ler(l.Id).SCO_Distribuicao__c, 'T8: Lead em contingência.');
     update new Lead(Id = l.Id, Status = 'Em contato');
     Assert.areEqual(0, tarefas(l.Id, TIPO_AGENDAR).size(), 'T8: Lead em fila não gera.');
 
@@ -258,7 +329,7 @@ private class SCOTarefasPrazoTest {
   static void t9ConversaoComOportunidade() {
     User exec = usuario('exec');
     Date reuniao = Date.today().addDays(-3);
-    Lead l = novoLeadSco('Parceiro', 'Em contato');
+    Lead l = novoLeadSco('Lista_Outbound', 'Em contato');
     l.SCO_Data_Reuniao_Realizada__c = reuniao;
     criarComo(usuario('bdra'), l);
 
@@ -290,7 +361,7 @@ private class SCOTarefasPrazoTest {
   // T10. Conversão sem Oportunidade: nenhuma tarefa "Emissão de proposta".
   @IsTest
   static void t10ConversaoSemOportunidade() {
-    Lead l = novoLeadSco('Pago', 'Em contato');
+    Lead l = novoLeadSco('Lista_Outbound', 'Em contato');
     l.SCO_Data_Reuniao_Realizada__c = Date.today().addDays(-1);
     criarComo(usuario('bdra'), l);
 
@@ -305,7 +376,7 @@ private class SCOTarefasPrazoTest {
   // T11. Conversão com data da reunião vazia: prazo a partir da data da conversão.
   @IsTest
   static void t11ConversaoSemDataReuniao() {
-    Lead l = criarComo(usuario('bdra'), novoLeadSco('Pago', 'Em contato'));
+    Lead l = criarComo(usuario('bdra'), novoLeadSco('Lista_Outbound', 'Em contato'));
 
     Test.startTest();
     Database.LeadConvertResult r = converter(l.Id, usuario('exec').Id, false);
@@ -375,8 +446,8 @@ private class SCOTarefasPrazoTest {
   @IsTest
   static void personaLeSemEditar() {
     User b = usuario('bdrb');
+    rodizioCom(GRUPO_SO_B);
     Lead l = criarComo(usuario('bdra'), novoLeadSco('Pago', 'Novo'));
-    update new Lead(Id = l.Id, OwnerId = b.Id);
 
     System.runAs(b) {
       Assert.isTrue(Schema.SObjectType.Task.fields.SCO_Prazo__c.isAccessible(), 'BDR lê o Prazo.');
