@@ -172,15 +172,22 @@ private class SCOStatusAutomaticoLeadTest {
     }
   }
 
-  // T4. Tarefa cancelada não conta.
+  // T4. Tarefa não concluída atualizada (sem passar a Completed) não conta.
+  // "Cancelada" é exclusivo das tarefas de automação SOL (VR SOL de Task), então o
+  // cenário de não concluída usa a atualização de uma tarefa que segue aberta.
   @IsTest
-  static void t4TarefaCanceladaNaoMuda() {
+  static void t4TarefaAtualizadaSemConcluirNaoMuda() {
     System.runAs(bdr()) {
       Lead l = leadSco(NOVO);
+      Task t = tarefa(l.Id, 'Open', 'Call');
+      insert t;
       Test.startTest();
-      insert tarefa(l.Id, 'Cancelada', null);
+      t.Subject = 'Contato 12162 reagendado';
+      t.ActivityDate = Date.today().addDays(1);
+      t.Priority = 'High';
+      update t;
       Test.stopTest();
-      Assert.areEqual(NOVO, recarregar(l.Id).Status, 'Tarefa cancelada não muda o status.');
+      Assert.areEqual(NOVO, recarregar(l.Id).Status, 'Tarefa atualizada sem concluir não muda o status.');
     }
   }
 
@@ -266,16 +273,16 @@ private class SCOStatusAutomaticoLeadTest {
   @IsTest
   static void t10NutricaoEDesqualificadoNaoMudam() {
     System.runAs(bdr()) {
-      Lead nutricao = leadSco(NUTRICAO);
-      Lead desq = leadSco(DESQUALIFICADO);
+      Lead leadNutricao = leadSco(NUTRICAO);
+      Lead leadDesq = leadSco(DESQUALIFICADO);
       Test.startTest();
       insert new List<Event>{
-        evento(nutricao.Id, dezHoras(2)),
-        evento(desq.Id, dezHoras(2))
+        evento(leadNutricao.Id, dezHoras(2)),
+        evento(leadDesq.Id, dezHoras(2))
       };
       Test.stopTest();
-      Lead n = recarregar(nutricao.Id);
-      Lead d = recarregar(desq.Id);
+      Lead n = recarregar(leadNutricao.Id);
+      Lead d = recarregar(leadDesq.Id);
       Assert.areEqual(NUTRICAO, n.Status, 'Em nutrição não muda.');
       Assert.isNull(n.SCO_Data_Reuniao_Agendada__c, 'Em nutrição não ganha data.');
       Assert.areEqual(DESQUALIFICADO, d.Status, 'Desqualificado não muda.');
