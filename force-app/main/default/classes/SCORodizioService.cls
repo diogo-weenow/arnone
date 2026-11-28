@@ -28,6 +28,10 @@
  *   ou foi desativado.
  * - Lista vazia = contingência: estado inativo (`Ativo__c = false`), grupo
  *   inexistente ou sem usuário ativo. Nesse caso o ponteiro não é tocado.
+ * - Vigência (`Inicio_Vigencia__c`): gravada quando o estado da chave é criado,
+ *   ou na primeira chamada com lock se o registro existir sem ela, com
+ *   `System.now().addMinutes(-1)` (a folga cobre o registro criado na mesma
+ *   transação). Quem chama usa a vigência para não reinterpretar dado antigo.
  */
 public without sharing class SCORodizioService {
   /** Prefixo de chave do objeto User (membro direto do tipo usuário). */
@@ -122,7 +126,41 @@ public without sharing class SCORodizioService {
   }
 
   /**
-   * Lê o estado da chave com FOR UPDATE. Se não existir, cria (ativo). Se a
+   * Início de vigência da chave, SEM lock. Serve de pré-filtro barato para
+   * quem chama. Devolve null quando o estado não existe ou ainda não tem
+   * vigência gravada (a primeira chamada com lock a grava).
+   *
+   * @param chave valor de `Chave__c` do registro de estado.
+   */
+  public static Datetime inicioVigencia(String chave) {
+    if (String.isBlank(chave)) {
+      return null;
+    }
+    List<SOL_Distribuicao_Estado__c> estados = [
+      SELECT Inicio_Vigencia__c
+      FROM SOL_Distribuicao_Estado__c
+      WHERE Chave__c = :chave
+      LIMIT 1
+    ];
+    return estados.isEmpty() ? null : estados[0].Inicio_Vigencia__c;
+  }
+
+  /**
+   * Trava o estado da chave com FOR UPDATE (criando-o, se preciso), garante a
+   * vigência gravada e a devolve. Depois desta chamada, quem chama pode
+   * revalidar seus registros com a vigência confirmada sob lock; o lock vale
+   * até o commit, inclusive para o `proximos` da mesma transação.
+   *
+   * @param chave valor de `Chave__c` do registro de estado.
+   * @return início de vigência confirmado.
+   */
+  public static Datetime vigenciaComLock(String chave) {
+    return bloquearOuCriarEstado(chave).Inicio_Vigencia__c;
+  }
+
+  /**
+   * Lê o estado da chave com FOR UPDATE. Se não existir, cria (ativo, com
+   * vigência). Se existir sem vigência, grava a vigência sob o lock. Se a
    * criação colidir no índice único de `Chave__c` (outra transação criou ao
    * mesmo tempo), consulta de novo com FOR UPDATE.
    */
@@ -132,14 +170,15 @@ public without sharing class SCORodizioService {
   ) {
     List<SOL_Distribuicao_Estado__c> estados = consultarEstado(chave);
     if (!estados.isEmpty()) {
-      return estados[0];
+      return garantirVigencia(estados[0]);
     }
 
     SOL_Distribuicao_Estado__c novo = new SOL_Distribuicao_Estado__c(
       Name = chave,
       Chave__c = chave,
       Ativo__c = true,
-      Total_Distribuido__c = 0
+      Total_Distribuido__c = 0,
+      Inicio_Vigencia__c = novaVigencia()
     );
     Database.SaveResult sr = Database.insert(novo, false);
     if (sr.isSuccess()) {
@@ -149,7 +188,7 @@ public without sharing class SCORodizioService {
       if (erro.getStatusCode() == StatusCode.DUPLICATE_VALUE) {
         estados = consultarEstado(chave);
         if (!estados.isEmpty()) {
-          return estados[0];
+          return garantirVigencia(estados[0]);
         }
       }
     }
@@ -161,6 +200,25 @@ public without sharing class SCORodizioService {
     );
   }
 
+  /** Vigência nova: agora menos 1 minuto (cobre o registro da transação). */
+  private static Datetime novaVigencia() {
+    return System.now().addMinutes(-1);
+  }
+
+  /** Estado já travado sem vigência: grava a vigência no mesmo lock. */
+  private static SOL_Distribuicao_Estado__c garantirVigencia(
+    SOL_Distribuicao_Estado__c estado
+  ) {
+    if (estado.Inicio_Vigencia__c == null) {
+      estado.Inicio_Vigencia__c = novaVigencia();
+      update new SOL_Distribuicao_Estado__c(
+        Id = estado.Id,
+        Inicio_Vigencia__c = estado.Inicio_Vigencia__c
+      );
+    }
+    return estado;
+  }
+
   private static List<SOL_Distribuicao_Estado__c> consultarEstado(
     String chave
   ) {
@@ -169,6 +227,7 @@ public without sharing class SCORodizioService {
         Id,
         Chave__c,
         Ativo__c,
+        Inicio_Vigencia__c,
         Ultimo_Usuario__c,
         Total_Distribuido__c,
         Data_Ultima_Distribuicao__c

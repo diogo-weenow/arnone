@@ -52,7 +52,7 @@ private class SCORodizioServiceTest {
 
   private static SOL_Distribuicao_Estado__c estado() {
     List<SOL_Distribuicao_Estado__c> es = [
-      SELECT Id, Name, Chave__c, Ativo__c, Ultimo_Usuario__c, Total_Distribuido__c, Data_Ultima_Distribuicao__c
+      SELECT Id, Name, Chave__c, Ativo__c, Ultimo_Usuario__c, Total_Distribuido__c, Data_Ultima_Distribuicao__c, Inicio_Vigencia__c
       FROM SOL_Distribuicao_Estado__c
       WHERE Chave__c = :CHAVE
     ];
@@ -76,6 +76,26 @@ private class SCORodizioServiceTest {
     Assert.areEqual(us[0].Id, e.Ultimo_Usuario__c, 'Ponteiro no último entregue.');
     Assert.areEqual(1, e.Total_Distribuido__c, 'Total soma a quantidade.');
     Assert.isNotNull(e.Data_Ultima_Distribuicao__c, 'Data da última distribuição gravada.');
+    Assert.isNotNull(e.Inicio_Vigencia__c, 'Vigência gravada na criação.');
+    Assert.isTrue(e.Inicio_Vigencia__c < System.now(), 'Vigência com folga no passado.');
+    Assert.areEqual(e.Inicio_Vigencia__c, SCORodizioService.inicioVigencia(CHAVE), 'inicioVigencia lê o valor gravado.');
+  }
+
+  @IsTest
+  static void vigenciaGravadaQuandoEstadoExisteSemEla() {
+    insert new SOL_Distribuicao_Estado__c(Name = CHAVE, Chave__c = CHAVE, Ativo__c = true);
+    Assert.isNull(SCORodizioService.inicioVigencia(CHAVE), 'Pré-condição: estado sem vigência.');
+    Assert.isNull(SCORodizioService.inicioVigencia('Chave_Inexistente_12157'), 'Chave inexistente: null.');
+    Assert.isNull(SCORodizioService.inicioVigencia(null), 'Chave nula: null.');
+
+    Test.startTest();
+    Datetime v = SCORodizioService.vigenciaComLock(CHAVE);
+    Datetime v2 = SCORodizioService.vigenciaComLock(CHAVE);
+    Test.stopTest();
+
+    Assert.isNotNull(v, 'Vigência gravada sob lock na primeira chamada.');
+    Assert.areEqual(v, v2, 'Segunda chamada não regrava a vigência.');
+    Assert.areEqual(v, estado().Inicio_Vigencia__c, 'Persistida no registro.');
   }
 
   @IsTest

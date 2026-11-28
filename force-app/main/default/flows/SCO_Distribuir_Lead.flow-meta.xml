@@ -18,7 +18,7 @@
     </actionCalls>
     <apiVersion>66.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
-    <description>CLICKUP-12157 — Rodízio de Leads inbound entre BDRs da S Company. Aciona SCODistribuicaoLeadInvocable quando o Lead nasce SCO ou passa a ser SCO, ainda sem Distribuição do Lead. Não altera campos aqui; a regra fica no SCODistribuicaoLeadService.</description>
+    <description>CLICKUP-12157 — Rodízio de Leads inbound entre BDRs da S Company. Aciona SCODistribuicaoLeadInvocable para Lead SCO não convertido ainda sem Distribuição do Lead (filtro magro, padrão SOL_Distribuir_Lead, sem ISNEW: a regra de atribuição regrava o Lead e o after-save é avaliado como atualização). Idempotência e vigência (Inicio_Vigencia__c do estado SCO_BDR) ficam no SCODistribuicaoLeadService. Não altera campos aqui.</description>
     <environments>Default</environments>
     <interviewLabel>SCO_Distribuir_Lead {!$Flow.CurrentDateTime}</interviewLabel>
     <label>SCO_Distribuir_Lead</label>
@@ -47,7 +47,7 @@
         <connector>
             <targetReference>Distribuir_Lead_SCO</targetReference>
         </connector>
-        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;SCO&apos;, ISBLANK(TEXT({!$Record.SCO_Distribuicao__c})), NOT({!$Record.IsConverted}), OR(ISNEW(), ISCHANGED({!$Record.RecordTypeId})))</filterFormula>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;SCO&apos;, ISBLANK(TEXT({!$Record.SCO_Distribuicao__c})), NOT({!$Record.IsConverted}))</filterFormula>
         <object>Lead</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>

@@ -128,7 +128,8 @@ private class SCODistribuicaoLeadTest {
       Chave__c = CHAVE,
       Ativo__c = ativo,
       Ultimo_Usuario__c = usuarioId,
-      Total_Distribuido__c = 0
+      Total_Distribuido__c = 0,
+      Inicio_Vigencia__c = System.now().addDays(-1)
     );
   }
 
@@ -254,7 +255,8 @@ private class SCODistribuicaoLeadTest {
     Lead d = ler(l.Id);
     Assert.areEqual(a.Id, d.OwnerId, 'Carteira do vendedor: dono inalterado.');
     Assert.areEqual('Fora do rodízio', d.SCO_Distribuicao__c, 'Resultado fora do rodízio.');
-    Assert.isNull(estado(), 'Estado SCO_BDR nem é criado.');
+    Assert.isNull(estado().Ultimo_Usuario__c, 'Outbound não move o ponteiro.');
+    Assert.areEqual(0, estado().Total_Distribuido__c, 'Outbound não soma no total.');
   }
 
   // T5 (decisão do PO). BDR A cria "Indicacao" -> entra no rodízio (B).
@@ -493,15 +495,48 @@ private class SCODistribuicaoLeadTest {
     Assert.areEqual(filaSco(), d.OwnerId, 'Fila S Company — Inbound.');
   }
 
-  // T16. Lead "antigo" (SCO_Distribuicao__c vazio) editado -> não distribui.
+  // T16. Lead anterior à vigência, com o campo vazio, editado -> nada muda.
   @IsTest
-  static void t16LeadAntigoEditadoNaoDistribui() {
+  static void t16LeadAnteriorAVigenciaNaoDistribui() {
+    usarGrupoTeste();
+    List<User> b = bdrs();
+    User mkt = persona('marketing');
+    // Vigência no futuro: todo Lead criado agora é "anterior" a ela.
+    insert new SOL_Distribuicao_Estado__c(
+      Name = CHAVE,
+      Chave__c = CHAVE,
+      Ativo__c = true,
+      Ultimo_Usuario__c = b[0].Id,
+      Total_Distribuido__c = 7,
+      Inicio_Vigencia__c = System.now().addDays(1)
+    );
+    Lead l = novoLead('Pago', 16);
+    l.OwnerId = mkt.Id;
+    insert l;
+    Assert.isNull(ler(l.Id).SCO_Distribuicao__c, 'Criado antes da vigência: não distribui nem na criação.');
+
+    Test.startTest();
+    update new Lead(Id = l.Id, Status = 'Em contato');
+    update new Lead(Id = l.Id, FirstName = 'Rod editado');
+    Test.stopTest();
+
+    Lead d = ler(l.Id);
+    Assert.isNull(d.SCO_Distribuicao__c, 'Lead antigo editado: campo continua vazio.');
+    Assert.areEqual(mkt.Id, d.OwnerId, 'Dono inalterado.');
+    Assert.areEqual(b[0].Id, estado().Ultimo_Usuario__c, 'Ponteiro intacto.');
+    Assert.areEqual(7, estado().Total_Distribuido__c, 'Total intacto.');
+  }
+
+  // T16b. Lead com CreatedDate retroativo (Test.setCreatedDate) editado -> nada muda.
+  @IsTest
+  static void t16bCreatedDateRetroativoNaoDistribui() {
     usarGrupoTeste();
     User mkt = persona('marketing');
-    Lead l = novoLead('Pago', 16);
+    Lead l = novoLead('Lista_Outbound', 161);
     insert l;
-    // Simula Lead criado antes do deploy: sem resultado e com dono qualquer.
-    update new Lead(Id = l.Id, SCO_Distribuicao__c = null, OwnerId = mkt.Id);
+    // Simula Lead histórico: criado há 30 dias, ainda sem resultado.
+    Test.setCreatedDate(l.Id, System.now().addDays(-30));
+    update new Lead(Id = l.Id, SCO_Distribuicao__c = null, OwnerId = mkt.Id, LeadSource = 'Pago');
     SOL_Distribuicao_Estado__c eAntes = estado();
 
     Test.startTest();
@@ -509,9 +544,56 @@ private class SCODistribuicaoLeadTest {
     Test.stopTest();
 
     Lead d = ler(l.Id);
-    Assert.isNull(d.SCO_Distribuicao__c, 'Lead antigo não é distribuído na edição.');
+    Assert.isNull(d.SCO_Distribuicao__c, 'Lead histórico não é reinterpretado.');
     Assert.areEqual(mkt.Id, d.OwnerId, 'Dono inalterado.');
-    Assert.areEqual(eAntes.Total_Distribuido__c, estado().Total_Distribuido__c, 'Ponteiro/total inalterados.');
+    Assert.areEqual(eAntes.Total_Distribuido__c, estado().Total_Distribuido__c, 'Total inalterado.');
+  }
+
+  // T17. "Pago" com OwnerId explícito de um BDR fora do grupo -> rodízio.
+  @IsTest
+  static void t17DonoExplicitoForaDoGrupoVaiParaRodizio() {
+    usarGrupoTeste();
+    List<User> b = bdrs();
+    ponteiro(b[0].Id, true);
+    User foraDoGrupo = persona('diretora');
+    Lead l = novoLead('Pago', 17);
+    l.OwnerId = foraDoGrupo.Id;
+
+    Test.startTest();
+    System.runAs(persona('marketing')) {
+      insert l;
+    }
+    Test.stopTest();
+
+    Lead d = ler(l.Id);
+    Assert.areEqual(b[1].Id, d.OwnerId, 'Dono explícito não segura o Lead inbound: vai para o BDR da vez.');
+    Assert.areEqual('Rodízio', d.SCO_Distribuicao__c, 'Resultado rodízio.');
+  }
+
+  // T18. Estado sem vigência -> a primeira chamada grava a vigência e distribui.
+  @IsTest
+  static void t18EstadoSemVigenciaGravaEDistribui() {
+    usarGrupoTeste();
+    List<User> b = bdrs();
+    insert new SOL_Distribuicao_Estado__c(Name = CHAVE, Chave__c = CHAVE, Ativo__c = true, Total_Distribuido__c = 0);
+    Lead l = novoLead('Pago', 18);
+
+    Test.startTest();
+    System.runAs(persona('marketing')) {
+      insert l;
+    }
+    Test.stopTest();
+
+    SOL_Distribuicao_Estado__c e = [
+      SELECT Inicio_Vigencia__c, Ultimo_Usuario__c
+      FROM SOL_Distribuicao_Estado__c
+      WHERE Chave__c = :CHAVE
+    ];
+    Assert.isNotNull(e.Inicio_Vigencia__c, 'Vigência gravada na primeira chamada.');
+    Assert.isTrue(e.Inicio_Vigencia__c <= System.now(), 'Vigência no passado (agora - 1 min).');
+    Lead d = ler(l.Id);
+    Assert.areEqual(b[0].Id, d.OwnerId, 'Lead da própria transação distribuído.');
+    Assert.areEqual('Rodízio', d.SCO_Distribuicao__c, 'Resultado rodízio.');
   }
 
   // Erro inesperado -> fila e "Contingência" (best-effort), sem exceção.

@@ -14,8 +14,14 @@
  *
  * Regras (Decisões funcionais do card, com a decisão do PO que tirou o canal
  * de entrada da regra):
- * - Só Lead SCO, não convertido e com `SCO_Distribuicao__c` vazio. O campo é
- *   gravado uma única vez e o Lead nunca é reprocessado.
+ * - Só Lead SCO, não convertido, com `SCO_Distribuicao__c` vazio e criado a
+ *   partir da vigência do estado `SCO_BDR` (`Inicio_Vigencia__c`). O campo é
+ *   gravado uma única vez e o Lead nunca é reprocessado. Os critérios são
+ *   revalidados depois do lock no estado. Lead antigo (anterior à vigência) é
+ *   ignorado sem escrita; não há backfill.
+ * - O flow é magro (padrão SOL_Distribuir_Lead, sem ISNEW): a regra de
+ *   atribuição regrava o Lead na mesma transação e o flow after-save é
+ *   avaliado como atualização. A idempotência e a vigência ficam aqui.
  * - Origem fora do rodízio (`Lista_Outbound`, `Carteira_Vendedor`) ou origem
  *   que não é inbound: dono inalterado, "Fora do rodízio".
  * - Origem inbound, quem quer que tenha criado ou importado o Lead (inclusive
@@ -80,33 +86,24 @@ public without sharing class SCODistribuicaoLeadService {
     List<Lead> elegiveis = new List<Lead>();
     Savepoint sp = null;
     try {
+      // Pré-filtro SEM lock (até 2 SOQL): Leads antigos editados, criados antes
+      // da vigência, saem aqui sem nenhuma escrita. Sem vigência gravada, vale
+      // a que será gravada agora (agora - 1 min).
+      Datetime vigenciaPrevia = SCORodizioService.inicioVigencia(CHAVE_ESTADO);
+      if (vigenciaPrevia == null) {
+        vigenciaPrevia = System.now().addMinutes(-1);
+      }
+      if (filtrarElegiveis(consultarLeads(ids), vigenciaPrevia).isEmpty()) {
+        return;
+      }
+
       sp = Database.setSavepoint();
 
-      // Ordem do rodízio: CreatedDate e depois Id.
-      for (Lead l : [
-        SELECT
-          Id,
-          FirstName,
-          LastName,
-          Company,
-          RecordType.DeveloperName,
-          LeadSource,
-          CreatedDate,
-          OwnerId,
-          SCO_Distribuicao__c,
-          IsConverted
-        FROM Lead
-        WHERE Id IN :ids
-        ORDER BY CreatedDate ASC, Id ASC
-      ]) {
-        if (
-          l.RecordType.DeveloperName == RECORD_TYPE_SCO &&
-          String.isBlank(l.SCO_Distribuicao__c) &&
-          !l.IsConverted
-        ) {
-          elegiveis.add(l);
-        }
-      }
+      // Lock no estado (cria e grava a vigência, se preciso) e REVALIDAÇÃO
+      // dos Leads depois do lock: uma transação concorrente que já distribuiu
+      // estes Leads commitou antes, e a releitura enxerga o campo preenchido.
+      Datetime vigencia = SCORodizioService.vigenciaComLock(CHAVE_ESTADO);
+      elegiveis = filtrarElegiveis(consultarLeads(ids), vigencia);
       if (elegiveis.isEmpty()) {
         return;
       }
@@ -164,6 +161,51 @@ public without sharing class SCODistribuicaoLeadService {
       );
       contingenciaPorErro(sp, elegiveis);
     }
+  }
+
+  /** Lê os Leads na ordem do rodízio: CreatedDate e depois Id. */
+  private static List<Lead> consultarLeads(Set<Id> ids) {
+    return [
+      SELECT
+        Id,
+        FirstName,
+        LastName,
+        Company,
+        RecordType.DeveloperName,
+        LeadSource,
+        CreatedDate,
+        OwnerId,
+        SCO_Distribuicao__c,
+        IsConverted
+      FROM Lead
+      WHERE Id IN :ids
+      ORDER BY CreatedDate ASC, Id ASC
+    ];
+  }
+
+  /**
+   * Elegível: SCO, `SCO_Distribuicao__c` vazio, não convertido e criado a
+   * partir da vigência. O resto é ignorado sem escrita (dado histórico não é
+   * reinterpretado).
+   */
+  @TestVisible
+  private static List<Lead> filtrarElegiveis(
+    List<Lead> leads,
+    Datetime vigencia
+  ) {
+    List<Lead> elegiveis = new List<Lead>();
+    for (Lead l : leads) {
+      if (
+        l.RecordType.DeveloperName == RECORD_TYPE_SCO &&
+        String.isBlank(l.SCO_Distribuicao__c) &&
+        !l.IsConverted &&
+        vigencia != null &&
+        l.CreatedDate >= vigencia
+      ) {
+        elegiveis.add(l);
+      }
+    }
+    return elegiveis;
   }
 
   /**
