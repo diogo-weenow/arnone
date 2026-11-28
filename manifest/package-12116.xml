@@ -10,6 +10,7 @@
         <name>DuplicateRule</name>
     </types>
     <types>
+        <members>Lead.SCO_CNPJ_Match_Rule</members>
         <members>Lead.SCO_Lead_Email_Match_Rule</members>
         <name>MatchingRule</name>
     </types>
