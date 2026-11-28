@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>SCODistribuicaoLeadInvocable</members>
+        <members>SCODistribuicaoLeadService</members>
+        <members>SCODistribuicaoLeadTest</members>
+        <members>SCORodizioService</members>
+        <members>SCORodizioServiceTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Lead.SCO_Distribuicao__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Lead_SCO</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>SCO_Distribuir_Lead</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>SCO_Rodizio_BDR</members>
+        <name>Group</name>
+    </types>
+    <version>67.0</version>
+</Package>
