@@ -48,7 +48,7 @@ private class SCOFunilLeadTest {
       RecordTypeId = rt('SCO'),
       LastName = 'Lead Funil SCO',
       Company = 'Empresa Funil SCO',
-      LeadSource = 'Indicacao',
+      LeadSource = 'Lista_Outbound',
       Status = 'Novo',
       OwnerId = ownerId
     );
@@ -303,7 +303,7 @@ private class SCOFunilLeadTest {
       RecordTypeId = rt('SCO'),
       LastName = 'Lead 12117 ' + marca,
       Company = 'Empresa 12117 ' + marca,
-      LeadSource = 'Indicacao',
+      LeadSource = 'Lista_Outbound',
       Status = 'Novo'
     );
     System.runAs(b) {
@@ -490,7 +490,7 @@ private class SCOFunilLeadTest {
       RecordTypeId = rt('SOL'),
       LastName = 'Lead 12117 T9',
       Company = 'Empresa 12117 T9',
-      LeadSource = 'Indicacao',
+      LeadSource = 'Lista_Outbound',
       CNPJ__c = '11222333000181',
       Status = 'Novo',
       SCO_Executivo_Responsavel__c = execs[0].Id
@@ -515,7 +515,7 @@ private class SCOFunilLeadTest {
           RecordTypeId = rt('SCO'),
           LastName = 'Lead 12117 Vol ' + i,
           Company = 'Empresa 12117 Vol ' + i,
-          LeadSource = 'Indicacao',
+          LeadSource = 'Lista_Outbound',
           Status = 'Novo'
         )
       );
