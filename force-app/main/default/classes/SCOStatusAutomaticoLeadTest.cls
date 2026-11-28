@@ -247,7 +247,7 @@ private class SCOStatusAutomaticoLeadTest {
     }
   }
 
-  // T9. Lead em Novo também avança com o evento (premissa aguardando o PO).
+  // T9. Lead em Novo também avança com o evento (confirmado pelo PO, pergunta 3, opção a).
   @IsTest
   static void t9EventoNovoLevaAReuniao() {
     System.runAs(bdr()) {
