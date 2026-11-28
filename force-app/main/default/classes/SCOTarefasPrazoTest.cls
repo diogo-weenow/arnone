@@ -8,6 +8,10 @@
  * CLICKUP-12157, aqui determinístico com grupos de teste via
  * SCORodizioService.grupoOverride. Leads que não tratam de "Primeiro contato"
  * usam origem Lista_Outbound ("Fora do rodízio": ficam com quem cadastrou).
+ * API 67.0: Apex roda em user context por padrão e o admin que executa o
+ * teste não tem FLS nos campos de BU (ficam só no PS da BU). Por isso as
+ * consultas de VERIFICAÇÃO usam WITH SYSTEM_MODE; o acesso por persona é
+ * provado à parte, em USER_MODE dentro de System.runAs.
  * As tarefas são sempre filtradas por SCO_Tipo_Tarefa__c. O
  * prazo esperado é recalculado pela própria SCOPrazoHorasUteisInvocable entre
  * os instantes anterior e posterior ao DML (o flow usa $Flow.CurrentDateTime).
@@ -31,13 +35,6 @@ private class SCOTarefasPrazoTest {
         for (User u : us) {
           psas.add(new PermissionSetAssignment(AssigneeId = u.Id, PermissionSetId = ps.Id));
         }
-      }
-      // O usuário que roda o teste (admin) não tem FLS nos campos SCO: por
-      // convenção, a FLS de campo de BU fica só no PS da BU. Sem ela, o SOQL de
-      // verificação acusa "No such column". Recebe o mesmo PS, só no teste.
-      Id psSco = [SELECT Id FROM PermissionSet WHERE Name = 'PS_SCO_Comercial'].Id;
-      if ([SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :UserInfo.getUserId() AND PermissionSetId = :psSco] == 0) {
-        psas.add(new PermissionSetAssignment(AssigneeId = UserInfo.getUserId(), PermissionSetId = psSco));
       }
       insert psas;
 
@@ -110,7 +107,7 @@ private class SCOTarefasPrazoTest {
   }
 
   private static Lead ler(Id leadId) {
-    return [SELECT Id, OwnerId, SCO_Distribuicao__c FROM Lead WHERE Id = :leadId];
+    return [SELECT Id, OwnerId, SCO_Distribuicao__c FROM Lead WHERE Id = :leadId WITH SYSTEM_MODE];
   }
 
   private static Id filaSco() {
@@ -140,6 +137,7 @@ private class SCOTarefasPrazoTest {
       SELECT Id, OwnerId, Subject, Status, ActivityDate, SCO_Prazo__c, SCO_Tipo_Tarefa__c, WhoId, WhatId, BU_Atividade__c
       FROM Task
       WHERE (WhoId = :whoOuWhat OR WhatId = :whoOuWhat) AND SCO_Tipo_Tarefa__c = :tipo
+      WITH SYSTEM_MODE
     ];
   }
 
@@ -312,7 +310,7 @@ private class SCOTarefasPrazoTest {
     Assert.areEqual(a.Id, ts[0].OwnerId, 'T6: dono = dono do Lead.');
     Assert.areEqual('Agendar reunião', ts[0].Subject, 'T6: Subject.');
     assertPrazoNaJanela(ts[0], antes, depois, 18);
-    Assert.areEqual('Em contato', [SELECT Status FROM Lead WHERE Id = :l.Id].Status, 'T7: Lead voltou a "Em contato".');
+    Assert.areEqual('Em contato', [SELECT Status FROM Lead WHERE Id = :l.Id WITH SYSTEM_MODE].Status, 'T7: Lead voltou a "Em contato".');
   }
 
   // T8. Lead na fila por contingência entra em "Em contato": nenhuma "Agendar
@@ -355,7 +353,7 @@ private class SCOTarefasPrazoTest {
     List<Task> ts = tarefas(r.getOpportunityId(), TIPO_PROPOSTA);
     Assert.areEqual(1, ts.size(), 'T9: uma tarefa "Emitir proposta" — o flow disparou na conversão.');
     Task t = ts[0];
-    Opportunity o = [SELECT OwnerId FROM Opportunity WHERE Id = :r.getOpportunityId()];
+    Opportunity o = [SELECT OwnerId FROM Opportunity WHERE Id = :r.getOpportunityId() WITH SYSTEM_MODE];
     Assert.areEqual(r.getOpportunityId(), t.WhatId, 'T9: WhatId = Oportunidade.');
     Assert.areEqual(r.getContactId(), t.WhoId, 'T9: WhoId = Contato convertido.');
     Assert.areEqual(o.OwnerId, t.OwnerId, 'T9: dono = dono da Oportunidade.');
@@ -424,7 +422,7 @@ private class SCOTarefasPrazoTest {
 
     Assert.areEqual(
       0,
-      [SELECT COUNT() FROM Task WHERE WhoId = :l.Id AND SCO_Tipo_Tarefa__c != NULL],
+      [SELECT COUNT() FROM Task WHERE WhoId = :l.Id AND SCO_Tipo_Tarefa__c != NULL WITH SYSTEM_MODE],
       'T12: Lead SOL nunca gera tarefa SCO.'
     );
   }
@@ -452,7 +450,7 @@ private class SCOTarefasPrazoTest {
 
     Assert.areEqual(
       200,
-      [SELECT COUNT() FROM Task WHERE WhoId IN :ls AND SCO_Tipo_Tarefa__c = :TIPO_AGENDAR],
+      [SELECT COUNT() FROM Task WHERE WhoId IN :ls AND SCO_Tipo_Tarefa__c = :TIPO_AGENDAR WITH SYSTEM_MODE],
       'T13: 200 tarefas "Agendar reunião".'
     );
   }
