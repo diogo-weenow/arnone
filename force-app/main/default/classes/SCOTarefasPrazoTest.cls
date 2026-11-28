@@ -98,7 +98,9 @@ private class SCOTarefasPrazoTest {
 
   private static void rodizioCom(String grupo, Datetime inicioVigencia) {
     SCORodizioService.grupoOverride = grupo;
-    insert new SOL_Distribuicao_Estado__c(
+    // API 67.0: Apex roda em user context por padrão e o admin do teste não tem
+    // FLS no estado do rodízio. Dado de preparo, então grava em system mode.
+    insert as system new SOL_Distribuicao_Estado__c(
       Name = 'SCO_BDR',
       Chave__c = 'SCO_BDR',
       Ativo__c = true,
