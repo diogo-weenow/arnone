@@ -34,7 +34,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
       RecordTypeId = rt('SCO'),
       LastName = 'Lead Nutricao SCO',
       Company = 'Empresa Nutricao SCO',
-      LeadSource = 'Indicacao',
+      LeadSource = 'Lista_Outbound',
       Status = status,
       SCO_Data_Reuniao_Realizada__c = reuniaoRealizada
     );
@@ -140,7 +140,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
         RecordTypeId = rt('SCO'),
         LastName = 'Lead Criado Nutricao',
         Company = 'Empresa Criada Nutricao',
-        LeadSource = 'Indicacao',
+        LeadSource = 'Lista_Outbound',
         Status = 'Em nutrição',
         SCO_Motivo_Nutricao__c = 'Sem timing',
         SCO_Data_Retomada__c = Date.today()
@@ -357,7 +357,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
       RecordTypeId = rt('SCO'),
       LastName = 'Lead 12121 ' + marca,
       Company = 'Empresa 12121 ' + marca,
-      LeadSource = 'Indicacao',
+      LeadSource = 'Lista_Outbound',
       Status = status
     );
     System.runAs(b) {
@@ -397,7 +397,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
       RecordTypeId = rt('SCO'),
       LastName = 'Lead 12121 ' + marca,
       Company = 'Empresa 12121 ' + marca,
-      LeadSource = 'Indicacao',
+      LeadSource = 'Lista_Outbound',
       Status = 'Em nutrição',
       OwnerId = ownerId,
       SCO_BDR_Responsavel__c = bdrResponsavelId,
@@ -517,7 +517,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
       RecordTypeId = rt('SCO'),
       LastName = 'Lead 12121 T6 criacao',
       Company = 'Empresa 12121 T6 criacao',
-      LeadSource = 'Indicacao',
+      LeadSource = 'Lista_Outbound',
       Status = 'Desqualificado',
       SCO_Motivo_Desqualificacao__c = 'Solicitou não ser contatado'
     );
@@ -594,7 +594,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
           RecordTypeId = rt('SCO'),
           LastName = 'Lead 12121 T9 criacao',
           Company = 'Empresa 12121 T9 criacao',
-          LeadSource = 'Indicacao',
+          LeadSource = 'Lista_Outbound',
           Status = 'Em contato',
           SCO_Motivo_Nutricao__c = 'Sem retorno'
         );
@@ -726,7 +726,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
           RecordTypeId = rt('SCO'),
           LastName = 'Lead 12121 vol ' + i,
           Company = 'Empresa 12121 vol ' + i,
-          LeadSource = 'Indicacao',
+          LeadSource = 'Lista_Outbound',
           Status = 'Em contato'
         )
       );
