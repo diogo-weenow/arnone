@@ -445,6 +445,8 @@ private class SCODistribuicaoLeadTest {
     usarGrupoTeste();
     Lead l = novoLead('Pago', 13);
     l.RecordTypeId = rt('SOL');
+    // VR da Arnone Soluções exige CNPJ (dígitos verificadores válidos).
+    l.CNPJ__c = '11222333000181';
 
     Test.startTest();
     insert l;
