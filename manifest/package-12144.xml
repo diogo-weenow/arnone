@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>SCOPrazoHorasUteisInvocable</members>
+        <members>SCOPrazoHorasUteisTest</members>
+        <members>SCOTarefasPrazoTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Activity.SCO_Prazo__c</members>
+        <members>Activity.SCO_Tipo_Tarefa__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>SCO_Tarefa_Agendar_Reuniao</members>
+        <members>SCO_Tarefa_Emitir_Proposta</members>
+        <members>SCO_Tarefa_Primeiro_Contato</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Task-Task Layout</members>
+        <name>Layout</name>
+    </types>
+    <version>67.0</version>
+</Package>
