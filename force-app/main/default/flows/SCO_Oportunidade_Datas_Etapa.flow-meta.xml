@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Primeira entrada em Proposta Emitida com a data vazia: grava a data do dia. Assignment puro, sem DML extra.</description>
+        <name>Gravar_Data_Emissao</name>
+        <label>Gravar a data de emissão da proposta</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.SCO_Data_Emissao_Proposta__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Entrada em Ganho ou Perdido: grava a data do dia como data da decisão. Assignment puro, sem DML extra.</description>
+        <name>Gravar_Data_Decisao</name>
+        <label>Gravar a data da decisão</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.SCO_Data_Decisao__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Filtro barato antes da consulta: só segue quando a etapa é Proposta Emitida, Ganho ou Perdido. Checagem em Decision, não no critério de entrada.</description>
+        <name>Decidir_Etapa_Relevante</name>
+        <label>Etapa com data automática?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — nada a gravar</defaultConnectorLabel>
+        <rules>
+            <name>Etapa_Relevante</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Proposta Emitida</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Ganho</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Perdido</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Record_Type_SCO</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Só a S Company grava. Fecha por padrão: Record Type ausente ou diferente não altera nada.</description>
+        <name>Decidir_Record_Type_SCO</name>
+        <label>É Record Type SCO?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — outra BU</defaultConnectorLabel>
+        <rules>
+            <name>E_Record_Type_SCO</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordTypeId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Obter_Record_Type_SCO.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Decidir_Ramo</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Ramo A: Proposta Emitida, na criação (Id vazio no before-save) ou com a etapa alterada, e data de emissão vazia. Ramo B: Ganho ou Perdido, na criação ou com a etapa alterada.</description>
+        <name>Decidir_Ramo</name>
+        <label>Qual data gravar?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Nenhuma</defaultConnectorLabel>
+        <rules>
+            <name>Ramo_A_Emissao</name>
+            <conditionLogic>1 AND 2 AND (3 OR 4)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Proposta Emitida</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.SCO_Data_Emissao_Proposta__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Gravar_Data_Emissao</targetReference>
+            </connector>
+            <label>Emissão</label>
+        </rules>
+        <rules>
+            <name>Ramo_B_Decisao</name>
+            <conditionLogic>(1 OR 2) AND (3 OR 4)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Ganho</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Perdido</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Gravar_Data_Decisao</targetReference>
+            </connector>
+            <label>Decisão</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12146. BU S Company: grava as datas automáticas do funil da Oportunidade no próprio save. (A) Na entrada em &quot;Proposta Emitida&quot; (criação ou etapa alterada), se a data de emissão estiver vazia, grava hoje; o valor continua editável e nunca é sobrescrito. (B) Sempre que a etapa muda para &quot;Ganho&quot; ou &quot;Perdido&quot; (ou nasce nela), grava hoje na data da decisão. BEFORE-SAVE, triggerOrder 1500, sem critério de entrada: toda checagem de campo fica em Decision (lição da fatia 4). O Record Type é conferido por Get Records + Decision, sem Id fixado no metadado.</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_Oportunidade_Datas_Etapa {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Oportunidade_Datas_Etapa</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Record Type SCO de Opportunity, pelo DeveloperName. Filtro constante: a plataforma bulkifica (uma consulta por transação).</description>
+        <name>Obter_Record_Type_SCO</name>
+        <label>Obter o Record Type SCO de Oportunidade</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Record_Type_SCO</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Opportunity</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SCO</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decidir_Etapa_Relevante</targetReference>
+        </connector>
+        <object>Opportunity</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1500</triggerOrder>
+</Flow>

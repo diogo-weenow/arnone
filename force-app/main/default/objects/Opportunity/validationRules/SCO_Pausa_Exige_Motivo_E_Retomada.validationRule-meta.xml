@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Pausa_Exige_Motivo_E_Retomada</fullName>
+    <active>true</active>
+    <description>S Company: em &quot;Proposta Pausada&quot; o motivo da pausa e a data prevista de retomada são obrigatórios. CLICKUP-12146.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Pausada&apos;),
+  OR(
+    ISBLANK(TEXT(SCO_Motivo_Pausa__c)),
+    ISBLANK(SCO_Data_Prevista_Retomada__c)
+  )
+)</errorConditionFormula>
+    <errorMessage>Informe o motivo da pausa e a data prevista de retomada.</errorMessage>
+</ValidationRule>

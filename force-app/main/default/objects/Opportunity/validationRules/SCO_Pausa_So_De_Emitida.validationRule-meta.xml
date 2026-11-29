@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Pausa_So_De_Emitida</fullName>
+    <active>true</active>
+    <description>S Company: a Oportunidade só entra em &quot;Proposta Pausada&quot; a partir de &quot;Proposta Emitida&quot;. Vale também para a criação direta em Pausada. CLICKUP-12146.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Pausada&apos;),
+  OR(
+    ISNEW(),
+    AND(
+      ISCHANGED(StageName),
+      NOT(ISPICKVAL(PRIORVALUE(StageName), &apos;Proposta Emitida&apos;))
+    )
+  )
+)</errorConditionFormula>
+    <errorMessage>Só é possível pausar uma proposta já emitida.</errorMessage>
+</ValidationRule>

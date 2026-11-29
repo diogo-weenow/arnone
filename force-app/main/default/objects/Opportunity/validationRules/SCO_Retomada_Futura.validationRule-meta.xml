@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Retomada_Futura</fullName>
+    <active>true</active>
+    <description>S Company: a data prevista de retomada da pausa precisa ser futura. Só valida quando a etapa ou a data mudam, para não travar edição posterior de uma pausa vencida. CLICKUP-12146.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Pausada&apos;),
+  OR(ISNEW(), ISCHANGED(StageName), ISCHANGED(SCO_Data_Prevista_Retomada__c)),
+  NOT(ISBLANK(SCO_Data_Prevista_Retomada__c)),
+  SCO_Data_Prevista_Retomada__c &lt;= TODAY()
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Data_Prevista_Retomada__c</errorDisplayField>
+    <errorMessage>A data prevista de retomada deve ser futura.</errorMessage>
+</ValidationRule>

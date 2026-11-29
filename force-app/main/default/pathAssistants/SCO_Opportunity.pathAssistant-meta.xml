@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Opportunity</entityName>
+    <fieldName>StageName</fieldName>
+    <masterLabel>S Company</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>Amount</fieldNames>
+        <info>&lt;p&gt;Levante os dados do cliente e adicione os produtos na lista Produtos.&lt;/p&gt;</info>
+        <picklistValueName>Oportunidade</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SCO_Despesa_Inclusa__c</fieldNames>
+        <fieldNames>SCO_Licitacao__c</fieldNames>
+        <info>&lt;p&gt;Monte a proposta. Marque Licitação em casos de licitação ou BID.&lt;/p&gt;</info>
+        <picklistValueName>Proposta em Emissão</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SCO_Data_Emissao_Proposta__c</fieldNames>
+        <info>&lt;p&gt;Proposta enviada. Para pausar, a proposta precisa estar emitida.&lt;/p&gt;</info>
+        <picklistValueName>Proposta Emitida</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SCO_Motivo_Pausa__c</fieldNames>
+        <fieldNames>SCO_Data_Prevista_Retomada__c</fieldNames>
+        <info>&lt;p&gt;Fora da previsão de fechamento. Retomada em até 12 meses.&lt;/p&gt;</info>
+        <picklistValueName>Proposta Pausada</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>SCO</recordTypeName>
+</PathAssistant>
