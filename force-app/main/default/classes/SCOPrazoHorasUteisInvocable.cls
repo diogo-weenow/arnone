@@ -12,7 +12,13 @@
  *     sempre termina dentro de um período de expediente;
  *   - os segundos da origem são zerados antes da soma;
  *   - `dataOrigem` (Date), quando informada, vira 23h59 dessa data em
- *     America/Sao_Paulo e tem precedência sobre `origem`.
+ *     America/Sao_Paulo e tem precedência sobre `origem`;
+ *   - CLICKUP-12159: `contarDoFimDoDia` = true, sem `dataOrigem`, troca a
+ *     `origem` pelas 23h59 do dia dela em America/Sao_Paulo (prazo contado a
+ *     partir do fim do dia; ex.: reunião terça 10h + 9h = quarta 17h);
+ *   - CLICKUP-12159: a saída `dataOrigemLocal` devolve o dia da origem
+ *     informada (`dataOrigem` ou `origem`) em America/Sao_Paulo, antes de
+ *     qualquer ajuste. Fórmula de Flow não converte data/hora para esse fuso.
  *
  * Sem DML. Uma consulta de Business Hours por transação (cache estático por
  * nome). Business Hours inexistente ou inativo é configuração quebrada, não
@@ -52,6 +58,13 @@ public with sharing class SCOPrazoHorasUteisInvocable {
     public Integer horas;
 
     @InvocableVariable(
+      label='Contar do fim do dia'
+      description='CLICKUP-12159. Quando verdadeiro e a Data de origem estiver vazia, a origem passa a ser 23h59 do dia da Origem em America/Sao_Paulo.'
+      required=false
+    )
+    public Boolean contarDoFimDoDia;
+
+    @InvocableVariable(
       label='Nome do horário comercial'
       description='Nome do Business Hours. Padrão: S Company - Horário Comercial.'
       required=false
@@ -66,6 +79,12 @@ public with sharing class SCOPrazoHorasUteisInvocable {
 
     @InvocableVariable(label='Data de vencimento' description='Dia do prazo em America/Sao_Paulo.')
     public Date dataVencimento;
+
+    @InvocableVariable(
+      label='Dia da origem (São Paulo)'
+      description='CLICKUP-12159. Dia da origem informada (Data de origem ou Origem) em America/Sao_Paulo, antes de qualquer ajuste.'
+    )
+    public Date dataOrigemLocal;
   }
 
   /**
@@ -121,6 +140,9 @@ public with sharing class SCOPrazoHorasUteisInvocable {
     Saida s = new Saida();
     s.prazo = prazo;
     s.dataVencimento = SOLBusinessHoursHelper.dataEm(prazo, SOLBusinessHoursHelper.TZ_SAO_PAULO);
+    s.dataOrigemLocal = e.dataOrigem != null
+      ? e.dataOrigem
+      : SOLBusinessHoursHelper.dataEm(e.origem, SOLBusinessHoursHelper.TZ_SAO_PAULO);
     return s;
   }
 
@@ -128,13 +150,22 @@ public with sharing class SCOPrazoHorasUteisInvocable {
     return String.isBlank(e.nomeHorarioComercial) ? HORARIO_PADRAO : e.nomeHorarioComercial;
   }
 
-  /** dataOrigem (23h59 em São Paulo) tem precedência; segundos sempre zerados. */
+  /**
+   * dataOrigem (23h59 em São Paulo) tem precedência; depois contarDoFimDoDia
+   * (23h59 do dia da origem em São Paulo); segundos sempre zerados.
+   */
   private static Datetime origemEfetiva(Entrada e) {
     if (e.dataOrigem != null) {
       return instanteEmSaoPaulo(e.dataOrigem, Time.newInstance(23, 59, 0, 0));
     }
     if (e.origem == null) {
       return null;
+    }
+    if (e.contarDoFimDoDia == true) {
+      return instanteEmSaoPaulo(
+        SOLBusinessHoursHelper.dataEm(e.origem, SOLBusinessHoursHelper.TZ_SAO_PAULO),
+        Time.newInstance(23, 59, 0, 0)
+      );
     }
     Long ms = e.origem.getTime();
     return Datetime.newInstance(ms - Math.mod(ms, MS_POR_MINUTO));

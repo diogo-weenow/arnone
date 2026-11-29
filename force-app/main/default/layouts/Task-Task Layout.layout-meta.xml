@@ -156,6 +156,10 @@
                 <behavior>Readonly</behavior>
                 <field>SCO_Tipo_Tarefa__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>SCO_Resultado_Reuniao__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

@@ -148,4 +148,59 @@ private class SCOPrazoHorasUteisTest {
     Assert.areEqual(sp(2027, 3, 2, 10, 0), ss[199].prazo, 'Prazo do último item.');
     Assert.areEqual(1, consultas, 'Uma consulta de Business Hours por transação.');
   }
+
+  // ============================================================ CLICKUP-12159
+
+  private static SCOPrazoHorasUteisInvocable.Saida calcularDoFimDoDia(Datetime origem, Integer horas) {
+    SCOPrazoHorasUteisInvocable.Entrada e = new SCOPrazoHorasUteisInvocable.Entrada();
+    e.origem = origem;
+    e.horas = horas;
+    e.contarDoFimDoDia = true;
+    return SCOPrazoHorasUteisInvocable.calcular(new List<SCOPrazoHorasUteisInvocable.Entrada>{ e })[0];
+  }
+
+  // P9. contarDoFimDoDia: terça 02/03/2027 10h + 9h -> quarta 03/03 17h.
+  @IsTest
+  static void p9ContarDoFimDoDiaTerca() {
+    SCOPrazoHorasUteisInvocable.Saida s = calcularDoFimDoDia(sp(2027, 3, 2, 10, 0), 9);
+    assertPrazo(s, sp(2027, 3, 3, 17, 0), Date.newInstance(2027, 3, 3), 'P9');
+    Assert.areEqual(Date.newInstance(2027, 3, 2), s.dataOrigemLocal, 'P9: dia da origem em São Paulo.');
+  }
+
+  // P10. contarDoFimDoDia: sexta 05/03/2027 16h + 9h -> segunda 08/03 17h.
+  @IsTest
+  static void p10ContarDoFimDoDiaSexta() {
+    assertPrazo(calcularDoFimDoDia(sp(2027, 3, 5, 16, 0), 9), sp(2027, 3, 8, 17, 0), Date.newInstance(2027, 3, 8), 'P10');
+  }
+
+  // P11. dataOrigemLocal de terça 02/03/2027 22h em São Paulo (quarta 01h GMT) = 02/03.
+  @IsTest
+  static void p11DataOrigemLocalEmSaoPaulo() {
+    Datetime origem = sp(2027, 3, 2, 22, 0);
+    Assert.areEqual(Date.newInstance(2027, 3, 3), origem.dateGmt(), 'P11: pré-condição, em GMT já é 03/03.');
+    SCOPrazoHorasUteisInvocable.Saida semAjuste = calcular(origem, null, 9, null);
+    Assert.areEqual(Date.newInstance(2027, 3, 2), semAjuste.dataOrigemLocal, 'P11: dia da origem em São Paulo.');
+    Assert.areEqual(
+      Date.newInstance(2027, 3, 2),
+      calcularDoFimDoDia(origem, 9).dataOrigemLocal,
+      'P11: contarDoFimDoDia não altera o dia da origem.'
+    );
+    Assert.areEqual(
+      Date.newInstance(2027, 3, 2),
+      calcular(sp(2027, 3, 10, 10, 0), Date.newInstance(2027, 3, 2), 9, null).dataOrigemLocal,
+      'P11: com Data de origem, o dia é a própria Data de origem.'
+    );
+  }
+
+  // P12. contarDoFimDoDia é ignorado quando a Data de origem é informada (precedência mantida).
+  @IsTest
+  static void p12DataOrigemPrevaleceSobreFimDoDia() {
+    SCOPrazoHorasUteisInvocable.Entrada e = new SCOPrazoHorasUteisInvocable.Entrada();
+    e.origem = sp(2027, 3, 10, 10, 0);
+    e.dataOrigem = Date.newInstance(2027, 3, 2);
+    e.contarDoFimDoDia = true;
+    e.horas = 9;
+    SCOPrazoHorasUteisInvocable.Saida s = SCOPrazoHorasUteisInvocable.calcular(new List<SCOPrazoHorasUteisInvocable.Entrada>{ e })[0];
+    assertPrazo(s, sp(2027, 3, 3, 17, 0), Date.newInstance(2027, 3, 3), 'P12');
+  }
 }

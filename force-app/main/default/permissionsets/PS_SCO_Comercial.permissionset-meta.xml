@@ -50,6 +50,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.SCO_Resultado_Reuniao__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Event.SCO_Tipo_Tarefa__c</field>
         <readable>true</readable>
@@ -116,6 +121,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Lead.SCO_Reagendamentos__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Lead.TipoDocumento__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -137,6 +147,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.SCO_Prazo__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.SCO_Resultado_Reuniao__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

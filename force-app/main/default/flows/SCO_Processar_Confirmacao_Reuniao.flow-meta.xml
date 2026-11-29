@@ -1,0 +1,674 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Dia da reunião agendada em America/Sao_Paulo (saída dataOrigemLocal). Fórmula de Flow não converte data/hora para esse fuso.</description>
+        <name>Calcular_Dia_Reuniao</name>
+        <label>Calcular o dia da reunião em São Paulo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>SCOPrazoHorasUteisInvocable</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Atualizar_Lead_Realizada</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Erro_Processar_Confirmacao</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>horas</name>
+            <value>
+                <numberValue>9.0</numberValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>origem</name>
+            <value>
+                <elementReference>Obter_Lead.SCO_Data_Reuniao_Agendada__c</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>SCOPrazoHorasUteisInvocable</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <actionCalls>
+        <description>Prazo da tarefa Reagendar reunião: conclusão da confirmação + 18h úteis.</description>
+        <name>Calcular_Prazo_Reagendamento</name>
+        <label>Calcular o prazo do reagendamento (+18h úteis)</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>SCOPrazoHorasUteisInvocable</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Criar_Tarefa_Reagendar</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Erro_Processar_Confirmacao</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>horas</name>
+            <value>
+                <numberValue>18.0</numberValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>origem</name>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>SCOPrazoHorasUteisInvocable</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>BDR responsável ativo vira o dono da tarefa Reagendar reunião.</description>
+        <name>Dono_E_O_BDR</name>
+        <label>Dono da tarefa é o BDR responsável</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varDonoTarefaId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Obter_BDR_Ativo.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Calcular_Prazo_Reagendamento</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Sem BDR ativo, o dono do Lead (usuário ativo) vira o dono da tarefa.</description>
+        <name>Dono_E_O_Dono_Do_Lead</name>
+        <label>Dono da tarefa é o dono do Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varDonoTarefaId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Obter_Dono_Ativo.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Calcular_Prazo_Reagendamento</targetReference>
+        </connector>
+    </assignments>
+    <customErrors>
+        <description>Não engole a falha: se o Lead não puder ser atualizado (por exemplo, pela VR SCO_Reuniao_Realizada_Nao_Futura), a conclusão da tarefa é desfeita e a mensagem original aparece na tarefa.</description>
+        <name>Erro_Processar_Confirmacao</name>
+        <label>Bloquear a conclusão com o erro</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Não foi possível processar a confirmação de reunião no Lead: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <description>BDR responsável é usuário ativo?</description>
+        <name>Decidir_BDR_Ativo</name>
+        <label>BDR está ativo?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Decidir_Dono_E_Usuario</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>BDR_Ativo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_BDR_Ativo</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Dono_E_O_BDR</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Dono do Lead é usuário ativo?</description>
+        <name>Decidir_Dono_Ativo</name>
+        <label>Dono está ativo?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — sem tarefa</defaultConnectorLabel>
+        <rules>
+            <name>Dono_Ativo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Dono_Ativo</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Dono_E_O_Dono_Do_Lead</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Dono do Lead é usuário (005)? Fila (00G) não serve como dono de tarefa.</description>
+        <name>Decidir_Dono_E_Usuario</name>
+        <label>Dono do Lead é usuário?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — sem tarefa</defaultConnectorLabel>
+        <rules>
+            <name>Dono_E_Usuario</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Lead.OwnerId</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>005</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Dono_Ativo</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Só segue se o WhoId é um Lead SCO em Reunião agendada e não convertido. Lead em outro status: nada muda e a tarefa conclui normalmente.</description>
+        <name>Decidir_Lead_Elegivel</name>
+        <label>Lead elegível?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — termina</defaultConnectorLabel>
+        <rules>
+            <name>Lead_Elegivel</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Lead</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Decidir_Resultado</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Data da reunião realizada vazia? Já preenchida não muda.</description>
+        <name>Decidir_Realizada_Vazia</name>
+        <label>Data da reunião realizada vazia?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — mantém</defaultConnectorLabel>
+        <rules>
+            <name>Realizada_Vazia</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Lead.SCO_Data_Reuniao_Realizada__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Calcular_Dia_Reuniao</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Abaixo de 3 reagendamentos (vazio conta como 0): reagenda. Com 3: nutrição.</description>
+        <name>Decidir_Reagendamentos</name>
+        <label>Ainda pode reagendar?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Atualizar_Lead_Nutricao</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — nutrição</defaultConnectorLabel>
+        <rules>
+            <name>Pode_Reagendar</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxReagendamentosAtuais</leftValueReference>
+                <operator>LessThan</operator>
+                <rightValue>
+                    <numberValue>3.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atualizar_Lead_Reagendar</targetReference>
+            </connector>
+            <label>Sim — reagendar</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Realizada ou Não compareceu.</description>
+        <name>Decidir_Resultado</name>
+        <label>Qual o resultado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Outro — termina</defaultConnectorLabel>
+        <rules>
+            <name>Realizada</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.SCO_Resultado_Reuniao__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Realizada</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Decidir_Realizada_Vazia</targetReference>
+            </connector>
+            <label>Realizada</label>
+        </rules>
+        <rules>
+            <name>Nao_Compareceu</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.SCO_Resultado_Reuniao__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Não compareceu</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Decidir_Reagendamentos</targetReference>
+            </connector>
+            <label>Não compareceu</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>BDR responsável preenchido?</description>
+        <name>Decidir_Tem_BDR</name>
+        <label>Tem BDR responsável?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Decidir_Dono_E_Usuario</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Tem_BDR</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Lead.SCO_BDR_Responsavel__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_BDR_Ativo</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12159 (US-14). BU S Company: processa a conclusão da tarefa &quot;Confirmar reunião&quot; (SCO_Tipo_Tarefa__c = &quot;Confirmação de reunião&quot;, Status Completed, com Resultado da reunião e WhoId). Só age se o WhoId é Lead SCO em &quot;Reunião agendada&quot; e não convertido; senão a tarefa conclui sem mudar o Lead. &quot;Realizada&quot;: Data da reunião realizada vazia recebe o dia da reunião agendada em America/Sao_Paulo (SCOPrazoHorasUteisInvocable, saída dataOrigemLocal); já preenchida não muda; Status do Lead não muda. &quot;Não compareceu&quot; com SCO_Reagendamentos__c (vazio = 0) menor que 3: Lead volta para &quot;Em contato&quot;, contador + 1 e tarefa &quot;Reagendar reunião&quot; (tipo &quot;Reagendamento de reunião&quot;) para o BDR responsável ativo, senão o dono do Lead se for usuário ativo, com prazo de 18h úteis a partir da conclusão. Com 3: Lead vai para &quot;Em nutrição&quot;, motivo &quot;Não compareceu à reunião&quot;, retomada = hoje + 60 dias; contador fica em 3 e não há tarefa. Uma única atualização do Lead por ramo. Falha ao atualizar o Lead desfaz a conclusão e mostra a mensagem (sem caminho de falha que engula o erro).</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Description da tarefa Reagendar reunião.</description>
+        <name>fxDescricaoReagendamento</name>
+        <dataType>String</dataType>
+        <expression>&apos;O cliente não compareceu à reunião. Reagendamento &apos; &amp; TEXT({!fxNovoReagendamentos}) &amp; &apos; de 3.&apos;</expression>
+    </formulas>
+    <formulas>
+        <description>Novo valor do contador de reagendamentos.</description>
+        <name>fxNovoReagendamentos</name>
+        <dataType>Number</dataType>
+        <expression>{!fxReagendamentosAtuais} + 1</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Contador atual de reagendamentos; vazio conta como 0.</description>
+        <name>fxReagendamentosAtuais</name>
+        <dataType>Number</dataType>
+        <expression>BLANKVALUE({!Obter_Lead.SCO_Reagendamentos__c}, 0)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Data de retomada da nutrição por não comparecimento: hoje + 60 dias (o BDR pode ajustar).</description>
+        <name>fxRetomada</name>
+        <dataType>Date</dataType>
+        <expression>{!$Flow.CurrentDate} + 60</expression>
+    </formulas>
+    <interviewLabel>SCO_Processar_Confirmacao_Reuniao {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Processar_Confirmacao_Reuniao</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>Cria a tarefa &quot;Reagendar reunião&quot; para o BDR.</description>
+        <name>Criar_Tarefa_Reagendar</name>
+        <label>Criar a tarefa Reagendar reunião</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Erro_Processar_Confirmacao</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Calcular_Prazo_Reagendamento.dataVencimento</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>fxDescricaoReagendamento</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>varDonoTarefaId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SCO_Prazo__c</field>
+            <value>
+                <elementReference>Calcular_Prazo_Reagendamento.prazo</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SCO_Tipo_Tarefa__c</field>
+            <value>
+                <stringValue>Reagendamento de reunião</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Reagendar reunião</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhoId</field>
+            <value>
+                <elementReference>Obter_Lead.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <description>BDR responsável, só se ativo.</description>
+        <name>Obter_BDR_Ativo</name>
+        <label>Obter o BDR responsável ativo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_BDR_Ativo</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Lead.SCO_BDR_Responsavel__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Dono do Lead, só se usuário ativo.</description>
+        <name>Obter_Dono_Ativo</name>
+        <label>Obter o dono do Lead ativo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Dono_Ativo</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Lead.OwnerId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>O Lead do WhoId só volta se for SCO, estiver em Reunião agendada e não convertido.</description>
+        <name>Obter_Lead</name>
+        <label>Obter o Lead elegível</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Lead_Elegivel</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhoId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RecordTypeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Record_Type_SCO.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Reunião agendada</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsConverted</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Lead</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>OwnerId</queriedFields>
+        <queriedFields>SCO_BDR_Responsavel__c</queriedFields>
+        <queriedFields>SCO_Data_Reuniao_Agendada__c</queriedFields>
+        <queriedFields>SCO_Data_Reuniao_Realizada__c</queriedFields>
+        <queriedFields>SCO_Reagendamentos__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Record Type SCO de Lead, pelo DeveloperName.</description>
+        <name>Obter_Record_Type_SCO</name>
+        <label>Obter o Record Type SCO de Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Obter_Lead</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Lead</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SCO</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>Terceiro não comparecimento já reagendado: Lead para Em nutrição, motivo Não compareceu à reunião, retomada em 60 dias. O contador fica em 3.</description>
+        <name>Atualizar_Lead_Nutricao</name>
+        <label>Levar o Lead para Em nutrição</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Erro_Processar_Confirmacao</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Lead.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>SCO_Data_Retomada__c</field>
+            <value>
+                <elementReference>fxRetomada</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SCO_Motivo_Nutricao__c</field>
+            <value>
+                <stringValue>Não compareceu à reunião</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Em nutrição</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Lead</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Reunião realizada: grava o dia da reunião agendada em São Paulo. O Status não muda.</description>
+        <name>Atualizar_Lead_Realizada</name>
+        <label>Gravar a Data da reunião realizada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Erro_Processar_Confirmacao</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Lead.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>SCO_Data_Reuniao_Realizada__c</field>
+            <value>
+                <elementReference>Calcular_Dia_Reuniao.dataOrigemLocal</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Lead</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Não compareceu com menos de 3 reagendamentos: Lead volta para Em contato e o contador soma 1.</description>
+        <name>Atualizar_Lead_Reagendar</name>
+        <label>Voltar o Lead para Em contato e somar o reagendamento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decidir_Tem_BDR</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Erro_Processar_Confirmacao</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Lead.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>SCO_Reagendamentos__c</field>
+            <value>
+                <elementReference>fxNovoReagendamentos</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Em contato</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Lead</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Record_Type_SCO</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>AND(
+  ISPICKVAL({!$Record.SCO_Tipo_Tarefa__c}, &apos;Confirmação de reunião&apos;),
+  ISPICKVAL({!$Record.Status}, &apos;Completed&apos;),
+  NOT(ISBLANK(TEXT({!$Record.SCO_Resultado_Reuniao__c}))),
+  NOT(ISBLANK({!$Record.WhoId}))
+)</filterFormula>
+        <object>Task</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>varDonoTarefaId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
