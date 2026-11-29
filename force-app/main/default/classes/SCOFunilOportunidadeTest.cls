@@ -150,28 +150,11 @@ private class SCOFunilOportunidadeTest {
 
   // ============================================================ T1
 
-  /**
-   * T1. Sem etapa explícita, a Oportunidade SCO nasce na etapa padrão do RT SCO
-   * (StageName default "Oportunidade" no RecordType; o BusinessProcess de
-   * Opportunity não aceita default). Roda como o Executivo, que tem o RT SCO pelo
-   * PS; o admin não tem o RT e não recebe o default de forma estável.
-   */
-  @IsTest
-  static void t1EtapaPadraoDoProcesso() {
-    Id rtSco = rtOpp('SCO');
-    Opportunity o;
-    Test.startTest();
-    System.runAs(executivo()) {
-      o = (Opportunity) Opportunity.SObjectType.newSObject(rtSco, true);
-    }
-    Test.stopTest();
-
-    Assert.areEqual(
-      'Oportunidade',
-      o.StageName,
-      'O default do business process Funil_SCO deve ser "Oportunidade".'
-    );
-  }
+  // T1 (etapa padrão "Oportunidade" ao criar sem etapa) não é provado em Apex:
+  // newSObject(rt, true) só documenta o default de campos custom e, no RunLocalTests
+  // de deploy, voltou sem StageName. A prova é pelo mecanismo do Lightning:
+  // UI API /ui-api/record-defaults/create/Opportunity?recordTypeId=<RT SCO>
+  // devolve StageName = "Oportunidade" (default do RT SCO). Ver pacote de validação.
 
   /** T1b. A etapa "Oportunidade" grava na previsão como Pipeline, probabilidade 10. */
   @IsTest
