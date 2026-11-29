@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Enviar_Alerta_Parada</name>
+        <label>Enviar alerta de oportunidade parada</label>
+        <locationX>308</locationX>
+        <locationY>276</locationY>
+        <actionName>SCONotificacaoEmailInvocable</actionName>
+        <actionType>apex</actionType>
+        <faultConnector>
+            <targetReference>Registrar_Falha</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>tipo</name>
+            <value>
+                <stringValue>OPORTUNIDADE_PARADA</stringValue>
+            </value>
+        </inputParameters>
+        <nameSegment>SCONotificacaoEmailInvocable</nameSegment>
+    </actionCalls>
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Falha do envio não interrompe o processamento: guarda a mensagem para o log de debug.</description>
+        <name>Registrar_Falha</name>
+        <label>Registrar falha</label>
+        <locationX>572</locationX>
+        <locationY>384</locationY>
+        <assignmentItems>
+            <assignToReference>varFalha</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <description>CLICKUP-12145 (US-07). Alerta &quot;S Company — Oportunidade parada há 7 dias&quot; ao dono da Oportunidade SCO aberta, fora da etapa &quot;Proposta Pausada&quot; (comparação por texto; a etapa chega com US-08/09), 7 dias corridos depois de SCO_Ultima_Movimentacao__c. Scheduled path &quot;7 dias parada&quot;: nova movimentação regrava o time source e reagenda; Oportunidade fechada ou pausada sai da condição e o caminho pendente é cancelado. O SCONotificacaoEmailService revalida (7 dias completos) e envia. Oportunidade sem o campo (anterior ao card) só entra após a primeira movimentação. Roda como Automated Process: sem Org-Wide Email Address Default No-Reply, não envia. triggerOrder 1700.</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_Oportunidade_Parada {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Oportunidade_Parada</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;SCO&apos;, NOT({!$Record.IsClosed}), TEXT({!$Record.StageName}) &lt;&gt; &apos;Proposta Pausada&apos;, NOT(ISBLANK({!$Record.SCO_Ultima_Movimentacao__c})))</filterFormula>
+        <object>Opportunity</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>Sete_Dias_Parada</name>
+            <connector>
+                <targetReference>Enviar_Alerta_Parada</targetReference>
+            </connector>
+            <label>7 dias parada</label>
+            <offsetNumber>7</offsetNumber>
+            <offsetUnit>Days</offsetUnit>
+            <recordField>SCO_Ultima_Movimentacao__c</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1700</triggerOrder>
+    <variables>
+        <name>varFalha</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

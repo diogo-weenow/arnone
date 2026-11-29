@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Ultima_Movimentacao__c</fullName>
+    <description>CLICKUP-12145. Último instante de movimentação da Oportunidade S Company (criação, mudança de etapa, tarefa/evento criados ou tarefa concluída). Base do alerta de oportunidade parada (7 dias corridos).</description>
+    <inlineHelpText>Preenchido automaticamente: última movimentação da Oportunidade.</inlineHelpText>
+    <label>Última movimentação</label>
+    <required>false</required>
+    <type>DateTime</type>
+</CustomField>
