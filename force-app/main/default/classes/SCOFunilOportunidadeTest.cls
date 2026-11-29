@@ -150,11 +150,20 @@ private class SCOFunilOportunidadeTest {
 
   // ============================================================ T1
 
-  /** T1. Sem etapa explícita, a Oportunidade SCO nasce na etapa padrão do Funil_SCO. */
+  /**
+   * T1. Sem etapa explícita, a Oportunidade SCO nasce na etapa padrão do RT SCO
+   * (StageName default "Oportunidade" no RecordType; o BusinessProcess de
+   * Opportunity não aceita default). Roda como o Executivo, que tem o RT SCO pelo
+   * PS; o admin não tem o RT e não recebe o default de forma estável.
+   */
   @IsTest
   static void t1EtapaPadraoDoProcesso() {
+    Id rtSco = rtOpp('SCO');
+    Opportunity o;
     Test.startTest();
-    Opportunity o = (Opportunity) Opportunity.SObjectType.newSObject(rtOpp('SCO'), true);
+    System.runAs(executivo()) {
+      o = (Opportunity) Opportunity.SObjectType.newSObject(rtSco, true);
+    }
     Test.stopTest();
 
     Assert.areEqual(
