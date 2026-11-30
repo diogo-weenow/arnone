@@ -216,9 +216,67 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>SCO_Fato_Gerador_Perda__c</picklist>
+        <values>
+            <fullName>Abandonado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cancelado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Perdido para concorrência</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>SCO_Motivo_Pausa__c</picklist>
         <values>
             <fullName>Aguardando budget do cliente</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>SCO_Motivo_Perda__c</picklist>
+        <values>
+            <fullName>Budget</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Concorrência</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condições contratuais</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Escopo não atende</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outros</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Perda por preço do pré-orçamento</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Preço</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem acesso ao decisor</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Timing ou prioridade do cliente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vai fazer internamente</fullName>
             <default>false</default>
         </values>
     </picklistValues>

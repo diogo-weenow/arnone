@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Perdido_Exige_Fato_E_Motivo</fullName>
+    <active>true</active>
+    <description>S Company: em &quot;Perdido&quot; o fato gerador e o motivo da perda são obrigatórios. CLICKUP-12148.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Perdido&apos;),
+  OR(
+    ISBLANK(TEXT(SCO_Fato_Gerador_Perda__c)),
+    ISBLANK(TEXT(SCO_Motivo_Perda__c))
+  )
+)</errorConditionFormula>
+    <errorMessage>Informe o fato gerador e o motivo da perda.</errorMessage>
+</ValidationRule>

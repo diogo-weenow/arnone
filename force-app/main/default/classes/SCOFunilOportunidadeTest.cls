@@ -349,6 +349,23 @@ private class SCOFunilOportunidadeTest {
   @IsTest
   static void t8GanhoGravaDataDaDecisao() {
     Opportunity o = oppEmitida();
+    // CLICKUP-12148: o Ganho SCO exige documento assinado e proposta comercial anexados.
+    insert as system new List<ContentVersion>{
+      new ContentVersion(
+        Title = 'SCO12146 assinado',
+        PathOnClient = 'assinado.pdf',
+        VersionData = Blob.valueOf('assinado'),
+        FirstPublishLocationId = o.Id,
+        SCO_Tipo_Documento__c = 'Documento assinado'
+      ),
+      new ContentVersion(
+        Title = 'SCO12146 proposta',
+        PathOnClient = 'proposta.pdf',
+        VersionData = Blob.valueOf('proposta'),
+        FirstPublishLocationId = o.Id,
+        SCO_Tipo_Documento__c = 'Proposta comercial'
+      )
+    };
 
     Test.startTest();
     update as system new Opportunity(Id = o.Id, StageName = 'Ganho');
@@ -365,7 +382,13 @@ private class SCOFunilOportunidadeTest {
     Opportunity o = inserirSco('Oportunidade');
 
     Test.startTest();
-    update as system new Opportunity(Id = o.Id, StageName = 'Perdido');
+    // CLICKUP-12148: o Perdido SCO exige fato gerador e motivo da perda.
+    update as system new Opportunity(
+      Id = o.Id,
+      StageName = 'Perdido',
+      SCO_Fato_Gerador_Perda__c = 'Cancelado',
+      SCO_Motivo_Perda__c = 'Budget'
+    );
     Test.stopTest();
 
     Opportunity depois = recarregar(o.Id);

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Concorrente__c</fullName>
+    <description>S Company: concorrente para o qual a Oportunidade foi perdida. Opcional; só preenchível em &quot;Perdido&quot; (VR SCO_Dados_Perda_So_Em_Perdido). CLICKUP-12148.</description>
+    <label>Concorrente</label>
+    <length>255</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

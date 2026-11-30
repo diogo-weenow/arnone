@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CLICKUP-12148 (US-09) — Ganho e Perdido da Oportunidade S Company.
+  O RecordType Opportunity.SCO vai à parte, por metadata-dir com o .object reduzido.
+  A FLS do PS_SCO_Comercial é aplicada por DML cirúrgico em FieldPermissions (não vai no pacote).
+  SCOFunilOportunidadeTest e SCONotificacaoEmailTest: ajuste dos testes que levam a
+  Oportunidade SCO a Ganho/Perdido, exigido pelas VRs novas.
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>SCOAnexosOportunidadeService</members>
+        <members>SCOEncerramentoOportunidadeTest</members>
+        <members>SCOFunilOportunidadeTest</members>
+        <members>SCONotificacaoEmailTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>SCOContentDocumentLinkTrigger</members>
+        <members>SCOContentDocumentTrigger</members>
+        <members>SCOContentVersionTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
+        <members>ContentVersion.SCO_Tipo_Documento__c</members>
+        <members>Opportunity.SCO_Concorrente__c</members>
+        <members>Opportunity.SCO_Documento_Assinado_Anexado__c</members>
+        <members>Opportunity.SCO_Fato_Gerador_Perda__c</members>
+        <members>Opportunity.SCO_Motivo_Perda__c</members>
+        <members>Opportunity.SCO_Observacao_Perda__c</members>
+        <members>Opportunity.SCO_Proposta_Comercial_Anexada__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Opportunity_SCO</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>ContentVersion-Content Version</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>SCO_Opportunity</members>
+        <name>PathAssistant</name>
+    </types>
+    <types>
+        <members>Opportunity.SCO_Dados_Perda_So_Em_Perdido</members>
+        <members>Opportunity.SCO_Ganho_Exige_Anexos</members>
+        <members>Opportunity.SCO_Perda_Outros_Exige_Observacao</members>
+        <members>Opportunity.SCO_Perdido_Exige_Fato_E_Motivo</members>
+        <name>ValidationRule</name>
+    </types>
+    <version>67.0</version>
+</Package>

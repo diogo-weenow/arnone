@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Ganho_Exige_Anexos</fullName>
+    <active>true</active>
+    <description>S Company: Ganho exige arquivo ligado do tipo &quot;Documento assinado&quot; e outro do tipo &quot;Proposta comercial&quot; (caixas do SCOAnexosOportunidadeService). Só avalia na entrada da etapa. CLICKUP-12148.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Ganho&apos;),
+  OR(ISNEW(), ISCHANGED(StageName)),
+  OR(
+    NOT(SCO_Documento_Assinado_Anexado__c),
+    NOT(SCO_Proposta_Comercial_Anexada__c)
+  )
+)</errorConditionFormula>
+    <errorMessage>Anexe o documento assinado e a proposta comercial para marcar como Ganho.</errorMessage>
+</ValidationRule>

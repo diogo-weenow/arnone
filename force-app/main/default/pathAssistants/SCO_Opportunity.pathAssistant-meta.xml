@@ -26,5 +26,18 @@
         <info>&lt;p&gt;Fora da previsão de fechamento. Retomada em até 12 meses.&lt;/p&gt;</info>
         <picklistValueName>Proposta Pausada</picklistValueName>
     </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SCO_Documento_Assinado_Anexado__c</fieldNames>
+        <fieldNames>SCO_Proposta_Comercial_Anexada__c</fieldNames>
+        <info>&lt;p&gt;Anexe o documento assinado e a proposta comercial e classifique cada arquivo em Editar detalhes.&lt;/p&gt;</info>
+        <picklistValueName>Ganho</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SCO_Fato_Gerador_Perda__c</fieldNames>
+        <fieldNames>SCO_Motivo_Perda__c</fieldNames>
+        <fieldNames>SCO_Concorrente__c</fieldNames>
+        <fieldNames>SCO_Observacao_Perda__c</fieldNames>
+        <picklistValueName>Perdido</picklistValueName>
+    </pathAssistantSteps>
     <recordTypeName>SCO</recordTypeName>
 </PathAssistant>

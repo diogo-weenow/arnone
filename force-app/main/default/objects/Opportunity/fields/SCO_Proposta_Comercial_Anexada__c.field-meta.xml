@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Proposta_Comercial_Anexada__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>S Company: marcado pelo SCOAnexosOportunidadeService quando há ao menos um arquivo ligado à Oportunidade cuja versão mais recente é do tipo &quot;Proposta comercial&quot;. Exigido para &quot;Ganho&quot; (VR SCO_Ganho_Exige_Anexos). Somente leitura para o comercial. CLICKUP-12148.</description>
+    <inlineHelpText>Marcado automaticamente quando há um arquivo do tipo Proposta comercial.</inlineHelpText>
+    <label>Proposta comercial anexada</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

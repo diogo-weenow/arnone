@@ -254,10 +254,92 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Fato_Gerador_Perda__c</fieldItem>
+                <identifier>RecordSCOFatoGeradorPerdacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Concorrente__c</fieldItem>
+                <identifier>RecordSCOConcorrentecField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-sco-perda-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Motivo_Perda__c</fieldItem>
+                <identifier>RecordSCOMotivoPerdacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Observacao_Perda__c</fieldItem>
+                <identifier>RecordSCOObservacaoPerdacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-sco-perda-col2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-sco-perda-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>sco_secao_perda_coluna1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-sco-perda-col2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>sco_secao_perda_coluna2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-sco-perda-cols</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.SCO_Data_Decisao__c</fieldItem>
                 <identifier>RecordSCODataDecisaocField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Documento_Assinado_Anexado__c</fieldItem>
+                <identifier>RecordSCODocumentoAssinadoAnexadocField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-sco-indicadores-col1</name>
@@ -364,6 +446,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SCO_Data_Emissao_Proposta__c</fieldItem>
                 <identifier>RecordSCODataEmissaoPropostacFieldIndicadores</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Proposta_Comercial_Anexada__c</fieldItem>
+                <identifier>RecordSCOPropostaComercialAnexadacField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-sco-indicadores-col2</name>
@@ -501,6 +593,31 @@
                         <leftValue>{!Record.StageName}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Proposta Pausada</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-sco-perda-cols</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Perda — S Company</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>sco_secao_perda</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.StageName}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Perdido</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

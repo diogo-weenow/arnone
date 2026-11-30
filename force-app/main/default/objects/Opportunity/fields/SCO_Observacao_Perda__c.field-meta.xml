@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Observacao_Perda__c</fullName>
+    <description>S Company: descrição da perda. Obrigatória quando o motivo é &quot;Outros&quot; (VR SCO_Perda_Outros_Exige_Observacao); só preenchível em &quot;Perdido&quot;. CLICKUP-12148.</description>
+    <inlineHelpText>Obrigatória quando o motivo é Outros.</inlineHelpText>
+    <label>Observação da perda</label>
+    <length>32768</length>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField>
