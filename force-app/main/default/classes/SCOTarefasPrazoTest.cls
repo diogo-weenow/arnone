@@ -171,7 +171,14 @@ private class SCOTarefasPrazoTest {
     lc.setConvertedStatus('Convertido');
     lc.setOwnerId(donoId);
     lc.setDoNotCreateOpportunity(semOportunidade);
-    Database.LeadConvertResult r = Database.convertLead(lc, false);
+    // CLICKUP-12122: a conversão roda como o dono do Lead (persona S Company, que tem acesso
+    // ao Lead), cujo único tipo de Oportunidade é o S.Company; o admin tem vários tipos e o
+    // padrão Master, que a VR Opportunity.SCO_Conversao_Exige_Tipo_SCO barra.
+    Id donoLead = [SELECT OwnerId FROM Lead WHERE Id = :leadId WITH SYSTEM_MODE].OwnerId;
+    Database.LeadConvertResult r;
+    System.runAs(new User(Id = donoLead)) {
+      r = Database.convertLead(lc, false);
+    }
     Assert.isTrue(r.isSuccess(), 'Conversão: ' + String.valueOf(r.getErrors()));
     return r;
   }
@@ -386,10 +393,14 @@ private class SCOTarefasPrazoTest {
     Assert.areEqual(0, tarefas(r.getContactId(), TIPO_PROPOSTA).size(), 'T10: sem tarefa.');
   }
 
-  // T11. Conversão com data da reunião vazia: prazo a partir da data da conversão.
+  // T11. Reunião realizada no dia da conversão: prazo a partir da data da conversão.
+  // CLICKUP-12122: a conversão sem a data da reunião realizada passou a ser barrada pela VR
+  // Lead.SCO_Conversao_Exige_Reuniao_Realizada; o cenário "data vazia" deixou de existir.
   @IsTest
   static void t11ConversaoSemDataReuniao() {
-    Lead l = criarComo(usuario('bdra'), novoLeadSco('Lista_Outbound', 'Em contato'));
+    Lead l = novoLeadSco('Lista_Outbound', 'Em contato');
+    l.SCO_Data_Reuniao_Realizada__c = Date.today();
+    criarComo(usuario('bdra'), l);
 
     Test.startTest();
     Database.LeadConvertResult r = converter(l.Id, usuario('exec').Id, false);
