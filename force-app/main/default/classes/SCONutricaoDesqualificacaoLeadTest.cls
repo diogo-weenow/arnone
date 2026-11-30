@@ -563,7 +563,8 @@ private class SCONutricaoDesqualificacaoLeadTest {
     User b = persona('t8');
     Lead l = leadDoBdr(b, 'T8', 'Em contato');
     System.runAs(b) {
-      update new Lead(Id = l.Id, HasOptedOutOfEmail = true);
+      // CLICKUP-12122: a conversão do Lead S Company exige a data da reunião realizada.
+      update new Lead(Id = l.Id, HasOptedOutOfEmail = true, SCO_Data_Reuniao_Realizada__c = Date.today());
     }
 
     Test.startTest();
