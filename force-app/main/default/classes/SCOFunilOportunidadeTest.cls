@@ -323,7 +323,7 @@ private class SCOFunilOportunidadeTest {
       new Opportunity(Id = o.Id, SCO_Data_Prevista_Retomada__c = Date.today().addDays(-1))
     );
     String editarOutroCampo = erroAoAtualizar(
-      new Opportunity(Id = o.Id, SCO_Licitacao__c = true, SCO_Despesa_Inclusa__c = true)
+      new Opportunity(Id = o.Id, SCO_Licitacao__c = true, SCO_Despesa_Inclusa__c = true, SCO_Valor_Despesa__c = 5000)
     );
     String sairDaPausa = erroAoAtualizar(new Opportunity(Id = o.Id, StageName = 'Proposta Emitida'));
     Test.stopTest();

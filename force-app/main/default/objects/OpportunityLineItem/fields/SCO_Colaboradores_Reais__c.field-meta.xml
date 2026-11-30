@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Colaboradores_Reais__c</fullName>
+    <description>S Company, ECOA: número real de colaboradores do cliente. Define a quantidade faturada da linha (100 até 100 colaboradores; acima disso, o número real), gravada pelo flow SCO_Linha_Produto_Regras. CLICKUP-12156.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>ECOA: informe o número real de colaboradores. Até 100, a quantidade faturada é 100; acima de 100, é o número real.</inlineHelpText>
+    <label>Nº real de colaboradores</label>
+    <precision>9</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

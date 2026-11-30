@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_E_ECOA__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Técnico. Marcado pelo flow before-save SCO_Linha_Produto_Regras quando o ProductCode da linha é SCO-ECOA (Oportunidade SCO). Serve de filtro do roll-up Opportunity.SCO_Maior_Desconto_ECOA__c, que não aceita fórmula entre objetos, e das VRs do ECOA. Não vai para layout. CLICKUP-12156.</description>
+    <inlineHelpText>Campo técnico, marcado automaticamente para a linha do produto ECOA.</inlineHelpText>
+    <label>É ECOA</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

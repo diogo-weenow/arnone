@@ -281,6 +281,25 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>SCO_Status_Aprovacao_Desconto__c</picklist>
+        <values>
+            <fullName>Aprovado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Não necessária</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Pendente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rejeitado</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>SOL_Duracao_Pendencia_Motivo__c</picklist>
         <values>
             <fullName>Calendário indisponível</fullName>

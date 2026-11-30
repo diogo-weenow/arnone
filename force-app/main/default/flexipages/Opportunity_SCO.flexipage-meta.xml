@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Oportunidade S Company (RT SCO), Dynamic Forms. Campos comuns (CLICKUP-12115); Path, Proposta, Pausa e aba Indicadores (CLICKUP-12146); Origem do Lead, somente leitura (CLICKUP-12122). Atribuída por app, perfil, RT e form factor.</description>
+    <description>Oportunidade S Company (RT SCO), Dynamic Forms. Campos comuns (CLICKUP-12115); Path, Proposta, Pausa e aba Indicadores (CLICKUP-12146); Origem do Lead, somente leitura (CLICKUP-12122); despesa e desconto (CLICKUP-12156).</description>
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
@@ -156,6 +156,23 @@
                 <identifier>RecordSCOLicitacaocField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Valor_Despesa__c</fieldItem>
+                <identifier>RecordSCOValorDespesacField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.SCO_Despesa_Inclusa__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-sco-proposta-col1</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -168,6 +185,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SCO_Data_Emissao_Proposta__c</fieldItem>
                 <identifier>RecordSCODataEmissaoPropostacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Status_Aprovacao_Desconto__c</fieldItem>
+                <identifier>RecordSCOStatusAprovacaoDescontocField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-sco-proposta-col2</name>
@@ -342,6 +369,16 @@
                 <identifier>RecordSCODocumentoAssinadoAnexadocField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Valor_Base_Comissao__c</fieldItem>
+                <identifier>RecordSCOValorBaseComissaocField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-sco-indicadores-col1</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -456,6 +493,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SCO_Proposta_Comercial_Anexada__c</fieldItem>
                 <identifier>RecordSCOPropostaComercialAnexadacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Maior_Desconto_ECOA__c</fieldItem>
+                <identifier>RecordSCOMaiorDescontoECOAcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Desconto_Aprovado__c</fieldItem>
+                <identifier>RecordSCODescontoAprovadocField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-sco-indicadores-col2</name>

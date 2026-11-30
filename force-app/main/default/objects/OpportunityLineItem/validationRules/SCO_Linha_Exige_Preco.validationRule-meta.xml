@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Linha_Exige_Preco</fullName>
+    <active>true</active>
+    <description>S Company: a linha de produto da Oportunidade SCO exige preço de venda negociado maior que zero (o preço de lista do catálogo é R$ 0,00). CLICKUP-12156.</description>
+    <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &apos;SCO&apos;,
+  BLANKVALUE(UnitPrice, 0) &lt;= 0
+)</errorConditionFormula>
+    <errorDisplayField>UnitPrice</errorDisplayField>
+    <errorMessage>Informe o preço de venda negociado.</errorMessage>
+</ValidationRule>

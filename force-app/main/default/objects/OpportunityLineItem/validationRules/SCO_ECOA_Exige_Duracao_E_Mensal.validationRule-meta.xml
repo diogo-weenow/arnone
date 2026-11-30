@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_ECOA_Exige_Duracao_E_Mensal</fullName>
+    <active>true</active>
+    <description>S Company: a linha do ECOA exige a duração do contrato (meses) e o valor mensal recorrente, ambos maiores que zero. Informativos; não entram no total. CLICKUP-12156.</description>
+    <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &apos;SCO&apos;,
+  SCO_E_ECOA__c,
+  OR(
+    BLANKVALUE(SCO_Duracao_Contrato_Meses__c, 0) &lt;= 0,
+    BLANKVALUE(SCO_Valor_Mensal_Recorrente__c, 0) &lt;= 0
+  )
+)</errorConditionFormula>
+    <errorMessage>Informe a duração do contrato e o valor mensal recorrente do ECOA.</errorMessage>
+</ValidationRule>

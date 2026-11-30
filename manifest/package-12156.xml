@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CLICKUP-12156 (US-10) — Produtos, preço, desconto e despesa da Oportunidade S Company.
+  Workflow:Opportunity contém só o alerta e os 5 field updates do card (a org não tinha outros itens).
+  O RecordType Opportunity.SCO não precisa de deploy: a criação do picklist já o inclui no RT (versionado só).
+  A Queue SCO_Aprovacao_Desconto está no .forceignore (queues/**): vai por metadata-dir à parte.
+  Opportunity não aceita fila como aprovador direto nem como objeto de fila: a fila suporta ContactRequest
+  (campo obrigatório) e o flow a passa como próximo aprovador (passo com aprovador escolhido na submissão).
+  A FLS do PS_SCO_Comercial é aplicada por DML cirúrgico em FieldPermissions (não vai no pacote).
+  O catálogo (Product2/PricebookEntry) é dado: scripts/apex/sco-catalogo-12156.apex, passo pós-deploy.
+  SCOFunilOportunidadeTest: T7 informa o valor da despesa, exigido pela VR SCO_Despesa_Exige_Valor.
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>SCOFunilOportunidadeTest</members>
+        <members>SCOProdutosDescontoTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Opportunity.SCO_Aprovacao_Desconto_ECOA</members>
+        <name>ApprovalProcess</name>
+    </types>
+    <types>
+        <members>OpportunityLineItem.SCO_Colaboradores_Reais__c</members>
+        <members>OpportunityLineItem.SCO_Duracao_Contrato_Meses__c</members>
+        <members>OpportunityLineItem.SCO_E_ECOA__c</members>
+        <members>OpportunityLineItem.SCO_Valor_Mensal_Recorrente__c</members>
+        <members>Opportunity.SCO_Desconto_Aprovado__c</members>
+        <members>Opportunity.SCO_Maior_Desconto_ECOA__c</members>
+        <members>Opportunity.SCO_Status_Aprovacao_Desconto__c</members>
+        <members>Opportunity.SCO_Valor_Base_Comissao__c</members>
+        <members>Opportunity.SCO_Valor_Despesa__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>unfiled$public/SCO_Desconto_Rejeitado</members>
+        <name>EmailTemplate</name>
+    </types>
+    <types>
+        <members>Opportunity_SCO</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>SCO_Linha_Produto_Regras</members>
+        <members>SCO_Oportunidade_Aprovacao_Desconto</members>
+        <members>SCO_Oportunidade_Lista_Preco_Padrao</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>OpportunityLineItem-Opportunity Product Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>SCO_Opportunity</members>
+        <name>PathAssistant</name>
+    </types>
+    <types>
+        <members>OpportunityLineItem.SCO_ECOA_Exige_Colaboradores</members>
+        <members>OpportunityLineItem.SCO_ECOA_Exige_Duracao_E_Mensal</members>
+        <members>OpportunityLineItem.SCO_Linha_Exige_Preco</members>
+        <members>OpportunityLineItem.SCO_Linha_Exige_Quantidade</members>
+        <members>Opportunity.SCO_Despesa_Exige_Valor</members>
+        <members>Opportunity.SCO_Emissao_Exige_Desconto_Aprovado</members>
+        <name>ValidationRule</name>
+    </types>
+    <types>
+        <members>Opportunity</members>
+        <name>Workflow</name>
+    </types>
+    <version>67.0</version>
+</Package>
