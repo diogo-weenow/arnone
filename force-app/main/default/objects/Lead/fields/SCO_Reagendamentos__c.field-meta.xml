@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Reagendamentos__c</fullName>
+    <defaultValue>0</defaultValue>
+    <description>CLICKUP-12159. Quantas vezes o cliente não compareceu à reunião e o BDR precisou reagendar. Soma 1 a cada Não compareceu; no 4º não comparecimento o Lead vai para Em nutrição. Somente leitura; alterado pela automação.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Reagendamentos por não comparecimento (máximo 3).</inlineHelpText>
+    <label>Nº de reagendamentos</label>
+    <precision>2</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

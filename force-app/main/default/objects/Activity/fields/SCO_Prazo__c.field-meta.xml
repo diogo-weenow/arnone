@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Prazo__c</fullName>
+    <description>CLICKUP-12144. Vencimento exato da tarefa automática da S Company, calculado em horas úteis sobre o Business Hours S Company - Horário Comercial (feriados inclusos). A Data de vencimento recebe o dia deste prazo.</description>
+    <inlineHelpText>Data e hora exatas do prazo, em horário comercial.</inlineHelpText>
+    <label>Prazo (data e hora)</label>
+    <required>false</required>
+    <type>DateTime</type>
+</CustomField>

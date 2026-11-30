@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Confirmacao_Concluida_Imutavel</fullName>
+    <active>true</active>
+    <description>CLICKUP-12159. Depois de concluída, a tarefa Confirmar reunião da S Company não volta a ser aberta e o Resultado da reunião não muda (o resultado já foi processado no Lead pelo flow SCO_Processar_Confirmacao_Reuniao).</description>
+    <errorConditionFormula>AND(
+  ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Confirmação de reunião&apos;),
+  ISPICKVAL(PRIORVALUE(Status), &apos;Completed&apos;),
+  OR(
+    ISCHANGED(Status),
+    ISCHANGED(SCO_Resultado_Reuniao__c)
+  )
+)</errorConditionFormula>
+    <errorMessage>A confirmação de reunião já foi concluída e não pode ser alterada.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Leva o Lead de volta para Reunião agendada no próprio save. Assignment puro: sem DML extra.</description>
+        <name>Voltar_Para_Reuniao_Agendada</name>
+        <label>Voltar para Reunião agendada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Reunião agendada</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Só a S Company, com reagendamento por não comparecimento (contador &gt; 0) e com a nova data no futuro. Fecha por padrão: Record Type ausente ou diferente, ou data passada, não altera nada.</description>
+        <name>Decidir_Lead_SCO_Data_Futura</name>
+        <label>Lead SCO reagendado com nova data futura?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — nada a fazer</defaultConnectorLabel>
+        <rules>
+            <name>E_SCO_Com_Data_Futura</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordTypeId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Obter_Record_Type_SCO.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.SCO_Reagendamentos__c</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.SCO_Data_Reuniao_Agendada__c</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <elementReference>$Flow.CurrentDateTime</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Voltar_Para_Reuniao_Agendada</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12159 (US-14). BU S Company: Lead em &quot;Em contato&quot; com reagendamento por não comparecimento (SCO_Reagendamentos__c &gt; 0) que recebe uma NOVA Data da reunião agendada, preenchida e futura, volta sozinho para &quot;Reunião agendada&quot;. BEFORE-SAVE: atualiza o próprio registro sem DML extra; a VR SCO_Reagendamento_Exige_Nova_Data aceita porque a data mudou no mesmo save. O Record Type é conferido por Get Records + Decision (padrão do SCO_Definir_BDR_Responsavel): o critério de entrada de flow before-save não alcança campo de registro relacionado; sem Id fixado no metadado. O Executivo responsável não muda.</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_Lead_Reagendar_Por_Data {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Lead_Reagendar_Por_Data</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Record Type SCO de Lead, pelo DeveloperName. Filtro constante: a plataforma bulkifica (uma consulta por transação).</description>
+        <name>Obter_Record_Type_SCO</name>
+        <label>Obter o Record Type SCO de Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Lead_SCO_Data_Futura</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Lead</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SCO</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Record_Type_SCO</targetReference>
+        </connector>
+        <filterFormula>AND(
+  ISPICKVAL({!$Record.Status}, &apos;Em contato&apos;),
+  ISCHANGED({!$Record.SCO_Data_Reuniao_Agendada__c}),
+  NOT(ISBLANK({!$Record.SCO_Data_Reuniao_Agendada__c}))
+)</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
