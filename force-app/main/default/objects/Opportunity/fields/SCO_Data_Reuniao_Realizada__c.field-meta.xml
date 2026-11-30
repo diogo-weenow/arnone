@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Data_Reuniao_Realizada__c</fullName>
+    <description>Data da reunião realizada no Lead da S Company que originou esta Oportunidade. Copiada pela mapping de conversão (LeadConvertSettings). Preenchida, marca a Oportunidade como vinda de Lead S Company: a VR SCO_Conversao_Exige_Tipo_SCO exige o RT S.Company e o Flow SCO_Oportunidade_Conversao_Ajustes força a etapa e o dono. Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+    <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+    <label>Data da reunião realizada</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Página de registro da Oportunidade da S Company (RT SCO), com Dynamic Forms. Campos comuns (CLICKUP-12115); Path, seções Proposta e Pausa e aba Indicadores (CLICKUP-12146). Atribuída por app, perfil, RT e form factor (desktop e celular).</description>
+    <description>Oportunidade S Company (RT SCO), Dynamic Forms. Campos comuns (CLICKUP-12115); Path, Proposta, Pausa e aba Indicadores (CLICKUP-12146); Origem do Lead, somente leitura (CLICKUP-12122). Atribuída por app, perfil, RT e form factor.</description>
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
@@ -270,6 +270,98 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.SCO_BDR_Responsavel__c</fieldItem>
+                <identifier>RecordSCOBDRResponsavelcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Executivo_Responsavel__c</fieldItem>
+                <identifier>RecordSCOExecutivoResponsavelcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Data_Criacao_Lead__c</fieldItem>
+                <identifier>RecordSCODataCriacaoLeadcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-sco-origem-lead-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Data_Reuniao_Realizada__c</fieldItem>
+                <identifier>RecordSCODataReuniaoRealizadacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_CNPJ__c</fieldItem>
+                <identifier>RecordSCOCNPJcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Colaboradores__c</fieldItem>
+                <identifier>RecordSCOColaboradorescField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-sco-origem-lead-col2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-sco-origem-lead-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>sco_secao_origem_lead_coluna1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-sco-origem-lead-col2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>sco_secao_origem_lead_coluna2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-sco-origem-lead-cols</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.SCO_Data_Emissao_Proposta__c</fieldItem>
                 <identifier>RecordSCODataEmissaoPropostacFieldIndicadores</identifier>
             </fieldInstance>
@@ -411,6 +503,24 @@
                         <rightValue>Proposta Pausada</rightValue>
                     </criteria>
                 </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-sco-origem-lead-cols</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Origem do Lead — S Company</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>sco_secao_origem_lead</identifier>
             </componentInstance>
         </itemInstances>
         <mode>Replace</mode>

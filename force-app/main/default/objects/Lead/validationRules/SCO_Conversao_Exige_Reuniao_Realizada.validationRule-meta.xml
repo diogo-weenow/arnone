@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Conversao_Exige_Reuniao_Realizada</fullName>
+    <active>true</active>
+    <description>CLICKUP-12122 (US-05). Bloqueia a conversão do Lead S Company sem a Data da reunião realizada. Vale na conversão porque a org exige validação em Leads convertidos (shouldLeadConvertRequireValidation = true).</description>
+    <errorConditionFormula>AND(
+$RecordType.DeveloperName = &apos;SCO&apos;,
+IsConverted,
+ISBLANK(SCO_Data_Reuniao_Realizada__c)
+)</errorConditionFormula>
+    <errorMessage>Registre a data da reunião realizada antes de converter.</errorMessage>
+</ValidationRule>

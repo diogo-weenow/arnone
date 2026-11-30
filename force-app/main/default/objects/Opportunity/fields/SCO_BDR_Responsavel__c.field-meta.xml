@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_BDR_Responsavel__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>BDR que prospectou o Lead da S Company que originou esta Oportunidade. Copiado do Lead na conversão pela mapping de conversão (LeadConvertSettings). Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+    <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+    <label>BDR responsável</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>SCO_Oportunidades_BDR</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>
