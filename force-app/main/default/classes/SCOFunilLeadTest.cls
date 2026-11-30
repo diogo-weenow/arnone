@@ -229,6 +229,8 @@ private class SCOFunilLeadTest {
   @IsTest
   static void conversaoScoEOutrasUnidades() {
     Lead sco = leadSco(UserInfo.getUserId());
+    // CLICKUP-12122: a conversão do Lead S Company exige a data da reunião realizada.
+    update new Lead(Id = sco.Id, SCO_Data_Reuniao_Realizada__c = Date.today());
     Lead adv = new Lead(RecordTypeId = rt('ADV'), LastName = 'Lead ADV Conv', Company = 'Empresa ADV Conv', Status = 'Novo');
     insert adv;
 
