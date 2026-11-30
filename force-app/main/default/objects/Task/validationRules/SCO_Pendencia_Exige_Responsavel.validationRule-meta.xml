@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Pendencia_Exige_Responsavel</fullName>
+    <active>true</active>
+    <description>CLICKUP-12163 (US-21). A pendência da proposta da S Company exige o Responsável pela pendência (Cliente, Área técnica ou Interno). Decisão do PO (5a): responsável obrigatório junto com a data.</description>
+    <errorConditionFormula>AND(
+  ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Pendência da proposta&apos;),
+  ISBLANK(TEXT(SCO_Responsavel_Pendencia__c))
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Responsavel_Pendencia__c</errorDisplayField>
+    <errorMessage>Informe quem deve resolver a pendência.</errorMessage>
+</ValidationRule>

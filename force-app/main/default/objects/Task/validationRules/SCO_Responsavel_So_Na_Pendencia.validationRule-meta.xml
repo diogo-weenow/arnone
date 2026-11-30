@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Responsavel_So_Na_Pendencia</fullName>
+    <active>true</active>
+    <description>CLICKUP-12163 (US-21). O Responsável pela pendência só se aplica à tarefa do tipo Pendência da proposta. Também impede tirar o tipo de uma pendência sem limpar o responsável, o que deixaria o contador da Oportunidade desatualizado.</description>
+    <errorConditionFormula>AND(
+  NOT(ISBLANK(TEXT(SCO_Responsavel_Pendencia__c))),
+  NOT(ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Pendência da proposta&apos;))
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Responsavel_Pendencia__c</errorDisplayField>
+    <errorMessage>O responsável pela pendência só se aplica à pendência da proposta.</errorMessage>
+</ValidationRule>
