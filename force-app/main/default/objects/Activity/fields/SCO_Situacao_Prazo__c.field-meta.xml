@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Situacao_Prazo__c</fullName>
+    <description>CLICKUP-12168 (US-11). Situação do prazo da atividade para o relatório Tarefas abertas e atrasadas (pasta Operacional S.Company): Concluída (fechada), Sem prazo (sem data de vencimento), Atrasada (vencimento antes de hoje) ou No prazo. Fórmula, sem automação.</description>
+    <externalId>false</externalId>
+    <formula>IF(IsClosed, &quot;Concluída&quot;, IF(ISBLANK(ActivityDate), &quot;Sem prazo&quot;, IF(ActivityDate &lt; TODAY(), &quot;Atrasada&quot;, &quot;No prazo&quot;)))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Calculado: Atrasada quando a data de vencimento já passou e a tarefa segue aberta.</inlineHelpText>
+    <label>Situação do prazo</label>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
