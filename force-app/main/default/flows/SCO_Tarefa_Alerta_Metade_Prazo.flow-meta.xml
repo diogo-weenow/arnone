@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Enviar_Alerta_Metade</name>
+        <label>Enviar alerta de metade do prazo</label>
+        <locationX>308</locationX>
+        <locationY>276</locationY>
+        <actionName>SCONotificacaoEmailInvocable</actionName>
+        <actionType>apex</actionType>
+        <faultConnector>
+            <targetReference>Registrar_Falha</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>tipo</name>
+            <value>
+                <stringValue>METADE_PRAZO</stringValue>
+            </value>
+        </inputParameters>
+        <nameSegment>SCONotificacaoEmailInvocable</nameSegment>
+    </actionCalls>
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Falha do envio não interrompe o processamento: guarda a mensagem para o log de debug.</description>
+        <name>Registrar_Falha</name>
+        <label>Registrar falha</label>
+        <locationX>572</locationX>
+        <locationY>384</locationY>
+        <assignmentItems>
+            <assignToReference>varFalha</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <description>CLICKUP-12145 (US-07). Alerta por e-mail de metade do prazo da tarefa S Company. Scheduled path &quot;Metade do prazo&quot; no instante SCO_Alerta_Metade_Prazo__c (offset 0), só enquanto a tarefa está Open e o alerta não foi enviado. Tarefa concluída antes do alerta sai da condição e o caminho pendente é cancelado; prazo alterado regrava o time source (SCO_Tarefa_Calcular_Alerta_Metade) e o caminho é reagendado. O SCONotificacaoEmailService revalida, envia uma única vez e marca SCO_Alerta_Metade_Enviado__c. Roda como Automated Process: sem Org-Wide Email Address Default No-Reply, não envia. triggerOrder 1800 (depois do cálculo, 1700).</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_Tarefa_Alerta_Metade_Prazo {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Tarefa_Alerta_Metade_Prazo</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>AND(NOT(ISBLANK({!$Record.SCO_Alerta_Metade_Prazo__c})), NOT({!$Record.SCO_Alerta_Metade_Enviado__c}), ISPICKVAL({!$Record.Status}, &apos;Open&apos;))</filterFormula>
+        <object>Task</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>Metade_do_Prazo</name>
+            <connector>
+                <targetReference>Enviar_Alerta_Metade</targetReference>
+            </connector>
+            <label>Metade do prazo</label>
+            <offsetNumber>0</offsetNumber>
+            <offsetUnit>Hours</offsetUnit>
+            <recordField>SCO_Alerta_Metade_Prazo__c</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1800</triggerOrder>
+    <variables>
+        <name>varFalha</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

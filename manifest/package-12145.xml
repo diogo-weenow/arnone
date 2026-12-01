@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Activity.SCO_Alerta_Metade_Enviado__c</members>
+        <members>Activity.SCO_Alerta_Metade_Prazo__c</members>
+        <members>Opportunity.SCO_Ultima_Movimentacao__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>SCOMetadePrazoInvocable</members>
+        <members>SCOMetadePrazoTest</members>
+        <members>SCONotificacaoEmailInvocable</members>
+        <members>SCONotificacaoEmailService</members>
+        <members>SCONotificacaoEmailTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>SCO_Notificar_Executivo</members>
+        <members>SCO_Notificar_Tarefa_Criada</members>
+        <members>SCO_Oportunidade_Marcar_Movimentacao</members>
+        <members>SCO_Oportunidade_Movimentacao_Por_Evento</members>
+        <members>SCO_Oportunidade_Movimentacao_Por_Tarefa</members>
+        <members>SCO_Oportunidade_Parada</members>
+        <members>SCO_Tarefa_Alerta_Metade_Prazo</members>
+        <members>SCO_Tarefa_Calcular_Alerta_Metade</members>
+        <name>Flow</name>
+    </types>
+    <version>67.0</version>
+</Package>
