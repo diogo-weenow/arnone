@@ -215,6 +215,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Opportunity.SCO_Data_Proxima_Rodada__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Opportunity.SCO_Data_Proximo_Follow_Up__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -271,6 +276,21 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.SCO_Observacao_Perda__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Opportunity.SCO_Oportunidade_Futura_Gerada__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Opportunity.SCO_Oportunidade_Futura__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Opportunity.SCO_Oportunidade_Origem__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

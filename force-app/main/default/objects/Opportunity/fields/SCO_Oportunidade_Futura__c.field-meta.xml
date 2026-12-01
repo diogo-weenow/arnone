@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Oportunidade_Futura__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>S Company: marca a Oportunidade criada automaticamente para a próxima rodada de uma perdida (SCO_Oportunidade_Criar_Futura). Sai (false) quando ela avança para &quot;Proposta em Emissão&quot; (SCO_Oportunidade_Futura_Desmarca). Somente leitura. CLICKUP-12166.</description>
+    <inlineHelpText>Criada automaticamente para a próxima rodada; deixa de ser futura ao chegar em Proposta em Emissão.</inlineHelpText>
+    <label>Oportunidade futura</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

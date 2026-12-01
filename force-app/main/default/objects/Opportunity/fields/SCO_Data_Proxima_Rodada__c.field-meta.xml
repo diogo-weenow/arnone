@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Data_Proxima_Rodada__c</fullName>
+    <description>S Company: data da próxima rodada de contratação ou do término do contrato vigente. Opcional; só em &quot;Perdido&quot; com motivo &quot;Timing ou prioridade do cliente&quot; ou &quot;Concorrência&quot; e sempre futura (VRs SCO_Proxima_Rodada_So_Timing_Concorr e SCO_Proxima_Rodada_Futura). 60 dias antes, o SCO_Oportunidade_Futura_Agendar cria uma nova Oportunidade vinculada (uma única vez). CLICKUP-12166.</description>
+    <inlineHelpText>Data da próxima rodada / término do contrato vigente. Só em perdas por timing ou concorrência, sempre futura. 60 dias antes, uma nova Oportunidade é criada para você.</inlineHelpText>
+    <label>Próxima rodada / fim do contrato vigente</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

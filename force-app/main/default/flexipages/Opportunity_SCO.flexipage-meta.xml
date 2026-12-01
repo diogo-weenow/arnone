@@ -398,6 +398,16 @@
                 <identifier>RecordSCOConcorrentecField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Data_Proxima_Rodada__c</fieldItem>
+                <identifier>RecordSCODataProximaRodadacField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-sco-perda-col1</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -420,6 +430,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SCO_Observacao_Perda__c</fieldItem>
                 <identifier>RecordSCOObservacaoPerdacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Oportunidade_Futura_Gerada__c</fieldItem>
+                <identifier>RecordSCOOportunidadeFuturaGeradacField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-sco-perda-col2</name>
@@ -478,6 +498,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SCO_Valor_Base_Comissao__c</fieldItem>
                 <identifier>RecordSCOValorBaseComissaocField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Oportunidade_Origem__c</fieldItem>
+                <identifier>RecordSCOOportunidadeOrigemcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Oportunidade_Futura__c</fieldItem>
+                <identifier>RecordSCOOportunidadeFuturacField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-sco-indicadores-col1</name>

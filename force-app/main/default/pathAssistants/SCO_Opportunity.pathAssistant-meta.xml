@@ -20,6 +20,7 @@
         <fieldNames>SCO_Motivo_Perda__c</fieldNames>
         <fieldNames>SCO_Concorrente__c</fieldNames>
         <fieldNames>SCO_Observacao_Perda__c</fieldNames>
+        <fieldNames>SCO_Data_Proxima_Rodada__c</fieldNames>
         <picklistValueName>Perdido</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>

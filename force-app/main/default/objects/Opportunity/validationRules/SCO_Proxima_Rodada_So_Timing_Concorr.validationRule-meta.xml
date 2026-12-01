@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Proxima_Rodada_So_Timing_Concorr</fullName>
+    <active>true</active>
+    <description>S Company: a data da próxima rodada só pode ser preenchida ou alterada em &quot;Perdido&quot; com motivo &quot;Timing ou prioridade do cliente&quot; ou &quot;Concorrência&quot;. Apagar é permitido. CLICKUP-12166.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISBLANK(SCO_Data_Proxima_Rodada__c)),
+  OR(ISNEW(), ISCHANGED(SCO_Data_Proxima_Rodada__c)),
+  NOT(
+    AND(
+      ISPICKVAL(StageName, &apos;Perdido&apos;),
+      OR(
+        ISPICKVAL(SCO_Motivo_Perda__c, &apos;Timing ou prioridade do cliente&apos;),
+        ISPICKVAL(SCO_Motivo_Perda__c, &apos;Concorrência&apos;)
+      )
+    )
+  )
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Data_Proxima_Rodada__c</errorDisplayField>
+    <errorMessage>A próxima rodada só se aplica a perdas por timing ou concorrência.</errorMessage>
+</ValidationRule>
