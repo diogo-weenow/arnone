@@ -24,7 +24,8 @@
     </pathAssistantSteps>
     <pathAssistantSteps>
         <fieldNames>SCO_Data_Emissao_Proposta__c</fieldNames>
-        <info>&lt;p&gt;Proposta enviada. Para pausar, a proposta precisa estar emitida.&lt;/p&gt;&lt;p&gt;Confira se há pendências abertas antes de emitir.&lt;/p&gt;</info>
+        <fieldNames>SCO_Data_Proximo_Follow_Up__c</fieldNames>
+        <info>&lt;p&gt;Proposta enviada. Para pausar, a proposta precisa estar emitida.&lt;/p&gt;&lt;p&gt;Confira se há pendências abertas antes de emitir.&lt;/p&gt;&lt;p&gt;Follow-ups automáticos em D+1, D+7 e D+15 úteis (exceto licitação). Data combinada com o cliente: preencha Data do próximo follow-up.&lt;/p&gt;</info>
         <picklistValueName>Proposta Emitida</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Proximo_FollowUp_Futuro</fullName>
+    <active>true</active>
+    <description>CLICKUP-12164 (US-16). S Company: a Data do próximo follow-up precisa ser futura. Só valida quando a data muda, para não travar edição posterior com uma data já vencida.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISCHANGED(SCO_Data_Proximo_Follow_Up__c),
+  NOT(ISBLANK(SCO_Data_Proximo_Follow_Up__c)),
+  SCO_Data_Proximo_Follow_Up__c &lt;= TODAY()
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Data_Proximo_Follow_Up__c</errorDisplayField>
+    <errorMessage>A data do próximo follow-up deve ser futura.</errorMessage>
+</ValidationRule>

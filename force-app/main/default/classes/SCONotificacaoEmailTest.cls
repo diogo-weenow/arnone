@@ -542,6 +542,81 @@ private class SCONotificacaoEmailTest {
     Assert.areEqual(0, r.montados, 'E15: outra BU não recebe.');
   }
 
+  // E19. CLICKUP-12164 — CADENCIA_SEM_RESPOSTA: emissão há 31 e há 30 dias sem resposta -> 1 e-mail cada;
+  // há 29 dias -> 0; com um "Com resposta" -> 0; fora de "Proposta Emitida" -> 0; outra BU -> 0.
+  @IsTest
+  static void e19CadenciaSemResposta() {
+    User a = persona('bdra');
+    Date hoje = SOLBusinessHoursHelper.dataEm(Datetime.now(), SOLBusinessHoursHelper.TZ_SAO_PAULO);
+    Map<String, Opportunity> opps = new Map<String, Opportunity>();
+    for (String nome : new List<String>{ 'T12164 Sem resposta', 'T12164 Trinta', 'T12164 Vinte e nove', 'T12164 Respondida', 'T12164 Em emissao' }) {
+      opps.put(
+        nome,
+        new Opportunity(
+          RecordTypeId = rtOpp('SCO'),
+          Name = nome,
+          StageName = 'Proposta Emitida',
+          CloseDate = Date.today().addDays(30),
+          OwnerId = a.Id
+        )
+      );
+    }
+    insert as system opps.values();
+    // Os follow-ups padrão (SCO_Oportunidade_Cadencia_FollowUp) existem: responde o 1º da "Respondida".
+    Task fu1 = [
+      SELECT Id
+      FROM Task
+      WHERE WhatId = :opps.get('T12164 Respondida').Id AND Subject = 'Follow-up 1'
+      WITH SYSTEM_MODE
+      LIMIT 1
+    ];
+    update as system new Task(Id = fu1.Id, Status = 'Completed', SCO_Resultado_Follow_Up__c = 'Com resposta');
+    update as system new Opportunity(Id = opps.get('T12164 Em emissao').Id, StageName = 'Proposta em Emissão');
+    update as system new List<Opportunity>{
+      new Opportunity(Id = opps.get('T12164 Sem resposta').Id, SCO_Data_Emissao_Proposta__c = hoje.addDays(-31)),
+      new Opportunity(Id = opps.get('T12164 Trinta').Id, SCO_Data_Emissao_Proposta__c = hoje.addDays(-30)),
+      new Opportunity(Id = opps.get('T12164 Vinte e nove').Id, SCO_Data_Emissao_Proposta__c = hoje.addDays(-29)),
+      new Opportunity(Id = opps.get('T12164 Respondida').Id, SCO_Data_Emissao_Proposta__c = hoje.addDays(-31)),
+      new Opportunity(Id = opps.get('T12164 Em emissao').Id, SCO_Data_Emissao_Proposta__c = hoje.addDays(-31))
+    };
+    Opportunity esg = novaOpp('ESG', 'T12164 ESG', a.Id);
+    List<Id> ids = new List<Id>();
+    for (Opportunity o : opps.values()) {
+      ids.add(o.Id);
+    }
+    ids.add(esg.Id);
+
+    Test.startTest();
+    SCONotificacaoEmailService.Resultado r = SCONotificacaoEmailService.enviar(SCONotificacaoEmailService.CADENCIA_SEM_RESPOSTA, ids);
+    Test.stopTest();
+
+    Assert.areEqual(2, r.montados, 'E19: só as emitidas há 30 e 31 dias sem resposta.');
+    Assert.isTrue(r.registrosEnviados.contains(opps.get('T12164 Sem resposta').Id), 'E19: 31 dias recebe.');
+    Assert.isTrue(r.registrosEnviados.contains(opps.get('T12164 Trinta').Id), 'E19: 30 dias (limiar) recebe.');
+    List<Messaging.SingleEmailMessage> ms = mensagens(a.Id, 'S Company — Cadência encerrada sem resposta: T12164 Sem resposta');
+    Assert.areEqual(1, ms.size(), 'E19: e-mail ao dono com o assunto do card.');
+    String corpo = ms[0].getPlainTextBody();
+    Assert.isTrue(corpo.contains('Etapa: Proposta Emitida'), 'E19: etapa no corpo.');
+    Date emissao = hoje.addDays(-31);
+    String emissaoTexto =
+      String.valueOf(emissao.day()).leftPad(2, '0') +
+      '/' +
+      String.valueOf(emissao.month()).leftPad(2, '0') +
+      '/' +
+      emissao.year();
+    Assert.isTrue(corpo.contains('Data de emissão da proposta: ' + emissaoTexto), 'E19: data de emissão no corpo: ' + corpo);
+    Assert.isTrue(corpo.contains(link(opps.get('T12164 Sem resposta').Id)), 'E19: link.');
+    Assert.areEqual(0, contar(a.Id, 'S Company — Cadência encerrada sem resposta: T12164 Vinte e nove'), 'E19: 29 dias não recebe.');
+    Assert.areEqual(0, contar(a.Id, 'S Company — Cadência encerrada sem resposta: T12164 Respondida'), 'E19: respondida não recebe.');
+    Assert.areEqual(0, contar(a.Id, 'S Company — Cadência encerrada sem resposta: T12164 Em emissao'), 'E19: fora da etapa não recebe.');
+    Assert.areEqual(0, contar(a.Id, 'S Company — Cadência encerrada sem resposta: T12164 ESG'), 'E19: outra BU não recebe.');
+    Assert.areEqual(
+      'Proposta Emitida',
+      [SELECT StageName FROM Opportunity WHERE Id = :opps.get('T12164 Sem resposta').Id WITH SYSTEM_MODE].StageName,
+      'E19: a etapa não muda.'
+    );
+  }
+
   // ---------------------------------------------------------------- regras gerais
 
   // E16. Destinatário inativo -> 0 e-mail, sem exceção.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>SCO_Tipo_Tarefa__c</fullName>
-    <description>CLICKUP-12144. Classificador técnico das tarefas automáticas da S Company; chave de idempotência e de relatório. Preenchido só pelas automações SCO_Tarefa_*. US-07/14/16 acrescentam valores. CLICKUP-12159 (US-14): Confirmação de reunião (SCO_Lead_Criar_Confirmacao_Reuniao) e Reagendamento de reunião (SCO_Processar_Confirmacao_Reuniao). CLICKUP-12163 (US-21): Pendência da proposta, gravada pela ação rápida Nova pendência da Oportunidade (Opportunity.SCO_Nova_Pendencia).</description>
+    <description>CLICKUP-12144. Classificador técnico das tarefas automáticas da S Company; chave de idempotência e de relatório. Preenchido só pelas automações SCO_Tarefa_*. US-07/14/16 acrescentam valores. CLICKUP-12159 (US-14): Confirmação de reunião (SCO_Lead_Criar_Confirmacao_Reuniao) e Reagendamento de reunião (SCO_Processar_Confirmacao_Reuniao). CLICKUP-12163 (US-21): Pendência da proposta, gravada pela ação rápida Nova pendência da Oportunidade (Opportunity.SCO_Nova_Pendencia). CLICKUP-12164 (US-16): Follow-up da proposta (D+1/D+7/D+15 úteis, SCO_Oportunidade_Cadencia_FollowUp) e Follow-up combinado (Data do próximo follow-up da Oportunidade).</description>
     <inlineHelpText>Tipo da tarefa automática da S Company.</inlineHelpText>
     <label>Tipo de tarefa S Company</label>
     <required>false</required>
@@ -39,6 +39,16 @@
                 <fullName>Pendência da proposta</fullName>
                 <default>false</default>
                 <label>Pendência da proposta</label>
+            </value>
+            <value>
+                <fullName>Follow-up da proposta</fullName>
+                <default>false</default>
+                <label>Follow-up da proposta</label>
+            </value>
+            <value>
+                <fullName>Follow-up combinado</fullName>
+                <default>false</default>
+                <label>Follow-up combinado</label>
             </value>
         </valueSetDefinition>
     </valueSet>

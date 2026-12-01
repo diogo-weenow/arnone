@@ -281,6 +281,23 @@
                 <identifier>RecordSCOStatusAprovacaoDescontocField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Data_Proximo_Follow_Up__c</fieldItem>
+                <identifier>RecordSCODataProximoFollowUpcField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.StageName}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Proposta Emitida</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-sco-proposta-col2</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -607,6 +624,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SCO_Pendencias_Abertas__c</fieldItem>
                 <identifier>RecordSCOPendenciasAbertascField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Follow_Ups_Gerados__c</fieldItem>
+                <identifier>RecordSCOFollowUpsGeradoscField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-sco-indicadores-col2</name>

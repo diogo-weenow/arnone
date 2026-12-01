@@ -80,6 +80,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Event.SCO_Resultado_Follow_Up__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Event.SCO_Resultado_Reuniao__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -204,6 +209,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.SCO_Data_Proximo_Follow_Up__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Opportunity.SCO_Data_Reuniao_Realizada__c</field>
         <readable>true</readable>
@@ -226,6 +236,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.SCO_Fato_Gerador_Perda__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Opportunity.SCO_Follow_Ups_Gerados__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -281,6 +296,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.SCO_Prazo__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.SCO_Resultado_Follow_Up__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

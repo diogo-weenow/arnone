@@ -170,6 +170,10 @@
                 <behavior>Edit</behavior>
                 <field>SCO_Responsavel_Pendencia__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>SCO_Resultado_Follow_Up__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsLeftToRight</style>
     </layoutSections>

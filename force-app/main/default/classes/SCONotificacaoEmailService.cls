@@ -6,7 +6,10 @@
  *   - TAREFA_CRIADA       Task SCO aberta, automática ou atribuída por outra pessoa;
  *   - METADE_PRAZO        alerta de metade do prazo (scheduled path), envio único;
  *   - EXECUTIVO_DEFINIDO  Executivo responsável do Lead SCO definido ou trocado;
- *   - OPORTUNIDADE_PARADA Oportunidade SCO aberta sem movimentação há 7 dias.
+ *   - OPORTUNIDADE_PARADA Oportunidade SCO aberta sem movimentação há 7 dias;
+ *   - CADENCIA_SEM_RESPOSTA CLICKUP-12164 (US-16): Oportunidade SCO em "Proposta
+ *     Emitida" há 30 dias corridos da emissão sem nenhum follow-up com resposta
+ *     (scheduled path de SCO_Oportunidade_Fim_Cadencia).
  *
  * Regras de envio (Decisões funcionais do card):
  * - Relê os registros em SYSTEM_MODE e revalida as regras no momento do envio
@@ -30,6 +33,7 @@ public without sharing class SCONotificacaoEmailService {
   public static final String METADE_PRAZO = 'METADE_PRAZO';
   public static final String EXECUTIVO_DEFINIDO = 'EXECUTIVO_DEFINIDO';
   public static final String OPORTUNIDADE_PARADA = 'OPORTUNIDADE_PARADA';
+  public static final String CADENCIA_SEM_RESPOSTA = 'CADENCIA_SEM_RESPOSTA';
 
   public static final String RECORD_TYPE_SCO = 'SCO';
   public static final String BU_SCO = 'SCO';
@@ -40,6 +44,10 @@ public without sharing class SCONotificacaoEmailService {
   @TestVisible
   private static String etapaPausada = 'Proposta Pausada';
   public static final Integer DIAS_PARADA = 7;
+  /** CLICKUP-12164: etapa da cadência de follow-up, dias corridos após a emissão e resultado que a encerra. */
+  public static final String ETAPA_PROPOSTA_EMITIDA = 'Proposta Emitida';
+  public static final Integer DIAS_CADENCIA = 30;
+  public static final String RESULTADO_COM_RESPOSTA = 'Com resposta';
 
   @TestVisible
   private static final String MOTIVO_SEM_REMETENTE = 'Sem Org-Wide Email Address "Default No-Reply" e execução como Automated Process: e-mails S Company não enviados.';
@@ -169,8 +177,15 @@ public without sharing class SCONotificacaoEmailService {
     Set<Id> tarefasMetade = idsDoTipo(idsPorTipo, METADE_PRAZO);
     Set<Id> leads = idsDoTipo(idsPorTipo, EXECUTIVO_DEFINIDO);
     Set<Id> oportunidades = idsDoTipo(idsPorTipo, OPORTUNIDADE_PARADA);
+    Set<Id> cadencias = idsDoTipo(idsPorTipo, CADENCIA_SEM_RESPOSTA);
     for (String tipo : idsPorTipo.keySet()) {
-      if (tipo != TAREFA_CRIADA && tipo != METADE_PRAZO && tipo != EXECUTIVO_DEFINIDO && tipo != OPORTUNIDADE_PARADA) {
+      if (
+        tipo != TAREFA_CRIADA &&
+        tipo != METADE_PRAZO &&
+        tipo != EXECUTIVO_DEFINIDO &&
+        tipo != OPORTUNIDADE_PARADA &&
+        tipo != CADENCIA_SEM_RESPOSTA
+      ) {
         System.debug(LoggingLevel.ERROR, 'SCONotificacaoEmailService: tipo desconhecido ignorado: ' + tipo);
       }
     }
@@ -183,6 +198,9 @@ public without sharing class SCONotificacaoEmailService {
     }
     if (!oportunidades.isEmpty()) {
       pendentes.addAll(montarOportunidadesParadas(oportunidades));
+    }
+    if (!cadencias.isEmpty()) {
+      pendentes.addAll(montarCadenciasSemResposta(cadencias));
     }
     return pendentes;
   }
@@ -416,6 +434,65 @@ public without sharing class SCONotificacaoEmailService {
     return pendentes;
   }
 
+  /**
+   * CADENCIA_SEM_RESPOSTA (CLICKUP-12164): Oportunidade SCO em "Proposta Emitida",
+   * hoje (São Paulo) >= emissão + 30 dias corridos, nenhuma Task da Oportunidade
+   * com Resultado do follow-up "Com resposta" e dono ativo. Uma consulta de
+   * Opportunity, uma de Task e uma de User.
+   */
+  private static List<Pendente> montarCadenciasSemResposta(Set<Id> oppIds) {
+    List<Pendente> pendentes = new List<Pendente>();
+    List<Opportunity> opps = [
+      SELECT Id, Name, StageName, OwnerId, RecordType.DeveloperName, SCO_Data_Emissao_Proposta__c
+      FROM Opportunity
+      WHERE Id IN :oppIds
+      WITH SYSTEM_MODE
+    ];
+    Set<Id> respondidas = new Set<Id>();
+    for (Task t : [
+      SELECT WhatId
+      FROM Task
+      WHERE WhatId IN :oppIds AND SCO_Resultado_Follow_Up__c = :RESULTADO_COM_RESPOSTA
+      WITH SYSTEM_MODE
+    ]) {
+      respondidas.add(t.WhatId);
+    }
+    Set<Id> donos = new Set<Id>();
+    for (Opportunity o : opps) {
+      donos.add(o.OwnerId);
+    }
+    Set<Id> ativos = usuariosAtivos(donos);
+    Map<String, String> rotuloEtapa = rotulos(Opportunity.StageName.getDescribe());
+    String base = URL.getOrgDomainUrl().toExternalForm();
+    Date hoje = SOLBusinessHoursHelper.dataEm(Datetime.now(), SOLBusinessHoursHelper.TZ_SAO_PAULO);
+    for (Opportunity o : opps) {
+      if (
+        o.RecordType == null ||
+        o.RecordType.DeveloperName != RECORD_TYPE_SCO ||
+        o.StageName != ETAPA_PROPOSTA_EMITIDA ||
+        o.SCO_Data_Emissao_Proposta__c == null ||
+        hoje < o.SCO_Data_Emissao_Proposta__c.addDays(DIAS_CADENCIA) ||
+        respondidas.contains(o.Id) ||
+        !ativos.contains(o.OwnerId)
+      ) {
+        continue;
+      }
+      String corpo = String.join(
+        new List<String>{
+          'Oportunidade: ' + texto(o.Name),
+          'Etapa: ' + (rotuloEtapa.containsKey(o.StageName) ? rotuloEtapa.get(o.StageName) : texto(o.StageName)),
+          'Data de emissão da proposta: ' + dataTexto(o.SCO_Data_Emissao_Proposta__c),
+          base + '/' + o.Id
+        },
+        '\n'
+      );
+      pendentes.add(
+        new Pendente(CADENCIA_SEM_RESPOSTA, o.Id, mensagem(o.OwnerId, 'Cadência encerrada sem resposta: ' + texto(o.Name), corpo))
+      );
+    }
+    return pendentes;
+  }
+
   // ---------------------------------------------------------------- apoio
 
   private static Messaging.SingleEmailMessage mensagem(Id usuarioId, String assunto, String corpo) {
@@ -433,10 +510,14 @@ public without sharing class SCONotificacaoEmailService {
       return t.SCO_Prazo__c.format(FORMATO_DATA_HORA, FUSO);
     }
     if (t.ActivityDate != null) {
-      Date d = t.ActivityDate;
-      return String.valueOf(d.day()).leftPad(2, '0') + '/' + String.valueOf(d.month()).leftPad(2, '0') + '/' + d.year();
+      return dataTexto(t.ActivityDate);
     }
     return 'sem prazo';
+  }
+
+  /** Data no formato dd/MM/yyyy. */
+  private static String dataTexto(Date d) {
+    return String.valueOf(d.day()).leftPad(2, '0') + '/' + String.valueOf(d.month()).leftPad(2, '0') + '/' + d.year();
   }
 
   private static Set<Id> usuariosAtivos(Set<Id> ids) {
