@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Data_Entrada_Pausa__c</fullName>
+    <description>CLICKUP-12165 (US-17). Data em que a Oportunidade S Company entrou em &quot;Proposta Pausada&quot; pela última vez. Gravada pelo flow before-save SCO_Oportunidade_Pausa_Datas a cada entrada na etapa. Base do limite de 12 meses (VR SCO_Pausa_Limite_12_Meses), do aviso de 11 meses e do cálculo de Dias em pausa. Somente leitura para o comercial (FLS só de leitura no PS_SCO_Comercial).</description>
+    <inlineHelpText>Gravada automaticamente ao entrar em Proposta Pausada.</inlineHelpText>
+    <label>Data de entrada na pausa</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

@@ -9,7 +9,10 @@
  *   - OPORTUNIDADE_PARADA Oportunidade SCO aberta sem movimentação há 7 dias;
  *   - CADENCIA_SEM_RESPOSTA CLICKUP-12164 (US-16): Oportunidade SCO em "Proposta
  *     Emitida" há 30 dias corridos da emissão sem nenhum follow-up com resposta
- *     (scheduled path de SCO_Oportunidade_Fim_Cadencia).
+ *     (scheduled path de SCO_Oportunidade_Fim_Cadencia);
+ *   - PAUSA_11_MESES      CLICKUP-12165 (US-17): Oportunidade SCO em "Proposta
+ *     Pausada" há 11 meses (scheduled path de SCO_Oportunidade_Pausa_Agendamentos);
+ *     avisa o dono e os usuários do papel Diretoria_SCO.
  *
  * Regras de envio (Decisões funcionais do card):
  * - Relê os registros em SYSTEM_MODE e revalida as regras no momento do envio
@@ -34,6 +37,7 @@ public without sharing class SCONotificacaoEmailService {
   public static final String EXECUTIVO_DEFINIDO = 'EXECUTIVO_DEFINIDO';
   public static final String OPORTUNIDADE_PARADA = 'OPORTUNIDADE_PARADA';
   public static final String CADENCIA_SEM_RESPOSTA = 'CADENCIA_SEM_RESPOSTA';
+  public static final String PAUSA_11_MESES = 'PAUSA_11_MESES';
 
   public static final String RECORD_TYPE_SCO = 'SCO';
   public static final String BU_SCO = 'SCO';
@@ -48,6 +52,8 @@ public without sharing class SCONotificacaoEmailService {
   public static final String ETAPA_PROPOSTA_EMITIDA = 'Proposta Emitida';
   public static final Integer DIAS_CADENCIA = 30;
   public static final String RESULTADO_COM_RESPOSTA = 'Com resposta';
+  /** CLICKUP-12165: papel cujos usuários ativos também recebem o aviso de pausa perto do limite. */
+  public static final String PAPEL_DIRETORIA_SCO = 'Diretoria_SCO';
 
   @TestVisible
   private static final String MOTIVO_SEM_REMETENTE = 'Sem Org-Wide Email Address "Default No-Reply" e execução como Automated Process: e-mails S Company não enviados.';
@@ -178,13 +184,15 @@ public without sharing class SCONotificacaoEmailService {
     Set<Id> leads = idsDoTipo(idsPorTipo, EXECUTIVO_DEFINIDO);
     Set<Id> oportunidades = idsDoTipo(idsPorTipo, OPORTUNIDADE_PARADA);
     Set<Id> cadencias = idsDoTipo(idsPorTipo, CADENCIA_SEM_RESPOSTA);
+    Set<Id> pausas = idsDoTipo(idsPorTipo, PAUSA_11_MESES);
     for (String tipo : idsPorTipo.keySet()) {
       if (
         tipo != TAREFA_CRIADA &&
         tipo != METADE_PRAZO &&
         tipo != EXECUTIVO_DEFINIDO &&
         tipo != OPORTUNIDADE_PARADA &&
-        tipo != CADENCIA_SEM_RESPOSTA
+        tipo != CADENCIA_SEM_RESPOSTA &&
+        tipo != PAUSA_11_MESES
       ) {
         System.debug(LoggingLevel.ERROR, 'SCONotificacaoEmailService: tipo desconhecido ignorado: ' + tipo);
       }
@@ -201,6 +209,9 @@ public without sharing class SCONotificacaoEmailService {
     }
     if (!cadencias.isEmpty()) {
       pendentes.addAll(montarCadenciasSemResposta(cadencias));
+    }
+    if (!pausas.isEmpty()) {
+      pendentes.addAll(montarPausasPertoDoLimite(pausas));
     }
     return pendentes;
   }
@@ -489,6 +500,72 @@ public without sharing class SCONotificacaoEmailService {
       pendentes.add(
         new Pendente(CADENCIA_SEM_RESPOSTA, o.Id, mensagem(o.OwnerId, 'Cadência encerrada sem resposta: ' + texto(o.Name), corpo))
       );
+    }
+    return pendentes;
+  }
+
+  /**
+   * PAUSA_11_MESES (CLICKUP-12165): Oportunidade SCO ainda em "Proposta Pausada"
+   * com data de entrada na pausa. Destinatários: dono ativo + usuários ativos com
+   * papel Diretoria_SCO, sem repetir o mesmo usuário. Uma consulta de Opportunity,
+   * uma de User (dono) e uma de User (Diretoria).
+   *
+   * @param oppIds Oportunidades do scheduled path de 11 meses
+   * @return e-mails montados, um por destinatário e Oportunidade
+   */
+  private static List<Pendente> montarPausasPertoDoLimite(Set<Id> oppIds) {
+    List<Pendente> pendentes = new List<Pendente>();
+    List<Opportunity> opps = [
+      SELECT Id, Name, StageName, OwnerId, RecordType.DeveloperName, SCO_Data_Entrada_Pausa__c, SCO_Data_Prevista_Retomada__c
+      FROM Opportunity
+      WHERE Id IN :oppIds
+      WITH SYSTEM_MODE
+    ];
+    Set<Id> donos = new Set<Id>();
+    for (Opportunity o : opps) {
+      donos.add(o.OwnerId);
+    }
+    Set<Id> ativos = usuariosAtivos(donos);
+    List<Id> diretoria = new List<Id>(
+      new Map<Id, User>(
+          [
+            SELECT Id
+            FROM User
+            WHERE IsActive = TRUE AND UserRole.DeveloperName = :PAPEL_DIRETORIA_SCO
+            WITH SYSTEM_MODE
+            ORDER BY Id
+          ]
+        )
+        .keySet()
+    );
+    String base = URL.getOrgDomainUrl().toExternalForm();
+    for (Opportunity o : opps) {
+      if (
+        o.RecordType == null ||
+        o.RecordType.DeveloperName != RECORD_TYPE_SCO ||
+        o.StageName != etapaPausada ||
+        o.SCO_Data_Entrada_Pausa__c == null
+      ) {
+        continue;
+      }
+      String corpo = String.join(
+        new List<String>{
+          'Oportunidade: ' + texto(o.Name),
+          'Data de entrada na pausa: ' + dataTexto(o.SCO_Data_Entrada_Pausa__c),
+          'Data prevista de retomada: ' + (o.SCO_Data_Prevista_Retomada__c == null ? 'não informada' : dataTexto(o.SCO_Data_Prevista_Retomada__c)),
+          'O limite de 12 meses em pausa está próximo: retome ou encerre a oportunidade.',
+          base + '/' + o.Id
+        },
+        '\n'
+      );
+      Set<Id> destinatarios = new Set<Id>();
+      if (ativos.contains(o.OwnerId)) {
+        destinatarios.add(o.OwnerId);
+      }
+      destinatarios.addAll(diretoria);
+      for (Id usuario : destinatarios) {
+        pendentes.add(new Pendente(PAUSA_11_MESES, o.Id, mensagem(usuario, 'Pausa perto do limite: ' + texto(o.Name), corpo)));
+      }
     }
     return pendentes;
   }

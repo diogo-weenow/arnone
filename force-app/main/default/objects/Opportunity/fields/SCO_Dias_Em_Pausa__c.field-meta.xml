@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Dias_Em_Pausa__c</fullName>
+    <description>CLICKUP-12165 (US-17). Total acumulado de dias corridos em &quot;Proposta Pausada&quot; da Oportunidade S Company, somando todos os períodos. Ao sair da pausa, o flow before-save SCO_Oportunidade_Pausa_Datas soma hoje menos a Data de entrada na pausa (vazio conta como 0). Somente leitura para o comercial.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Soma de todos os períodos em pausa; usado no ciclo de venda sem pausa.</inlineHelpText>
+    <label>Dias em pausa</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

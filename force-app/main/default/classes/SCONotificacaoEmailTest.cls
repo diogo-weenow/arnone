@@ -617,6 +617,84 @@ private class SCONotificacaoEmailTest {
     );
   }
 
+  // E20. CLICKUP-12165 — PAUSA_11_MESES: pausada com dono inativo -> só a Diretoria SCO recebe, com datas e link;
+  // dono que também é da Diretoria recebe uma vez só; fora da pausa -> 0.
+  @IsTest
+  static void e20PausaPertoDoLimite() {
+    User b = persona('bdrb');
+    User d = persona('diretora');
+    Map<String, Opportunity> opps = new Map<String, Opportunity>{
+      'T12165 Inativo' => new Opportunity(
+        RecordTypeId = rtOpp('SCO'),
+        Name = 'T12165 Inativo',
+        StageName = 'Proposta Emitida',
+        CloseDate = Date.today().addDays(30),
+        OwnerId = b.Id
+      ),
+      'T12165 Diretora' => new Opportunity(
+        RecordTypeId = rtOpp('SCO'),
+        Name = 'T12165 Diretora',
+        StageName = 'Proposta Emitida',
+        CloseDate = Date.today().addDays(30),
+        OwnerId = d.Id
+      ),
+      'T12165 Emitida' => new Opportunity(
+        RecordTypeId = rtOpp('SCO'),
+        Name = 'T12165 Emitida',
+        StageName = 'Proposta Emitida',
+        CloseDate = Date.today().addDays(30),
+        OwnerId = b.Id
+      )
+    };
+    insert as system opps.values();
+    Date retomada = Date.today().addDays(20);
+    update as system new List<Opportunity>{
+      new Opportunity(
+        Id = opps.get('T12165 Inativo').Id,
+        StageName = 'Proposta Pausada',
+        SCO_Motivo_Pausa__c = 'Aguardando budget do cliente',
+        SCO_Data_Prevista_Retomada__c = retomada
+      ),
+      new Opportunity(
+        Id = opps.get('T12165 Diretora').Id,
+        StageName = 'Proposta Pausada',
+        SCO_Motivo_Pausa__c = 'Aguardando budget do cliente',
+        SCO_Data_Prevista_Retomada__c = retomada
+      )
+    };
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      update new User(Id = b.Id, IsActive = false);
+    }
+    List<Id> ids = new List<Id>();
+    for (Opportunity o : opps.values()) {
+      ids.add(o.Id);
+    }
+
+    Test.startTest();
+    SCONotificacaoEmailService.Resultado r = SCONotificacaoEmailService.enviar(SCONotificacaoEmailService.PAUSA_11_MESES, ids);
+    Test.stopTest();
+
+    String assuntoInativo = 'S Company — Pausa perto do limite: T12165 Inativo';
+    Assert.areEqual(0, contar(b.Id, assuntoInativo), 'E20: dono inativo não recebe.');
+    List<Messaging.SingleEmailMessage> ms = mensagens(d.Id, assuntoInativo);
+    Assert.areEqual(1, ms.size(), 'E20: a Diretoria recebe.');
+    Date hoje = Date.today();
+    String corpo = ms[0].getPlainTextBody();
+    String entradaTexto = String.valueOf(hoje.day()).leftPad(2, '0') + '/' + String.valueOf(hoje.month()).leftPad(2, '0') + '/' + hoje.year();
+    String retomadaTexto =
+      String.valueOf(retomada.day()).leftPad(2, '0') +
+      '/' +
+      String.valueOf(retomada.month()).leftPad(2, '0') +
+      '/' +
+      retomada.year();
+    Assert.isTrue(corpo.contains('Data de entrada na pausa: ' + entradaTexto), 'E20: data de entrada no corpo: ' + corpo);
+    Assert.isTrue(corpo.contains('Data prevista de retomada: ' + retomadaTexto), 'E20: data de retomada no corpo: ' + corpo);
+    Assert.isTrue(corpo.contains(link(opps.get('T12165 Inativo').Id)), 'E20: link.');
+    Assert.areEqual(1, contar(d.Id, 'S Company — Pausa perto do limite: T12165 Diretora'), 'E20: dono da Diretoria recebe uma vez.');
+    Assert.areEqual(0, contarAssunto('S Company — Pausa perto do limite: T12165 Emitida'), 'E20: fora da pausa não avisa.');
+    Assert.isFalse(r.registrosEnviados.contains(opps.get('T12165 Emitida').Id), 'E20: emitida fora do resultado.');
+  }
+
   // ---------------------------------------------------------------- regras gerais
 
   // E16. Destinatário inativo -> 0 e-mail, sem exceção.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Pausa_Limite_12_Meses</fullName>
+    <active>true</active>
+    <description>CLICKUP-12165 (US-17). S Company: com 12 meses ou mais desde a entrada na pausa, a data prevista de retomada não pode ser adiada. Antecipar continua permitido. Não muda a etapa.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Pausada&apos;),
+  NOT(ISBLANK(SCO_Data_Entrada_Pausa__c)),
+  TODAY() &gt;= ADDMONTHS(SCO_Data_Entrada_Pausa__c, 12),
+  ISCHANGED(SCO_Data_Prevista_Retomada__c),
+  SCO_Data_Prevista_Retomada__c &gt; PRIORVALUE(SCO_Data_Prevista_Retomada__c)
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Data_Prevista_Retomada__c</errorDisplayField>
+    <errorMessage>O limite de 12 meses em pausa foi atingido: retome ou encerre a oportunidade.</errorMessage>
+</ValidationRule>

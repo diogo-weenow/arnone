@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Oportunidade S Company (RT SCO), Dynamic Forms e Dynamic Actions. CLICKUP-12115, 12146, 12122, 12156; pendências da proposta: ação, aviso e contador (12163).</description>
+    <description>Oportunidade S Company (RT SCO), Dynamic Forms e Dynamic Actions. CLICKUP-12115, 12146, 12122, 12156; pendências da proposta: ação, aviso e contador (12163); datas da pausa (12165).</description>
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
@@ -634,6 +634,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SCO_Follow_Ups_Gerados__c</fieldItem>
                 <identifier>RecordSCOFollowUpsGeradoscField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Data_Entrada_Pausa__c</fieldItem>
+                <identifier>RecordSCODataEntradaPausacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Dias_Em_Pausa__c</fieldItem>
+                <identifier>RecordSCODiasEmPausacField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-sco-indicadores-col2</name>

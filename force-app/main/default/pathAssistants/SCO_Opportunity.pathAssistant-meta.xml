@@ -31,7 +31,7 @@
     <pathAssistantSteps>
         <fieldNames>SCO_Motivo_Pausa__c</fieldNames>
         <fieldNames>SCO_Data_Prevista_Retomada__c</fieldNames>
-        <info>&lt;p&gt;Fora da previsão de fechamento. Retomada em até 12 meses.&lt;/p&gt;</info>
+        <info>&lt;p&gt;Fora da previsão de fechamento. Retomada em até 12 meses.&lt;/p&gt;&lt;p&gt;Na data de retomada você recebe a tarefa Retomar proposta. Limite de 12 meses em pausa.&lt;/p&gt;</info>
         <picklistValueName>Proposta Pausada</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
