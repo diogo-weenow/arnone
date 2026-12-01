@@ -70,6 +70,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Event.SCO_Responsavel_Pendencia__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Event.SCO_Resultado_Reuniao__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -250,6 +255,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Opportunity.SCO_Pendencias_Abertas__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Opportunity.SCO_Proposta_Comercial_Anexada__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -306,6 +316,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.SCO_Prazo__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.SCO_Responsavel_Pendencia__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
