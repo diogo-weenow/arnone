@@ -134,6 +134,9 @@ private class AcessoPorBUAtividadeTest {
       WHERE DeveloperName = :nomePsg
       LIMIT 1
     ];
+    // Um deploy que altera PS do grupo deixa o PSG fora de "Updated" durante os
+    // testes; recalcular antes de atribuir evita INVALID_CROSS_REFERENCE_KEY.
+    Test.calculatePermissionSetGroup(g.Id);
     return new PermissionSetAssignment(
       AssigneeId = userId,
       PermissionSetGroupId = g.Id

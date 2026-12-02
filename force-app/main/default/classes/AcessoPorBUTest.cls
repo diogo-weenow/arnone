@@ -89,10 +89,14 @@ private class AcessoPorBUTest {
         psas.add(new PermissionSetAssignment(AssigneeId = ids.get(apelido), PermissionSetId = psIds.get(nome)));
       }
     }
+    Id psgGlobalId = [SELECT Id FROM PermissionSetGroup WHERE DeveloperName = 'PSG_Diretor_Global'].Id;
+    // Um deploy que altera PS do grupo deixa o PSG fora de "Updated" durante os
+    // testes; recalcular antes de atribuir evita INVALID_CROSS_REFERENCE_KEY.
+    Test.calculatePermissionSetGroup(psgGlobalId);
     psas.add(
       new PermissionSetAssignment(
         AssigneeId = ids.get('global'),
-        PermissionSetGroupId = [SELECT Id FROM PermissionSetGroup WHERE DeveloperName = 'PSG_Diretor_Global'].Id
+        PermissionSetGroupId = psgGlobalId
       )
     );
     insert psas;
