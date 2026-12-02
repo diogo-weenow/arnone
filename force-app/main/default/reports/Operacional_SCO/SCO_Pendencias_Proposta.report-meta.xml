@@ -56,7 +56,6 @@
             <operator>equals</operator>
             <value>Pendência da proposta</value>
         </criteriaItems>
-        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

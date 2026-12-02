@@ -7,49 +7,6 @@
     <description>Oportunidades da unidade S.Company.</description>
     <label>S.Company</label>
     <picklistValues>
-        <picklist>ADV_Advogado_Responsavel__c</picklist>
-        <values>
-            <fullName>Amanda Ramalho</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Ana Luiza</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Ana Machado</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Bruno Junqueira</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Eugenio Filho</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Fernando Pauli</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Filipe Almeida</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Glaucia Uliana</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Larissa Billa</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lucas Hygino</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>ADV_Area_Juridica__c</picklist>
         <values>
             <fullName>Cível</fullName>
