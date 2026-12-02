@@ -225,6 +225,44 @@
             <targetReference>Criar_FollowUps</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <description>Ramo D: grava o novo Status em cada tarefa de emissão aberta e a acumula na coleção do Update único (nenhuma DML dentro do loop). Só o Status muda: resultado, prazo, dono e Subject ficam como estão.</description>
+        <name>Atribuir_Status_Emissao</name>
+        <label>Atribuir o Status da tarefa de emissão</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varTarefaEmissao.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fxStatusEmissao</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>colTarefasEmissao</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>varTarefaEmissao</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Tarefas_Emissao</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Ramo D: falha na busca ou no encerramento da tarefa &quot;Emitir proposta&quot; não impede o salvamento da Oportunidade (a emissão não é bloqueada): guarda a mensagem para o log de debug.</description>
+        <name>Registrar_Falha_Ramo_D</name>
+        <label>Registrar falha do ramo D</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varFalhaRamoD</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
     <customErrors>
         <name>Erro_Cadencia</name>
         <label>Erro na cadência de follow-up</label>
@@ -349,6 +387,9 @@
         <label>Data do próximo follow-up alterada?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Dec_Ramo_D</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>Não</defaultConnectorLabel>
         <rules>
             <name>Ramo_C_Data</name>
@@ -381,6 +422,72 @@
         </rules>
     </decisions>
     <decisions>
+        <description>Ramo D (CLICKUP-12515, independente do A, do B e do C): a etapa mudou para Proposta Emitida, Ganho ou Perdido. Encerra as tarefas &quot;Emitir proposta&quot; (tipo Emissão de proposta) abertas da Oportunidade, com ou sem licitação.</description>
+        <name>Dec_Ramo_D</name>
+        <label>Proposta emitida, ganha ou perdida?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Ramo_D_Encerrar_Emissao</name>
+            <conditionLogic>1 AND (2 OR 3 OR 4)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Proposta Emitida</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Ganho</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Perdido</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Tarefas_Emissao_Abertas</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Dec_Existe_Emissao_Aberta</name>
+        <label>Existe tarefa de emissão aberta?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Existe_Emissao_Aberta_Sim</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Tarefas_Emissao_Abertas</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Loop_Tarefas_Emissao</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Dec_Existe_Aberto</name>
         <label>Existe follow-up aberto?</label>
         <locationX>0</locationX>
@@ -405,10 +512,31 @@
             <label>Sim — ajustar o vencimento</label>
         </rules>
     </decisions>
-    <description>CLICKUP-12164 (US-16). Cadência de follow-up da proposta da Oportunidade S Company. Ramo A: na primeira entrada em Proposta Emitida sem licitação, cria Follow-up 1, 2 e 3 (tipo Follow-up da proposta, dono = dono da Oportunidade) em D+1, D+7 e D+15 dias úteis após SCO_Data_Emissao_Proposta__c (SCOPrazoHorasUteisInvocable, dataOrigem + 9xN horas, dataVencimento) e marca SCO_Follow_Ups_Gerados__c, que impede a recriação. SCO_Prazo__c fica vazio (sem alerta de metade do prazo). Ramo B: etapa mudou para Proposta Pausada, Ganho ou Perdido cancela os follow-ups abertos dos dois tipos. Ramo C: Data do próximo follow-up alterada passa a ser o vencimento do próximo follow-up aberto (menor ActivityDate) ou cria um Follow-up combinado. Ramos avaliados de forma independente. triggerOrder 2000.</description>
+    <description>CLICKUP-12164 (US-16). Cadência de follow-up da proposta da Oportunidade S Company. Ramo A: na primeira entrada em Proposta Emitida sem licitação, cria Follow-up 1, 2 e 3 (tipo Follow-up da proposta, dono = dono da Oportunidade) em D+1, D+7 e D+15 dias úteis após SCO_Data_Emissao_Proposta__c (SCOPrazoHorasUteisInvocable, dataOrigem + 9xN horas, dataVencimento) e marca SCO_Follow_Ups_Gerados__c, que impede a recriação. SCO_Prazo__c fica vazio (sem alerta de metade do prazo). Ramo B: etapa mudou para Proposta Pausada, Ganho ou Perdido cancela os follow-ups abertos dos dois tipos. Ramo C: Data do próximo follow-up alterada passa a ser o vencimento do próximo follow-up aberto (menor ActivityDate) ou cria um Follow-up combinado. Ramo D (CLICKUP-12515): etapa mudou para Proposta Emitida ou Ganho conclui (Completed) e para Perdido cancela (Cancelada) as tarefas &quot;Emitir proposta&quot; (SCO_Tipo_Tarefa__c = Emissão de proposta) abertas da Oportunidade, com ou sem licitação, num único Update; tarefa fechada não muda e nada é reaberto nem recriado; falha no ramo D não bloqueia o save. Ramos avaliados de forma independente. triggerOrder 2000.</description>
     <environments>Default</environments>
+    <formulas>
+        <description>Ramo D: Perdido cancela; Proposta Emitida e Ganho concluem.</description>
+        <name>fxStatusEmissao</name>
+        <dataType>String</dataType>
+        <expression>IF(ISPICKVAL({!$Record.StageName}, &apos;Perdido&apos;), &apos;Cancelada&apos;, &apos;Completed&apos;)</expression>
+    </formulas>
     <interviewLabel>SCO_Oportunidade_Cadencia_FollowUp {!$Flow.CurrentDateTime}</interviewLabel>
     <label>SCO_Oportunidade_Cadencia_FollowUp</label>
+    <loops>
+        <name>Loop_Tarefas_Emissao</name>
+        <label>Percorrer as tarefas de emissão abertas</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNextValueToReference>varTarefaEmissao</assignNextValueToReference>
+        <collectionReference>Get_Tarefas_Emissao_Abertas</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Atribuir_Status_Emissao</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Atualizar_Tarefas_Emissao</targetReference>
+        </noMoreValuesConnector>
+    </loops>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -433,6 +561,9 @@
         <label>Criar Follow-up combinado</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
+        <connector>
+            <targetReference>Dec_Ramo_D</targetReference>
+        </connector>
         <faultConnector>
             <targetReference>Erro_Cadencia</targetReference>
         </faultConnector>
@@ -482,6 +613,46 @@
         </faultConnector>
         <inputReference>colFollowUps</inputReference>
     </recordCreates>
+    <recordLookups>
+        <description>Ramo D: tarefas &quot;Emitir proposta&quot; abertas da Oportunidade (tipo Emissão de proposta, IsClosed falso). Tarefa já fechada fica fora e não é alterada.</description>
+        <name>Get_Tarefas_Emissao_Abertas</name>
+        <label>Buscar as tarefas de emissão abertas</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Dec_Existe_Emissao_Aberta</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Registrar_Falha_Ramo_D</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>SCO_Tipo_Tarefa__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Emissão de proposta</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Task</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <description>Próximo follow-up aberto da Oportunidade (dos dois tipos), o de menor data de vencimento.</description>
         <name>Get_Proximo_FollowUp_Aberto</name>
@@ -537,6 +708,9 @@
         <label>Ajustar o vencimento do próximo follow-up</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
+        <connector>
+            <targetReference>Dec_Ramo_D</targetReference>
+        </connector>
         <faultConnector>
             <targetReference>Erro_Cadencia</targetReference>
         </faultConnector>
@@ -555,6 +729,17 @@
             </value>
         </inputAssignments>
         <object>Task</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Ramo D: um único Update da coleção (só Id e Status). Falha não bloqueia o save da Oportunidade.</description>
+        <name>Atualizar_Tarefas_Emissao</name>
+        <label>Encerrar as tarefas de emissão</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Registrar_Falha_Ramo_D</targetReference>
+        </faultConnector>
+        <inputReference>colTarefasEmissao</inputReference>
     </recordUpdates>
     <recordUpdates>
         <description>Todos os follow-ups abertos da Oportunidade, dos dois tipos, passam a Cancelada.</description>
@@ -655,6 +840,21 @@
         <objectType>Task</objectType>
     </variables>
     <variables>
+        <name>colTarefasEmissao</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <name>varFalhaRamoD</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
         <name>varFollowUp1</name>
         <dataType>SObject</dataType>
         <isCollection>false</isCollection>
@@ -672,6 +872,14 @@
     </variables>
     <variables>
         <name>varFollowUp3</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <name>varTarefaEmissao</name>
         <dataType>SObject</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
