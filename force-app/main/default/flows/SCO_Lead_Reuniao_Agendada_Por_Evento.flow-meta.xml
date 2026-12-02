@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <customErrors>
+        <description>Não engole a falha: a atualização do Lead que falhar (por exemplo, por VR) desfaz o salvamento do evento e mostra a mensagem original ao usuário.</description>
+        <name>Erro_Ao_Atualizar_Lead</name>
+        <label>Bloquear o salvamento com o erro do Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Não foi possível levar o Lead para Reunião agendada: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <description>Só avança Lead encontrado (WhoId de Contato não traz registro), do Record Type SCO, em Novo ou Em contato e não convertido. Sem retrocesso: Reunião agendada, Em nutrição, Desqualificado e convertido ficam como estão (novo evento não muda a data).</description>
+        <name>Decidir_Lead_SCO_Novo_Ou_Em_Contato</name>
+        <label>Lead S Company em Novo ou Em contato?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — nada a fazer</defaultConnectorLabel>
+        <rules>
+            <name>E_Lead_SCO_Novo_Ou_Em_Contato</name>
+            <conditionLogic>1 AND 2 AND (3 OR 4) AND 5</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Lead</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Obter_Lead.RecordTypeId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Obter_Record_Type_SCO.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Obter_Lead.Status</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Novo</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Obter_Lead.Status</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Em contato</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Obter_Lead.IsConverted</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atualizar_Lead_Reuniao_Agendada</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12162. Evento criado em Lead S Company em Novo ou Em contato leva o Lead a Reunião agendada e grava a data da reunião com o início do evento. Sem retrocesso.</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_Lead_Reuniao_Agendada_Por_Evento {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Lead_Reuniao_Agendada_Por_Evento</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Lead do WhoId principal do evento. Se o WhoId for Contato, não há Lead com esse Id e o resultado vem vazio.</description>
+        <name>Obter_Lead</name>
+        <label>Obter o Lead do evento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Lead_SCO_Novo_Ou_Em_Contato</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhoId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Lead</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>RecordTypeId</queriedFields>
+        <queriedFields>Status</queriedFields>
+        <queriedFields>IsConverted</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Record Type SCO de Lead, pelo DeveloperName (padrão do SCO_Definir_BDR_Responsavel). Sem Id fixado no metadado.</description>
+        <name>Obter_Record_Type_SCO</name>
+        <label>Obter o Record Type SCO de Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Obter_Lead</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Lead</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SCO</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>Leva o Lead a Reunião agendada e grava a data da reunião com o início do evento, na mesma atualização (a VR SCO_Reuniao_Agendada_Exige_Dados exige a data).</description>
+        <name>Atualizar_Lead_Reuniao_Agendada</name>
+        <label>Atualizar o Lead para Reunião agendada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Erro_Ao_Atualizar_Lead</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Lead.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>SCO_Data_Reuniao_Agendada__c</field>
+            <value>
+                <elementReference>$Record.StartDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Reunião agendada</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Lead</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Record_Type_SCO</targetReference>
+        </connector>
+                <filterFormula>AND(NOT(ISBLANK({!$Record.WhoId})), NOT({!$Record.IsChild}))</filterFormula>
+        <object>Event</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
