@@ -2,7 +2,7 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>67.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
-    <description>CLICKUP-12159 (US-14). BU S Company: quando o Lead PASSA a atender &quot;Reunião agendada&quot; com Data da reunião agendada preenchida e não convertido, agenda o caminho &quot;Na hora da reunião&quot; para o instante de SCO_Data_Reuniao_Agendada__c (offset 0), que chama o subflow SCO_Lead_Criar_Confirmacao_Reuniao. Caminho imediato vazio. Entrada &quot;somente quando atualizado para atender&quot;: se o Lead sair de &quot;Reunião agendada&quot; antes do horário, a plataforma cancela o caminho agendado; se a data da reunião mudar, o agendamento acompanha o campo de origem e só a nova data gera tarefa. O subflow confere de novo Record Type, status, conversão e horário no momento da execução. triggerOrder 1800: depois de SCO_Tarefa_Primeiro_Contato (1500), SCO_Definir_Executivo_Responsavel (1600) e CLICKUP-12145 (1700).</description>
+    <description>CLICKUP-12159 (US-14). BU S Company: quando o Lead PASSA a atender &quot;Reunião agendada&quot; com Data da reunião agendada preenchida, Data da reunião realizada vazia e não convertido, agenda o caminho &quot;Na hora da reunião&quot; para o instante de SCO_Data_Reuniao_Agendada__c (offset 0), que chama o subflow SCO_Lead_Criar_Confirmacao_Reuniao. Caminho imediato vazio. Entrada &quot;somente quando atualizado para atender&quot;: se o Lead sair de &quot;Reunião agendada&quot; antes do horário, a plataforma cancela o caminho agendado; se a data da reunião mudar, o agendamento acompanha o campo de origem e só a nova data gera tarefa. Fix CLICKUP-12159 (decisão 2a do PO): preencher a Data da reunião realizada faz o Lead deixar de atender a entrada e a plataforma cancela a confirmação pendente, o que libera a conversão antes do horário (Lead com caminho agendado pendente dá RECORD_IN_USE_BY_WORKFLOW); se a data realizada for apagada antes do horário, a confirmação volta a ser agendada. O subflow confere de novo Record Type, status, conversão e horário no momento da execução. triggerOrder 1800: depois de SCO_Tarefa_Primeiro_Contato (1500), SCO_Definir_Executivo_Responsavel (1600) e CLICKUP-12145 (1700).</description>
     <environments>Default</environments>
     <interviewLabel>SCO_Lead_Agendar_Confirmacao_Reuniao {!$Flow.CurrentDateTime}</interviewLabel>
     <label>SCO_Lead_Agendar_Confirmacao_Reuniao</label>
@@ -27,7 +27,8 @@
   {!$Record.RecordType.DeveloperName} = &apos;SCO&apos;,
   ISPICKVAL({!$Record.Status}, &apos;Reunião agendada&apos;),
   NOT(ISBLANK({!$Record.SCO_Data_Reuniao_Agendada__c})),
-  NOT({!$Record.IsConverted})
+  NOT({!$Record.IsConverted}),
+  ISBLANK({!$Record.SCO_Data_Reuniao_Realizada__c})
 )</filterFormula>
         <object>Lead</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
