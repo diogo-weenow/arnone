@@ -134,6 +134,8 @@ private class SCOFunilLeadTest {
   // 3. "Reunião agendada" exige só a data da reunião (CLICKUP-12117: o Executivo não é exigido).
   @IsTest
   static void reuniaoAgendadaExigeDados() {
+    // CLICKUP-12161: grupo inexistente isola do rodízio real de executivos (o teste espera o Executivo vazio).
+    SCORodizioService.grupoOverride = 'SCO_Teste_Sem_Membros';
     User u = usuarios(1)[0];
     Lead l = leadSco(u.Id);
 
@@ -340,6 +342,8 @@ private class SCOFunilLeadTest {
   // T2. BDR: com data e sem Executivo, salva.
   @IsTest
   static void t2BdrReuniaoComDataSemExecutivoSalva() {
+    // CLICKUP-12161: grupo inexistente isola do rodízio real de executivos (o teste espera o Executivo vazio).
+    SCORodizioService.grupoOverride = 'SCO_Teste_Sem_Membros';
     User b = bdr();
     Lead l = leadScoDoBdr(b, 'T2');
     String erro;
