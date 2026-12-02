@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_ECOA_Exige_Colaboradores</fullName>
+    <active>true</active>
+    <description>S Company: a linha do ECOA (SCO_E_ECOA__c, gravado pelo before-save SCO_Linha_Produto_Regras) exige o número real de colaboradores maior que zero. CLICKUP-12156.</description>
+    <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &apos;SCO&apos;,
+  SCO_E_ECOA__c,
+  BLANKVALUE(SCO_Colaboradores_Reais__c, 0) &lt;= 0
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Colaboradores_Reais__c</errorDisplayField>
+    <errorMessage>Informe o número real de colaboradores do ECOA.</errorMessage>
+</ValidationRule>

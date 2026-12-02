@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Valor_Despesa__c</fullName>
+    <description>S Company: valor da despesa inclusa na proposta. Obrigatório quando SCO_Despesa_Inclusa__c está marcado (VR SCO_Despesa_Exige_Valor). Descontado do valor na base para comissão. Sem bloqueio para despesa maior que o valor (decisão do PO). CLICKUP-12156.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Informe o valor da despesa inclusa na proposta. Ele é descontado do valor da Oportunidade na base para comissão.</inlineHelpText>
+    <label>Valor da despesa</label>
+    <precision>16</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

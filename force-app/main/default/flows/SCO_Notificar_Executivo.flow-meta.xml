@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Enviar_Email_Executivo</name>
+        <label>Enviar e-mail ao executivo</label>
+        <locationX>176</locationX>
+        <locationY>276</locationY>
+        <actionName>SCONotificacaoEmailInvocable</actionName>
+        <actionType>apex</actionType>
+        <faultConnector>
+            <targetReference>Registrar_Falha</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>tipo</name>
+            <value>
+                <stringValue>EXECUTIVO_DEFINIDO</stringValue>
+            </value>
+        </inputParameters>
+        <nameSegment>SCONotificacaoEmailInvocable</nameSegment>
+    </actionCalls>
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Falha da notificação não impede o salvamento do Lead: guarda a mensagem para o log de debug.</description>
+        <name>Registrar_Falha</name>
+        <label>Registrar falha</label>
+        <locationX>440</locationX>
+        <locationY>384</locationY>
+        <assignmentItems>
+            <assignToReference>varFalha</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <description>CLICKUP-12145 (US-07). E-mail &quot;S Company — Você é o executivo da reunião com &lt;Empresa&gt;&quot; ao novo Executivo responsável quando SCO_Executivo_Responsavel__c de um Lead SCO não convertido é preenchido ou alterado, pela automação (CLICKUP-12161, update próprio coberto por ISCHANGED) ou à mão pela Diretora. O SCONotificacaoEmailService revalida e envia. triggerOrder 1700: depois do SCO_Tarefa_Primeiro_Contato (1500) e do SCO_Definir_Executivo_Responsavel (1600).</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_Notificar_Executivo {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Notificar_Executivo</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Enviar_Email_Executivo</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>false</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;SCO&apos;, NOT(ISBLANK({!$Record.SCO_Executivo_Responsavel__c})), NOT({!$Record.IsConverted}), OR(ISNEW(), ISCHANGED({!$Record.SCO_Executivo_Responsavel__c})))</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1700</triggerOrder>
+    <variables>
+        <name>varFalha</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

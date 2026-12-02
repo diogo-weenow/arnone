@@ -122,9 +122,5 @@
                 <value>STE</value>
             </criteriaItems>
         </ruleEntry>
-        <ruleEntry>
-            <assignedTo>omar.faruk@weenow.devarnone</assignedTo>
-            <assignedToType>User</assignedToType>
-        </ruleEntry>
     </assignmentRule>
 </AssignmentRules>

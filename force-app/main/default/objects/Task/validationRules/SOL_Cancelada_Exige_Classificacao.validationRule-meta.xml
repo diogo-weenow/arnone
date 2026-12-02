@@ -2,8 +2,9 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>SOL_Cancelada_Exige_Classificacao</fullName>
     <active>true</active>
-    <description>CLICKUP-9417: &quot;Cancelada&quot; é exclusivo das tarefas de automação SOL — exige tipo e motivo. CLICKUP-9425: única exceção, só para o TIPO, quando SOL_Cancelada_Por_Perda__c e motivo &quot;Negócio perdido&quot; vêm juntos (tarefa manual). O motivo segue obrigatório.</description>
+    <description>CLICKUP-9417: &quot;Cancelada&quot; só em tarefa de automação SOL (tipo e motivo). CLICKUP-9425: exceção do tipo com Cancelada por perda e motivo Negócio perdido. CLICKUP-12159: não se aplica às tarefas automáticas da S Company (SCO_Tipo_Tarefa__c preenchido).</description>
     <errorConditionFormula>AND(
+  ISBLANK( TEXT( SCO_Tipo_Tarefa__c ) ),
   ISPICKVAL( Status , &quot;Cancelada&quot; ),
   OR(
     ISBLANK( TEXT( SOL_Motivo_Cancelamento__c ) ),

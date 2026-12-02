@@ -16,6 +16,10 @@
         <application>SOL</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>SCO_Trocar_Executivo</name>
+    </customPermissions>
     <description>Administrador funcional do CRM: visão e gestão de todos os registros comerciais das 5 unidades, incluindo exclusão e transferência.</description>
     <fieldPermissions>
         <editable>true</editable>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Enviar_Aviso_Onze_Meses</name>
+        <label>Enviar aviso de pausa perto do limite</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>SCONotificacaoEmailInvocable</actionName>
+        <actionType>apex</actionType>
+        <faultConnector>
+            <targetReference>Registrar_Falha</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>tipo</name>
+            <value>
+                <stringValue>PAUSA_11_MESES</stringValue>
+            </value>
+        </inputParameters>
+        <nameSegment>SCONotificacaoEmailInvocable</nameSegment>
+    </actionCalls>
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Falha do envio não interrompe o processamento: guarda a mensagem para o log de debug.</description>
+        <name>Registrar_Falha</name>
+        <label>Registrar falha</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varFalha</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <description>CLICKUP-12165 (US-17). Agendamentos da Proposta Pausada da Oportunidade S Company. Entra quando a Oportunidade passa a atender (Record Type SCO, em Proposta Pausada, com SCO_Data_Entrada_Pausa__c). Caminho &quot;Retomada&quot;: na própria SCO_Data_Prevista_Retomada__c (offset 0), chama o subflow SCO_Oportunidade_Criar_Tarefa_Retomada, que revalida a pausa e cria a tarefa Retomar proposta; trocar a data antes reagenda o caminho. Caminho &quot;11 meses&quot;: 334 dias após SCO_Data_Entrada_Pausa__c (11 meses aproximados, premissa), avisa o dono e a Diretoria SCO por e-mail (SCONotificacaoEmailService, tipo PAUSA_11_MESES, que revalida a pausa no envio). Sair da pausa cancela os caminhos pendentes. Roda como Automated Process. triggerOrder 1950 (o handoff pedia 2100, mas o máximo da plataforma é 2000; sem caminho imediato, a posição não altera o resultado).</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_Oportunidade_Pausa_Agendamentos {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Oportunidade_Pausa_Agendamentos</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;SCO&apos;, ISPICKVAL({!$Record.StageName}, &apos;Proposta Pausada&apos;), NOT(ISBLANK({!$Record.SCO_Data_Entrada_Pausa__c})))</filterFormula>
+        <object>Opportunity</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>Retomada</name>
+            <connector>
+                <targetReference>Criar_Tarefa_Retomada</targetReference>
+            </connector>
+            <label>Retomada</label>
+            <offsetNumber>0</offsetNumber>
+            <offsetUnit>Days</offsetUnit>
+            <recordField>SCO_Data_Prevista_Retomada__c</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <scheduledPaths>
+            <name>Onze_Meses</name>
+            <connector>
+                <targetReference>Enviar_Aviso_Onze_Meses</targetReference>
+            </connector>
+            <label>11 meses</label>
+            <offsetNumber>334</offsetNumber>
+            <offsetUnit>Days</offsetUnit>
+            <recordField>SCO_Data_Entrada_Pausa__c</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <description>Cria a tarefa Retomar proposta se a Oportunidade continuar pausada.</description>
+        <name>Criar_Tarefa_Retomada</name>
+        <label>Criar a tarefa Retomar proposta</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>SCO_Oportunidade_Criar_Tarefa_Retomada</flowName>
+        <inputAssignments>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <triggerOrder>1950</triggerOrder>
+    <variables>
+        <name>varFalha</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

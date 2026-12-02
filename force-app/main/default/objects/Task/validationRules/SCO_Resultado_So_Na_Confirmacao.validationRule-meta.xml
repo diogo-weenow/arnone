@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Resultado_So_Na_Confirmacao</fullName>
+    <active>true</active>
+    <description>CLICKUP-12159. O Resultado da reunião só se aplica à tarefa automática Confirmar reunião da S Company (SCO_Tipo_Tarefa__c = Confirmação de reunião).</description>
+    <errorConditionFormula>AND(
+  NOT(ISBLANK(TEXT(SCO_Resultado_Reuniao__c))),
+  NOT(ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Confirmação de reunião&apos;))
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Resultado_Reuniao__c</errorDisplayField>
+    <errorMessage>O resultado da reunião só se aplica à tarefa Confirmar reunião.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Distribuicao__c</fullName>
+    <description>CLICKUP-12157. Como o Lead S Company foi distribuído na entrada: Rodízio (origem inbound, qualquer que seja o criador), Contingência (sem BDR disponível; fila S Company — Inbound) ou Fora do rodízio (origem outbound). Gravado uma vez pelo SCODistribuicaoLeadService; nunca reprocessado.</description>
+    <inlineHelpText>Como o Lead foi distribuído quando entrou. Preenchido automaticamente.</inlineHelpText>
+    <label>Distribuição do Lead</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Rodízio</fullName>
+                <default>false</default>
+                <label>Rodízio</label>
+            </value>
+            <value>
+                <fullName>Contingência</fullName>
+                <default>false</default>
+                <label>Contingência</label>
+            </value>
+            <value>
+                <fullName>Fora do rodízio</fullName>
+                <default>false</default>
+                <label>Fora do rodízio</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

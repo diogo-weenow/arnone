@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Executivo_Responsavel__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Executivo da S Company responsável pelo Lead que originou esta Oportunidade. Copiado do Lead na conversão pela mapping de conversão (LeadConvertSettings); se for usuário ativo, o Flow SCO_Oportunidade_Conversao_Ajustes o torna dono da Oportunidade. Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+    <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+    <label>Executivo responsável</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>SCO_Oportunidades_Executivo</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>

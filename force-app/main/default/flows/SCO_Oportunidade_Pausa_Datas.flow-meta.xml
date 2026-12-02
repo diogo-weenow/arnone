@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Entrada em Proposta Pausada: a data do dia vira a data de entrada na pausa. Assignment puro, sem DML extra.</description>
+        <name>Gravar_Data_Entrada</name>
+        <label>Gravar a data de entrada na pausa</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.SCO_Data_Entrada_Pausa__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Saída de Proposta Pausada: soma ao total acumulado os dias corridos desde a entrada (vazio conta como 0).</description>
+        <name>Somar_Dias_Em_Pausa</name>
+        <label>Somar os dias em pausa</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.SCO_Dias_Em_Pausa__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fxDiasAcumulados</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Filtro barato antes da consulta: a etapa mudou e a atual ou a anterior é Proposta Pausada. Checagem em Decision, não no critério de entrada.</description>
+        <name>Decidir_Mudanca_Pausa</name>
+        <label>Entrou ou saiu da pausa?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — nada a gravar</defaultConnectorLabel>
+        <rules>
+            <name>Mudanca_Pausa</name>
+            <conditionLogic>1 AND (2 OR 3)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Proposta Pausada</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Proposta Pausada</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Record_Type_SCO</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Só a S Company grava. Fecha por padrão: Record Type ausente ou diferente não altera nada.</description>
+        <name>Decidir_Record_Type_SCO</name>
+        <label>É Record Type SCO?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — outra BU</defaultConnectorLabel>
+        <rules>
+            <name>E_Record_Type_SCO</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordTypeId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Obter_Record_Type_SCO.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Decidir_Ramo</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Entrada: a etapa atual é Proposta Pausada. Saída: a anterior era Proposta Pausada e a data de entrada está preenchida (checagem de nulo aqui, nunca no critério de entrada).</description>
+        <name>Decidir_Ramo</name>
+        <label>Entrada ou saída?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Nenhuma</defaultConnectorLabel>
+        <rules>
+            <name>Ramo_Entrada</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Proposta Pausada</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Gravar_Data_Entrada</targetReference>
+            </connector>
+            <label>Entrada</label>
+        </rules>
+        <rules>
+            <name>Ramo_Saida</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Proposta Pausada</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.SCO_Data_Entrada_Pausa__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Somar_Dias_Em_Pausa</targetReference>
+            </connector>
+            <label>Saída</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12165 (US-17). BU S Company: datas da Proposta Pausada no próprio save. Entrada em &quot;Proposta Pausada&quot; (etapa alterada) grava SCO_Data_Entrada_Pausa__c = hoje. Saída de &quot;Proposta Pausada&quot; para qualquer etapa, com a data de entrada preenchida, soma hoje menos a entrada em SCO_Dias_Em_Pausa__c (vazio conta como 0; acumula todos os períodos). BEFORE-SAVE de atualização (a pausa não nasce na criação: VR SCO_Pausa_So_De_Emitida), triggerOrder 1800, sem critério de entrada: toda checagem fica em Decision. O Record Type é conferido por Get Records + Decision, sem Id fixado no metadado.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Total acumulado: valor atual (vazio = 0) + dias corridos desde a entrada na pausa.</description>
+        <name>fxDiasAcumulados</name>
+        <dataType>Number</dataType>
+        <expression>BLANKVALUE({!$Record.SCO_Dias_Em_Pausa__c}, 0) + ({!$Flow.CurrentDate} - {!$Record.SCO_Data_Entrada_Pausa__c})</expression>
+        <scale>0</scale>
+    </formulas>
+    <interviewLabel>SCO_Oportunidade_Pausa_Datas {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Oportunidade_Pausa_Datas</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Record Type SCO de Opportunity, pelo DeveloperName. Filtro constante: a plataforma bulkifica (uma consulta por transação).</description>
+        <name>Obter_Record_Type_SCO</name>
+        <label>Obter o Record Type SCO de Oportunidade</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Record_Type_SCO</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Opportunity</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SCO</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decidir_Mudanca_Pausa</targetReference>
+        </connector>
+        <object>Opportunity</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1800</triggerOrder>
+</Flow>

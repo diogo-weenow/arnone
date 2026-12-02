@@ -1,0 +1,11 @@
+Olá, {!Opportunity.OwnerFullName}.
+
+O desconto do ECOA da Oportunidade abaixo foi rejeitado na aprovação.
+
+Oportunidade: {!Opportunity.Name}
+Conta: {!Opportunity.Account}
+Maior desconto do ECOA: {!Opportunity.SCO_Maior_Desconto_ECOA__c}
+
+Ajuste o desconto da linha do ECOA: abaixo de 50% a aprovação deixa de ser necessária; com 50% ou mais, o desconto é enviado de novo para aprovação.
+
+Abrir a Oportunidade: {!Opportunity.Link}

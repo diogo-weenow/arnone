@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Alerta_Metade_Enviado__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>CLICKUP-12145. Marcado quando o alerta de metade do prazo é enviado; garante envio único.</description>
+    <inlineHelpText>Preenchido automaticamente quando o alerta de metade do prazo é enviado.</inlineHelpText>
+    <label>Alerta de metade enviado</label>
+    <type>Checkbox</type>
+</CustomField>

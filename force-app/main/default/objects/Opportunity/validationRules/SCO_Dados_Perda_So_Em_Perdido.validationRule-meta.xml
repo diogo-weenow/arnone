@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Dados_Perda_So_Em_Perdido</fullName>
+    <active>true</active>
+    <description>S Company: fato gerador, motivo, concorrente e observação da perda só podem ser preenchidos ou alterados com a etapa em &quot;Perdido&quot;. Apagar é permitido; valor já gravado continua ao reabrir (nada limpa). CLICKUP-12148.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISPICKVAL(StageName, &apos;Perdido&apos;)),
+  OR(
+    AND(
+      NOT(ISBLANK(TEXT(SCO_Fato_Gerador_Perda__c))),
+      OR(ISNEW(), ISCHANGED(SCO_Fato_Gerador_Perda__c))
+    ),
+    AND(
+      NOT(ISBLANK(TEXT(SCO_Motivo_Perda__c))),
+      OR(ISNEW(), ISCHANGED(SCO_Motivo_Perda__c))
+    ),
+    AND(
+      NOT(ISBLANK(SCO_Concorrente__c)),
+      OR(ISNEW(), ISCHANGED(SCO_Concorrente__c))
+    ),
+    AND(
+      LEN(SCO_Observacao_Perda__c) &gt; 0,
+      OR(ISNEW(), ISCHANGED(SCO_Observacao_Perda__c))
+    )
+  )
+)</errorConditionFormula>
+    <errorMessage>Os dados da perda só podem ser preenchidos na etapa Perdido.</errorMessage>
+</ValidationRule>

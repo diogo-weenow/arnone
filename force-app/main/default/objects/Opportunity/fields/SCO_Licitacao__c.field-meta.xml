@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Licitacao__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Indica que a proposta da S Company é de licitação ou BID e segue o Termo de Referência. Neste card só registra a informação; o desligamento do follow-up automático é do US-16. CLICKUP-12146.</description>
+    <inlineHelpText>Marque em licitação ou BID (segue o Termo de Referência). Desliga o follow-up automático.</inlineHelpText>
+    <label>Licitação / proposta customizada</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

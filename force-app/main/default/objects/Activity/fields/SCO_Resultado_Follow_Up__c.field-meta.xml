@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Resultado_Follow_Up__c</fullName>
+    <description>CLICKUP-12164 (US-16). Resultado das tarefas de follow-up da proposta da S Company (tipos Follow-up da proposta e Follow-up combinado). Obrigatório para concluir e imutável depois da conclusão (VRs SCO_FollowUp_*). O primeiro Com resposta cancela os follow-ups padrão abertos (flow SCO_FollowUp_Resposta_Cancela_Padrao) e encerra o aviso de 30 dias.</description>
+    <inlineHelpText>Informe se o cliente respondeu ao follow-up.</inlineHelpText>
+    <label>Resultado do follow-up</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Com resposta</fullName>
+                <default>false</default>
+                <label>Com resposta</label>
+            </value>
+            <value>
+                <fullName>Sem resposta</fullName>
+                <default>false</default>
+                <label>Sem resposta</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

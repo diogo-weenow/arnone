@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Proxima_Rodada_Futura</fullName>
+    <active>true</active>
+    <description>S Company: a data da próxima rodada precisa ser futura. Só valida quando a data é preenchida ou alterada, para não travar edição posterior de uma data vencida. CLICKUP-12166.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISBLANK(SCO_Data_Proxima_Rodada__c)),
+  OR(ISNEW(), ISCHANGED(SCO_Data_Proxima_Rodada__c)),
+  SCO_Data_Proxima_Rodada__c &lt;= TODAY()
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Data_Proxima_Rodada__c</errorDisplayField>
+    <errorMessage>A data da próxima rodada deve ser futura.</errorMessage>
+</ValidationRule>

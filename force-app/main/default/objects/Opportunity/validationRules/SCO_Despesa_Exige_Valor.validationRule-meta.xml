@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Despesa_Exige_Valor</fullName>
+    <active>true</active>
+    <description>S Company: com &quot;Despesa inclusa&quot; marcada, o valor da despesa é obrigatório. Sem bloqueio para despesa maior que o valor (decisão do PO). CLICKUP-12156.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  SCO_Despesa_Inclusa__c,
+  ISBLANK(SCO_Valor_Despesa__c)
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Valor_Despesa__c</errorDisplayField>
+    <errorMessage>Informe o valor da despesa.</errorMessage>
+</ValidationRule>

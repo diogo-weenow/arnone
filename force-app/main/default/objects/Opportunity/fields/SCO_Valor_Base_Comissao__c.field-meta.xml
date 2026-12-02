@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Valor_Base_Comissao__c</fullName>
+    <description>S Company: valor base para comissão = Valor da Oportunidade (Amount) menos o valor da despesa (vazio conta como zero). CLICKUP-12156.</description>
+    <externalId>false</externalId>
+    <formula>Amount - BLANKVALUE(SCO_Valor_Despesa__c, 0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Valor da Oportunidade menos o valor da despesa.</inlineHelpText>
+    <label>Valor base para comissão</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

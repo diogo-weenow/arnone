@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Data_Prevista_Retomada__c</fullName>
+    <description>Data em que a proposta pausada da S Company deve ser retomada. Obrigatória na etapa &quot;Proposta Pausada&quot;, futura e em até 12 meses (VRs SCO_Pausa_Exige_Motivo_E_Retomada, SCO_Retomada_Futura e SCO_Retomada_Ate_12_Meses); as regras de data só valem quando a etapa ou a data mudam. Nenhuma automação limpa o valor. CLICKUP-12146.</description>
+    <inlineHelpText>Data futura, em até 12 meses.</inlineHelpText>
+    <label>Data prevista de retomada</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Duracao_Contrato_Meses__c</fullName>
+    <description>S Company, ECOA: duração do contrato em meses. Informativo; obrigatório no ECOA pela VR SCO_ECOA_Exige_Duracao_E_Mensal. CLICKUP-12156.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>ECOA: duração do contrato, em meses.</inlineHelpText>
+    <label>Duração do contrato (meses)</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

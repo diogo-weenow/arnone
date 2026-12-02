@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Follow_Ups_Gerados__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>CLICKUP-12164 (US-16). Controle técnico da cadência de follow-up da proposta S Company: marcado pelo flow SCO_Oportunidade_Cadencia_FollowUp ao criar os 3 follow-ups padrão na primeira entrada em Proposta Emitida, para não recriá-los. Licitação não gera follow-ups e não marca. Somente leitura.</description>
+    <inlineHelpText>Marcado quando os follow-ups automáticos da proposta foram criados.</inlineHelpText>
+    <label>Follow-ups gerados</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

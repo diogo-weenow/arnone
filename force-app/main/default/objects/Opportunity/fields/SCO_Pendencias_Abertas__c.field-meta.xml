@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Pendencias_Abertas__c</fullName>
+    <defaultValue>0</defaultValue>
+    <description>CLICKUP-12163 (US-21). Número de tarefas abertas do tipo Pendência da proposta ligadas a esta Oportunidade S Company (WhatId). Recalculado pelos flows SCO_Pendencia_Contar_Abertas (criar, concluir, reabrir, trocar de Oportunidade) e SCO_Pendencia_Recontar_Ao_Excluir (exclusão). Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Pendências da proposta ainda abertas.</inlineHelpText>
+    <label>Pendências abertas</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

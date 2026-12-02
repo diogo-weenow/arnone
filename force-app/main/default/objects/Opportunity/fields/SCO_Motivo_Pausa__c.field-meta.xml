@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Motivo_Pausa__c</fullName>
+    <description>Motivo pelo qual a proposta da S Company foi pausada a pedido do cliente. Obrigatório na etapa &quot;Proposta Pausada&quot; (VR SCO_Pausa_Exige_Motivo_E_Retomada). Nenhuma automação limpa o valor quando a Oportunidade sai da pausa. CLICKUP-12146.</description>
+    <inlineHelpText>Por que o cliente pediu para retomar depois.</inlineHelpText>
+    <label>Motivo da pausa</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Aguardando budget do cliente</fullName>
+                <default>false</default>
+                <label>Aguardando budget do cliente</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

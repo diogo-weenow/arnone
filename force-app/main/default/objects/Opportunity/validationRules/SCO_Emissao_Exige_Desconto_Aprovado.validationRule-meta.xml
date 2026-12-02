@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Emissao_Exige_Desconto_Aprovado</fullName>
+    <active>true</active>
+    <description>S Company: não pode entrar em &quot;Proposta Emitida&quot; com o desconto do ECOA pendente ou rejeitado. CLICKUP-12156.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Emitida&apos;),
+  OR(ISNEW(), ISCHANGED(StageName)),
+  OR(
+    ISPICKVAL(SCO_Status_Aprovacao_Desconto__c, &apos;Pendente&apos;),
+    ISPICKVAL(SCO_Status_Aprovacao_Desconto__c, &apos;Rejeitado&apos;)
+  )
+)</errorConditionFormula>
+    <errorDisplayField>StageName</errorDisplayField>
+    <errorMessage>O desconto precisa ser aprovado antes da emissão da proposta.</errorMessage>
+</ValidationRule>

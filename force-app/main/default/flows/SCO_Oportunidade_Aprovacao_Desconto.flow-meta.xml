@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Envia a Oportunidade ao processo nativo SCO_Aprovacao_Desconto_ECOA. O submissor é o usuário que salvou a linha (dono ou criador, submissores permitidos do processo).</description>
+        <name>Enviar_Para_Aprovacao</name>
+        <label>Enviar para aprovação do desconto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>submit</actionName>
+        <actionType>submit</actionType>
+        <faultConnector>
+            <targetReference>Erro_Aprovacao</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>nextApproverIds</name>
+            <value>
+                <elementReference>vAprovadores</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>objectId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>processDefinitionNameOrId</name>
+            <value>
+                <stringValue>SCO_Aprovacao_Desconto_ECOA</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>skipEntryCriteria</name>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>submit</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Monta a lista de próximos aprovadores com a fila (o processo usa aprovador escolhido na submissão).</description>
+        <name>Definir_Aprovador_Fila</name>
+        <label>Definir a fila como aprovadora</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vAprovadores</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Obter_Fila_Aprovacao.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Enviar_Para_Aprovacao</targetReference>
+        </connector>
+    </assignments>
+    <customErrors>
+        <description>Falha ao enviar ou ao atualizar o status: mostra a mensagem e desfaz o save, para não deixar desconto alto sem aprovação.</description>
+        <name>Erro_Aprovacao</name>
+        <label>Erro na aprovação do desconto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Não foi possível tratar a aprovação do desconto do ECOA: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <description>Sem a fila, não envia: mostra o erro e desfaz o save, para não deixar desconto alto sem aprovação.</description>
+        <name>Decidir_Fila_Encontrada</name>
+        <label>Fila encontrada?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Erro_Aprovacao</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Fila_Encontrada</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Fila_Aprovacao.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Definir_Aprovador_Fila</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Enviar: maior desconto ECOA &gt;= 50, status diferente de Pendente e (status diferente de Aprovado ou maior acima do aprovado). Limpar: maior abaixo de 50 (ou vazio) com status Rejeitado ou Aprovado. Valores vazios tratados por BLANKVALUE nas fórmulas.</description>
+        <name>Decidir_Acao</name>
+        <label>Enviar, limpar ou nada?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Nada a fazer</defaultConnectorLabel>
+        <rules>
+            <name>Enviar</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fDeveEnviar</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Fila_Aprovacao</targetReference>
+            </connector>
+            <label>Enviar</label>
+        </rules>
+        <rules>
+            <name>Limpar</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fDeveLimpar</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Status_Nao_Necessaria</targetReference>
+            </connector>
+            <label>Limpar</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12156. BU S Company: aprovação do desconto do ECOA. Quando o roll-up SCO_Maior_Desconto_ECOA__c muda (a linha salva faz a Oportunidade passar pelo save), (a) com 50% ou mais, sem aprovação pendente e acima do já aprovado, envia ao processo SCO_Aprovacao_Desconto_ECOA com a fila SCO_Aprovacao_Desconto como próximo aprovador; (b) abaixo de 50% com status Rejeitado ou Aprovado, volta o status para Não necessária. AFTER-SAVE, atualização, toda vez que atende à condição, triggerOrder 1900. Falha: erro na tela e rollback.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Enviar para aprovação: maior &gt;= 50, status diferente de Pendente e (status diferente de Aprovado ou maior acima do aprovado).</description>
+        <name>fDeveEnviar</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+  BLANKVALUE({!$Record.SCO_Maior_Desconto_ECOA__c}, 0) &gt;= 50,
+  TEXT({!$Record.SCO_Status_Aprovacao_Desconto__c}) &lt;&gt; &apos;Pendente&apos;,
+  OR(
+    TEXT({!$Record.SCO_Status_Aprovacao_Desconto__c}) &lt;&gt; &apos;Aprovado&apos;,
+    BLANKVALUE({!$Record.SCO_Maior_Desconto_ECOA__c}, 0) &gt; BLANKVALUE({!$Record.SCO_Desconto_Aprovado__c}, 0)
+  )
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Voltar para Não necessária: maior abaixo de 50 (ou vazio) com status Rejeitado ou Aprovado.</description>
+        <name>fDeveLimpar</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+  BLANKVALUE({!$Record.SCO_Maior_Desconto_ECOA__c}, 0) &lt; 50,
+  OR(
+    TEXT({!$Record.SCO_Status_Aprovacao_Desconto__c}) = &apos;Rejeitado&apos;,
+    TEXT({!$Record.SCO_Status_Aprovacao_Desconto__c}) = &apos;Aprovado&apos;
+  )
+)</expression>
+    </formulas>
+    <interviewLabel>SCO_Oportunidade_Aprovacao_Desconto {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Oportunidade_Aprovacao_Desconto</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Fila S Company — Aprovação de desconto, pelo DeveloperName. Opportunity não aceita fila como aprovador direto no processo; o Id vai como próximo aprovador na submissão.</description>
+        <name>Obter_Fila_Aprovacao</name>
+        <label>Obter a fila de aprovação do desconto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Fila_Encontrada</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SCO_Aprovacao_Desconto</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>Status da aprovação do desconto = Não necessária.</description>
+        <name>Status_Nao_Necessaria</name>
+        <label>Status: Não necessária</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Erro_Aprovacao</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>SCO_Status_Aprovacao_Desconto__c</field>
+            <value>
+                <stringValue>Não necessária</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decidir_Acao</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>false</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;SCO&apos;, ISCHANGED({!$Record.SCO_Maior_Desconto_ECOA__c}))</filterFormula>
+        <object>Opportunity</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1900</triggerOrder>
+    <variables>
+        <description>Próximos aprovadores da submissão: o Id da fila SCO_Aprovacao_Desconto.</description>
+        <name>vAprovadores</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

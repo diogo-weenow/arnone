@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>SCO_Lead_Agendar_Confirmacao_Reuniao</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>SCO_Lead</members>
+        <name>PathAssistant</name>
+    </types>
+    <version>67.0</version>
+</Package>

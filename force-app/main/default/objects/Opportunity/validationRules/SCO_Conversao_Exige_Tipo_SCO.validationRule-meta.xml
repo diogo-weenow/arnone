@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Conversao_Exige_Tipo_SCO</fullName>
+    <active>true</active>
+    <description>CLICKUP-12122 (US-05). Oportunidade vinda de Lead S Company tem de ser S.Company. Marcador: a Data da reunião realizada, copiada pela mapping de conversão e obrigatória na conversão do Lead SCO.</description>
+    <errorConditionFormula>AND(
+ISNEW(),
+NOT(ISBLANK(SCO_Data_Reuniao_Realizada__c)),
+$RecordType.DeveloperName &lt;&gt; &apos;SCO&apos;
+)</errorConditionFormula>
+    <errorMessage>Na conversão de um Lead S Company, escolha o tipo de oportunidade S.Company.</errorMessage>
+</ValidationRule>
