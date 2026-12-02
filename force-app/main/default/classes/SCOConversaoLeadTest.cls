@@ -255,6 +255,64 @@ private class SCOConversaoLeadTest {
     Assert.areEqual('Convertido', depois.Status, 'T1: status "Convertido".');
   }
 
+  // ============================================================ T1b (fix 02/12)
+
+  /**
+   * T1b (CLICKUP-12122 fix 02/12). A conversão não grava a data da decisão nem a de emissão.
+   * Persona: Executivo só com PS_SCO_Comercial (+ PS_Cargo_Vendedor), tipo S.Company padrão.
+   * O SCO_Oportunidade_Conversao_Ajustes (triggerOrder 1400) força "Oportunidade" antes do
+   * SCO_Oportunidade_Datas_Etapa (1500), que então não vê etapa fechada na criação.
+   */
+  @IsTest
+  static void conversaoNaoGravaDataDecisao() {
+    User exec = usuario('exec');
+    Lead l = inserir(novoLeadSco('T1b', '23456789000105', Date.today().addDays(-1), exec.Id));
+
+    Test.startTest();
+    Database.LeadConvertResult r = converterComo(exec, conversao(l.Id, exec.Id, null));
+    Test.stopTest();
+
+    Assert.isTrue(r.isSuccess(), 'T1b: a conversão deve passar: ' + erros(r));
+    Opportunity o = [
+      SELECT StageName, RecordTypeId, SCO_Data_Decisao__c, SCO_Data_Emissao_Proposta__c
+      FROM Opportunity
+      WHERE Id = :r.getOpportunityId()
+      WITH SYSTEM_MODE
+    ];
+    Assert.areEqual(rtOpp('SCO'), o.RecordTypeId, 'T1b: Oportunidade S.Company.');
+    Assert.areEqual('Oportunidade', o.StageName, 'T1b: a Oportunidade nasce em "Oportunidade".');
+    Assert.isNull(o.SCO_Data_Decisao__c, 'T1b: a conversão não grava a data da decisão.');
+    Assert.isNull(o.SCO_Data_Emissao_Proposta__c, 'T1b: a conversão não grava a data de emissão.');
+
+    // Parte 2: estado de chegada da conversão pela tela. O debug log da conversão real na
+    // ArnoneDev (02/12) mostra a Oportunidade entrando nos before-save com StageName = "Ganho"
+    // (IsClosed = true), RT S.Company e a data da reunião realizada copiada pela mapping. O
+    // Database.convertLead da persona chega em "Oportunidade" e não reproduz esse estado, então
+    // o insert abaixo o reproduz: mesmo marcador de conversão, mesma etapa fechada.
+    Opportunity viaTela = new Opportunity(
+      Name = 'T12122 Conversao pela tela',
+      RecordTypeId = rtOpp('SCO'),
+      StageName = 'Ganho',
+      CloseDate = Date.today().addDays(30),
+      AccountId = r.getAccountId(),
+      OwnerId = exec.Id,
+      SCO_Executivo_Responsavel__c = exec.Id,
+      SCO_Data_Reuniao_Realizada__c = Date.today().addDays(-1)
+    );
+    System.runAs(exec) {
+      insert as system viaTela;
+    }
+    Opportunity t = [
+      SELECT StageName, SCO_Data_Decisao__c, SCO_Data_Emissao_Proposta__c
+      FROM Opportunity
+      WHERE Id = :viaTela.Id
+      WITH SYSTEM_MODE
+    ];
+    Assert.areEqual('Oportunidade', t.StageName, 'T1b tela: a etapa forçada vale na criação.');
+    Assert.isNull(t.SCO_Data_Decisao__c, 'T1b tela: etapa fechada de chegada não grava a data da decisão.');
+    Assert.isNull(t.SCO_Data_Emissao_Proposta__c, 'T1b tela: nem a data de emissão.');
+  }
+
   // ============================================================ T2
 
   /** T2. Lead SCO sem a data da reunião realizada não converte. */
