@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Responsavel_Pendencia__c</fullName>
+    <description>CLICKUP-12163 (US-21). Quem deve resolver a pendência da proposta da S Company (tarefa com SCO_Tipo_Tarefa__c = Pendência da proposta). Obrigatório na pendência (VR SCO_Pendencia_Exige_Responsavel) e vedado nos demais tipos (VR SCO_Responsavel_So_Na_Pendencia).</description>
+    <inlineHelpText>Quem deve resolver a pendência.</inlineHelpText>
+    <label>Responsável pela pendência</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Cliente</fullName>
+                <default>false</default>
+                <label>Cliente</label>
+            </value>
+            <value>
+                <fullName>Área técnica</fullName>
+                <default>false</default>
+                <label>Área técnica</label>
+            </value>
+            <value>
+                <fullName>Interno</fullName>
+                <default>false</default>
+                <label>Interno</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

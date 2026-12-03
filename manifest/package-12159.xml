@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>SCOConfirmacaoReuniaoTest</members>
+        <members>SCOPrazoHorasUteisInvocable</members>
+        <members>SCOPrazoHorasUteisTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Activity.SCO_Resultado_Reuniao__c</members>
+        <members>Activity.SCO_Tipo_Tarefa__c</members>
+        <members>Lead.SCO_Reagendamentos__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Lead_SCO</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>SCO_Lead_Agendar_Confirmacao_Reuniao</members>
+        <members>SCO_Lead_Criar_Confirmacao_Reuniao</members>
+        <members>SCO_Lead_Reagendar_Por_Data</members>
+        <members>SCO_Processar_Confirmacao_Reuniao</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Task-Task Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>Lead.SCO_Reagendamento_Exige_Nova_Data</members>
+        <members>Task.SCO_Confirmacao_Concluida_Imutavel</members>
+        <members>Task.SCO_Confirmacao_Exige_Resultado</members>
+        <members>Task.SCO_Resultado_So_Na_Confirmacao</members>
+        <members>Task.SOL_Cancelada_Exige_Classificacao</members>
+        <name>ValidationRule</name>
+    </types>
+    <version>67.0</version>
+</Package>

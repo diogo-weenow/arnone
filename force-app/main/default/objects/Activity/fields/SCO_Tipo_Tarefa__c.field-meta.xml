@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Tipo_Tarefa__c</fullName>
+    <description>CLICKUP-12144. Classificador técnico das tarefas automáticas da S Company; chave de idempotência e de relatório. Preenchido só pelas automações SCO_Tarefa_*. US-07/14/16 acrescentam valores. CLICKUP-12159 (US-14): Confirmação de reunião (SCO_Lead_Criar_Confirmacao_Reuniao) e Reagendamento de reunião (SCO_Processar_Confirmacao_Reuniao). CLICKUP-12163 (US-21): Pendência da proposta, gravada pela ação rápida Nova pendência da Oportunidade (Opportunity.SCO_Nova_Pendencia). CLICKUP-12164 (US-16): Follow-up da proposta (D+1/D+7/D+15 úteis, SCO_Oportunidade_Cadencia_FollowUp) e Follow-up combinado (Data do próximo follow-up da Oportunidade). CLICKUP-12165 (US-17): Retomada de proposta (SCO_Oportunidade_Criar_Tarefa_Retomada, na data prevista de retomada). CLICKUP-12166 (US-18): Abordagem de próxima rodada (SCO_Oportunidade_Criar_Futura, na nova Oportunidade vinculada).</description>
+    <inlineHelpText>Tipo da tarefa automática da S Company.</inlineHelpText>
+    <label>Tipo de tarefa S Company</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Primeiro contato</fullName>
+                <default>false</default>
+                <label>Primeiro contato</label>
+            </value>
+            <value>
+                <fullName>Agendamento de reunião</fullName>
+                <default>false</default>
+                <label>Agendamento de reunião</label>
+            </value>
+            <value>
+                <fullName>Emissão de proposta</fullName>
+                <default>false</default>
+                <label>Emissão de proposta</label>
+            </value>
+            <value>
+                <fullName>Confirmação de reunião</fullName>
+                <default>false</default>
+                <label>Confirmação de reunião</label>
+            </value>
+            <value>
+                <fullName>Reagendamento de reunião</fullName>
+                <default>false</default>
+                <label>Reagendamento de reunião</label>
+            </value>
+            <value>
+                <fullName>Pendência da proposta</fullName>
+                <default>false</default>
+                <label>Pendência da proposta</label>
+            </value>
+            <value>
+                <fullName>Follow-up da proposta</fullName>
+                <default>false</default>
+                <label>Follow-up da proposta</label>
+            </value>
+            <value>
+                <fullName>Follow-up combinado</fullName>
+                <default>false</default>
+                <label>Follow-up combinado</label>
+            </value>
+            <value>
+                <fullName>Retomada de proposta</fullName>
+                <default>false</default>
+                <label>Retomada de proposta</label>
+            </value>
+            <value>
+                <fullName>Abordagem de próxima rodada</fullName>
+                <default>false</default>
+                <label>Abordagem de próxima rodada</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

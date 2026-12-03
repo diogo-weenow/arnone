@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Colaboradores__c</fullName>
+    <description>Nº de colaboradores do Lead da S Company que originou esta Oportunidade (Lead.NumberOfEmployees). Gravado pelo Flow SCO_Lead_Conversao_Copiar_Dados na conversão, porque campo padrão do Lead não pode ser mapeado para campo custom. Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+    <label>Nº de colaboradores</label>
+    <precision>9</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

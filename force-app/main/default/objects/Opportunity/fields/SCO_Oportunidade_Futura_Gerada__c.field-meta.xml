@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Oportunidade_Futura_Gerada__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>S Company: nova Oportunidade criada a partir desta perdida para a próxima rodada. Controle de execução única: preenchido, nada novo é criado. Somente leitura; preenchido pelo subflow SCO_Oportunidade_Criar_Futura. CLICKUP-12166.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Nova Oportunidade criada para a próxima rodada deste cliente.</inlineHelpText>
+    <label>Oportunidade futura gerada</label>
+    <referenceTo>Opportunity</referenceTo>
+    <relationshipLabel>Origens de oportunidade futura</relationshipLabel>
+    <relationshipName>SCO_Origens_Futuras</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>

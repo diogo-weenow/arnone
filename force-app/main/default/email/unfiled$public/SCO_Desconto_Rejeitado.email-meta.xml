@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>S Company: aviso ao dono da Oportunidade de que o desconto do ECOA foi rejeitado. Usado pelo alerta SCO_Alerta_Desconto_Rejeitado do processo SCO_Aprovacao_Desconto_ECOA. CLICKUP-12156.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>S Company — Desconto rejeitado</name>
+    <style>none</style>
+    <subject>S Company — Desconto rejeitado: {!Opportunity.Name}</subject>
+    <type>text</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

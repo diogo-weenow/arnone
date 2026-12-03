@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Motivo_Perda__c</fullName>
+    <description>S Company: motivo da perda. Obrigatório em &quot;Perdido&quot; (VR SCO_Perdido_Exige_Fato_E_Motivo); &quot;Outros&quot; exige observação (VR SCO_Perda_Outros_Exige_Observacao). Só preenchível em &quot;Perdido&quot;. Separado de Loss_Reason__c e dos motivos das outras BUs. CLICKUP-12148.</description>
+    <label>Motivo da perda</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Concorrência</fullName>
+                <default>false</default>
+                <label>Concorrência</label>
+            </value>
+            <value>
+                <fullName>Preço</fullName>
+                <default>false</default>
+                <label>Preço</label>
+            </value>
+            <value>
+                <fullName>Perda por preço do pré-orçamento</fullName>
+                <default>false</default>
+                <label>Perda por preço do pré-orçamento</label>
+            </value>
+            <value>
+                <fullName>Budget</fullName>
+                <default>false</default>
+                <label>Budget</label>
+            </value>
+            <value>
+                <fullName>Condições contratuais</fullName>
+                <default>false</default>
+                <label>Condições contratuais</label>
+            </value>
+            <value>
+                <fullName>Timing ou prioridade do cliente</fullName>
+                <default>false</default>
+                <label>Timing ou prioridade do cliente</label>
+            </value>
+            <value>
+                <fullName>Escopo não atende</fullName>
+                <default>false</default>
+                <label>Escopo não atende</label>
+            </value>
+            <value>
+                <fullName>Sem acesso ao decisor</fullName>
+                <default>false</default>
+                <label>Sem acesso ao decisor</label>
+            </value>
+            <value>
+                <fullName>Vai fazer internamente</fullName>
+                <default>false</default>
+                <label>Vai fazer internamente</label>
+            </value>
+            <value>
+                <fullName>Outros</fullName>
+                <default>false</default>
+                <label>Outros</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

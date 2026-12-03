@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Resultado_FollowUp_So_No_FollowUp</fullName>
+    <active>true</active>
+    <description>CLICKUP-12164 (US-16). O Resultado do follow-up só se aplica às tarefas Follow-up da proposta e Follow-up combinado da S Company.</description>
+    <errorConditionFormula>AND(
+  NOT(ISBLANK(TEXT(SCO_Resultado_Follow_Up__c))),
+  NOT(ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Follow-up da proposta&apos;)),
+  NOT(ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Follow-up combinado&apos;))
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Resultado_Follow_Up__c</errorDisplayField>
+    <errorMessage>O resultado do follow-up só se aplica aos follow-ups.</errorMessage>
+</ValidationRule>

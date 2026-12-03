@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Oportunidade_Origem__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>S Company: Oportunidade perdida que originou esta Oportunidade futura. Somente leitura; preenchido pelo subflow SCO_Oportunidade_Criar_Futura. CLICKUP-12166.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Oportunidade perdida que deu origem a esta, na próxima rodada.</inlineHelpText>
+    <label>Oportunidade de origem</label>
+    <referenceTo>Opportunity</referenceTo>
+    <relationshipLabel>Oportunidades futuras</relationshipLabel>
+    <relationshipName>SCO_Oportunidades_Futuras</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>

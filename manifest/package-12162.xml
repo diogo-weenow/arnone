@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>SCOStatusAutomaticoLeadTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>SCO_Lead_Em_Contato_Por_Atividade</members>
+        <members>SCO_Lead_Reuniao_Agendada_Por_Evento</members>
+        <name>Flow</name>
+    </types>
+    <version>66.0</version>
+</Package>

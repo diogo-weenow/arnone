@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Alerta_Metade_Prazo__c</fullName>
+    <description>CLICKUP-12145. Momento do alerta por e-mail de metade do prazo (horas úteis entre a criação e SCO_Prazo__c). Calculado pelo flow SCO_Tarefa_Calcular_Alerta_Metade.</description>
+    <inlineHelpText>Preenchido automaticamente: momento do alerta de metade do prazo.</inlineHelpText>
+    <label>Alerta de metade do prazo</label>
+    <required>false</required>
+    <type>DateTime</type>
+</CustomField>

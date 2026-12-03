@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Fato_Gerador_Perda__c</fullName>
+    <description>S Company: fato gerador da perda. Obrigatório em &quot;Perdido&quot; (VR SCO_Perdido_Exige_Fato_E_Motivo) e só preenchível nessa etapa (VR SCO_Dados_Perda_So_Em_Perdido). Nada limpa o valor ao reabrir. CLICKUP-12148.</description>
+    <label>Fato gerador da perda</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Perdido para concorrência</fullName>
+                <default>false</default>
+                <label>Perdido para concorrência</label>
+            </value>
+            <value>
+                <fullName>Cancelado</fullName>
+                <default>false</default>
+                <label>Cancelado</label>
+            </value>
+            <value>
+                <fullName>Abandonado</fullName>
+                <default>false</default>
+                <label>Abandonado</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

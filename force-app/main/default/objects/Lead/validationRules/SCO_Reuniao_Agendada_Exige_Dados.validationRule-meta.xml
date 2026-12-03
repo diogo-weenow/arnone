@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Reuniao_Agendada_Exige_Dados</fullName>
+    <active>true</active>
+    <description>CLICKUP-11812/12117. Lead da S Company em Reunião agendada exige a Data da reunião agendada. O Executivo responsável é preenchido pela automação (CLICKUP-12161) após o salvamento e por isso não é exigido aqui.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(Status, &apos;Reunião agendada&apos;),
+  ISBLANK(SCO_Data_Reuniao_Agendada__c)
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Data_Reuniao_Agendada__c</errorDisplayField>
+    <errorMessage>Informe a data da reunião agendada.</errorMessage>
+</ValidationRule>

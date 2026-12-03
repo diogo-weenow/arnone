@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Perda_Outros_Exige_Observacao</fullName>
+    <active>true</active>
+    <description>S Company: em &quot;Perdido&quot; com motivo &quot;Outros&quot;, a observação da perda é obrigatória. CLICKUP-12148.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Perdido&apos;),
+  ISPICKVAL(SCO_Motivo_Perda__c, &apos;Outros&apos;),
+  ISBLANK(SCO_Observacao_Perda__c)
+)</errorConditionFormula>
+    <errorMessage>Descreva a perda na observação.</errorMessage>
+</ValidationRule>

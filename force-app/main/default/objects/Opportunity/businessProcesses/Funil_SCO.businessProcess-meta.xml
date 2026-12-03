@@ -1,14 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <BusinessProcess xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Funil_SCO</fullName>
-    <description>Funil comercial da unidade S.Company. Etapas iniciais padrão do grupo; revisar após o discovery comercial (D1).</description>
+    <description>Funil comercial da S Company (CLICKUP-12146): Oportunidade, Proposta em Emissão, Proposta Emitida, Proposta Pausada, Ganho e Perdido. Mudança de etapa manual pelo Path.</description>
     <isActive>true</isActive>
     <values>
-        <fullName>Contratação</fullName>
+        <fullName>Oportunidade</fullName>
         <default>false</default>
     </values>
     <values>
-        <fullName>Diagnóstico</fullName>
+        <fullName>Proposta em Emissão</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Proposta Emitida</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Proposta Pausada</fullName>
         <default>false</default>
     </values>
     <values>
@@ -16,19 +24,7 @@
         <default>false</default>
     </values>
     <values>
-        <fullName>Negociação</fullName>
-        <default>false</default>
-    </values>
-    <values>
         <fullName>Perdido</fullName>
-        <default>false</default>
-    </values>
-    <values>
-        <fullName>Proposta</fullName>
-        <default>false</default>
-    </values>
-    <values>
-        <fullName>Qualificação</fullName>
         <default>false</default>
     </values>
 </BusinessProcess>

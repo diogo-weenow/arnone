@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Linha do ECOA: marca o campo técnico que filtra o roll-up do maior desconto e as VRs do ECOA.</description>
+        <name>Marcar_ECOA</name>
+        <label>Marcar a linha como ECOA</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.SCO_E_ECOA__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Quantidade_ECOA</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Linha SCO de outro produto: desmarca o campo técnico (cobre a troca de produto na linha).</description>
+        <name>Desmarcar_ECOA</name>
+        <label>Desmarcar ECOA</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.SCO_E_ECOA__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Até 100 colaboradores (inclusive abaixo de 50): a quantidade faturada é 100.</description>
+        <name>Quantidade_Minima_100</name>
+        <label>Quantidade faturada = 100</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Quantity</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>100.0</numberValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Acima de 100 colaboradores: a quantidade faturada é o número real.</description>
+        <name>Quantidade_Real</name>
+        <label>Quantidade faturada = número real</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Quantity</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.SCO_Colaboradores_Reais__c</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Só a S Company: a Oportunidade da linha precisa ser do Record Type SCO. Fecha por padrão.</description>
+        <name>Decidir_Oportunidade_SCO</name>
+        <label>Oportunidade SCO?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — outra BU</defaultConnectorLabel>
+        <rules>
+            <name>E_Oportunidade_SCO</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Record_Type_SCO.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Opportunity.RecordTypeId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Obter_Record_Type_SCO.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Decidir_Produto_ECOA</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>O ECOA é identificado pelo ProductCode SCO-ECOA, nunca pelo nome.</description>
+        <name>Decidir_Produto_ECOA</name>
+        <label>É ECOA?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Desmarcar_ECOA</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — outro produto</defaultConnectorLabel>
+        <rules>
+            <name>E_ECOA</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fCodigoProduto</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>SCO-ECOA</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Marcar_ECOA</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Checagem de nulo em Decision (lição da fatia 4). Sem colaboradores, a quantidade não é tocada e a VR SCO_ECOA_Exige_Colaboradores barra o save.</description>
+        <name>Decidir_Quantidade_ECOA</name>
+        <label>Qual quantidade faturada?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Sem colaboradores</defaultConnectorLabel>
+        <rules>
+            <name>Acima_De_100</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.SCO_Colaboradores_Reais__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.SCO_Colaboradores_Reais__c</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>100.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Quantidade_Real</targetReference>
+            </connector>
+            <label>Acima de 100</label>
+        </rules>
+        <rules>
+            <name>Ate_100</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.SCO_Colaboradores_Reais__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.SCO_Colaboradores_Reais__c</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Quantidade_Minima_100</targetReference>
+            </connector>
+            <label>Até 100</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12156. BU S Company: regras da linha de produto (OpportunityLineItem) da Oportunidade SCO, no próprio save. Marca SCO_E_ECOA__c quando o ProductCode é SCO-ECOA (filtro do roll-up do maior desconto e das VRs) e, no ECOA, grava a quantidade faturada: 100 até 100 colaboradores, o número real acima disso. O valor digitado em Quantidade é sobrescrito no ECOA. BEFORE-SAVE, triggerOrder 1500, sem critério de entrada: toda checagem de campo fica em Decision (lição da fatia 4). Record Type conferido por Get Records + Decision, sem Id fixado.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>ProductCode do produto da linha, pela entrada de preço (sempre presente) ou, na falta, pelo Product2.</description>
+        <name>fCodigoProduto</name>
+        <dataType>String</dataType>
+        <expression>BLANKVALUE({!$Record.PricebookEntry.Product2.ProductCode}, {!$Record.Product2.ProductCode})</expression>
+    </formulas>
+    <interviewLabel>SCO_Linha_Produto_Regras {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Linha_Produto_Regras</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Record Type SCO de Opportunity, pelo DeveloperName. Filtro constante: a plataforma bulkifica (uma consulta por transação).</description>
+        <name>Obter_Record_Type_SCO</name>
+        <label>Obter o Record Type SCO de Oportunidade</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Oportunidade_SCO</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Opportunity</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SCO</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Record_Type_SCO</targetReference>
+        </connector>
+        <object>OpportunityLineItem</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1500</triggerOrder>
+</Flow>

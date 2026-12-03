@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Linha_Exige_Quantidade</fullName>
+    <active>true</active>
+    <description>S Company: a linha de produto da Oportunidade SCO exige quantidade mínima 1. CLICKUP-12156.</description>
+    <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &apos;SCO&apos;,
+  BLANKVALUE(Quantity, 0) &lt; 1
+)</errorConditionFormula>
+    <errorDisplayField>Quantity</errorDisplayField>
+    <errorMessage>Informe a quantidade (mínimo 1).</errorMessage>
+</ValidationRule>

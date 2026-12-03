@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Retomada_Ate_12_Meses</fullName>
+    <active>true</active>
+    <description>S Company: a retomada da pausa deve ocorrer em até 12 meses. Só valida quando a etapa ou a data mudam. CLICKUP-12146.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Pausada&apos;),
+  OR(ISNEW(), ISCHANGED(StageName), ISCHANGED(SCO_Data_Prevista_Retomada__c)),
+  SCO_Data_Prevista_Retomada__c &gt; ADDMONTHS(TODAY(), 12)
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Data_Prevista_Retomada__c</errorDisplayField>
+    <errorMessage>A retomada deve ocorrer em até 12 meses.</errorMessage>
+</ValidationRule>

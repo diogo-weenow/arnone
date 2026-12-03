@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Activity.SCO_Tipo_Tarefa__c</members>
+        <members>Opportunity.SCO_Data_Entrada_Pausa__c</members>
+        <members>Opportunity.SCO_Dias_Em_Pausa__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Opportunity.SCO_Pausa_Limite_12_Meses</members>
+        <name>ValidationRule</name>
+    </types>
+    <types>
+        <members>SCO_Oportunidade_Criar_Tarefa_Retomada</members>
+        <members>SCO_Oportunidade_Pausa_Agendamentos</members>
+        <members>SCO_Oportunidade_Pausa_Datas</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>SCONotificacaoEmailService</members>
+        <members>SCONotificacaoEmailTest</members>
+        <members>SCOPropostaPausadaTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Opportunity_SCO</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>SCO_Opportunity</members>
+        <name>PathAssistant</name>
+    </types>
+    <version>67.0</version>
+</Package>

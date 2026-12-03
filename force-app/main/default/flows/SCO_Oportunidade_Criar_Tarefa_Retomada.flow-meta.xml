@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Dono da Oportunidade ativo vira o dono da tarefa.</description>
+        <name>Dono_E_O_Dono_Da_Oportunidade</name>
+        <label>Dono da tarefa é o dono da Oportunidade</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varDonoTarefaId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Obter_Dono_Ativo.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Criar_Tarefa_Retomada</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Dono inativo: o primeiro usuário ativo com papel Diretoria_SCO (ordem de Id) vira o dono da tarefa.</description>
+        <name>Dono_E_A_Diretoria</name>
+        <label>Dono da tarefa é a Diretoria SCO</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varDonoTarefaId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Obter_Diretoria_Ativa.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Criar_Tarefa_Retomada</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Sem dono ativo e sem usuário ativo na Diretoria SCO: a tarefa não é criada. O motivo fica no log de debug do flow.</description>
+        <name>Registrar_Sem_Dono</name>
+        <label>Registrar: sem dono para a tarefa</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varMotivoSemTarefa</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Tarefa Retomar proposta não criada: dono da Oportunidade inativo e nenhum usuário ativo com papel Diretoria_SCO.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Já existe tarefa Retomada de proposta neste período de pausa (vencimento a partir da data de entrada)?</description>
+        <name>Decidir_Ja_Existe</name>
+        <label>Já existe tarefa neste período de pausa?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Obter_Dono_Ativo</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Ja_Existe</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Tarefa_Do_Periodo</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Sim — termina</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Dono da Oportunidade é usuário ativo?</description>
+        <name>Decidir_Dono_Ativo</name>
+        <label>Dono está ativo?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Obter_Papel_Diretoria</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Dono_Ativo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Dono_Ativo</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Dono_E_O_Dono_Da_Oportunidade</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Há usuário ativo com papel Diretoria_SCO?</description>
+        <name>Decidir_Diretoria_Ativa</name>
+        <label>Diretoria SCO ativa?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Registrar_Sem_Dono</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — sem tarefa</defaultConnectorLabel>
+        <rules>
+            <name>Diretoria_Ativa</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Diretoria_Ativa</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Dono_E_A_Diretoria</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Só segue se a Oportunidade é SCO, continua em Proposta Pausada e tem as datas de entrada e de retomada.</description>
+        <name>Decidir_Oportunidade_Pausada</name>
+        <label>Oportunidade continua pausada?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — termina</defaultConnectorLabel>
+        <rules>
+            <name>Oportunidade_Pausada</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Oportunidade</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Tarefa_Do_Periodo</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Papel Diretoria_SCO existe?</description>
+        <name>Decidir_Papel_Existe</name>
+        <label>Papel Diretoria SCO existe?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Registrar_Sem_Dono</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — sem tarefa</defaultConnectorLabel>
+        <rules>
+            <name>Papel_Existe</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Papel_Diretoria</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Diretoria_Ativa</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12165 (US-17). BU S Company: cria a tarefa &quot;Retomar proposta&quot; (SCO_Tipo_Tarefa__c = &quot;Retomada de proposta&quot;, WhatId = Oportunidade, vencimento = SCO_Data_Prevista_Retomada__c). Chamado pelo caminho agendado &quot;Retomada&quot; do SCO_Oportunidade_Pausa_Agendamentos (e pelos testes, por Flow.Interview). Revalida: Oportunidade SCO, em &quot;Proposta Pausada&quot;, com data de entrada e de retomada. Uma por período de pausa: se já existe tarefa do tipo com o mesmo WhatId e vencimento a partir de SCO_Data_Entrada_Pausa__c, termina. Dono: dono da Oportunidade se ativo; senão o primeiro usuário ativo com papel Diretoria_SCO (ordem de Id); sem nenhum, não cria (motivo no log de debug do flow). BU_Atividade__c não é preenchido (Acesso_BU_Tarefa_Carimbar). Roda em system mode sem sharing: no caminho agendado o usuário é o Automated Process. Sem fault path de propósito (padrão do SCO_Lead_Criar_Confirmacao_Reuniao): no caminho agendado não há usuário para ver mensagem; a falha gera o e-mail de erro de flow para o administrador.</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_Oportunidade_Criar_Tarefa_Retomada {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Oportunidade_Criar_Tarefa_Retomada</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>Cria a tarefa &quot;Retomar proposta&quot; ligada à Oportunidade.</description>
+        <name>Criar_Tarefa_Retomada</name>
+        <label>Criar a tarefa Retomar proposta</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Obter_Oportunidade.SCO_Data_Prevista_Retomada__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Data prevista de retomada da proposta pausada: retome a negociação ou encerre a oportunidade.</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>varDonoTarefaId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SCO_Tipo_Tarefa__c</field>
+            <value>
+                <stringValue>Retomada de proposta</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Retomar proposta</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>Obter_Oportunidade.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <description>Primeiro usuário ativo com papel Diretoria_SCO, em ordem de Id (resposta 4a do PO).</description>
+        <name>Obter_Diretoria_Ativa</name>
+        <label>Obter o primeiro usuário ativo da Diretoria SCO</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Diretoria_Ativa</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>UserRoleId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Papel_Diretoria.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <queriedFields>Id</queriedFields>
+        <sortField>Id</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Dono da Oportunidade, só se usuário ativo.</description>
+        <name>Obter_Dono_Ativo</name>
+        <label>Obter o dono da Oportunidade ativo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Dono_Ativo</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Oportunidade.OwnerId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>A Oportunidade só volta se for SCO, estiver em Proposta Pausada e tiver as datas de entrada e de retomada.</description>
+        <name>Obter_Oportunidade</name>
+        <label>Obter a Oportunidade pausada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Oportunidade_Pausada</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RecordTypeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Record_Type_SCO.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>StageName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Proposta Pausada</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SCO_Data_Entrada_Pausa__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SCO_Data_Prevista_Retomada__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Opportunity</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>OwnerId</queriedFields>
+        <queriedFields>SCO_Data_Entrada_Pausa__c</queriedFields>
+        <queriedFields>SCO_Data_Prevista_Retomada__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Papel Diretoria_SCO, pelo DeveloperName (Get Records não filtra por campo relacionado).</description>
+        <name>Obter_Papel_Diretoria</name>
+        <label>Obter o papel Diretoria SCO</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Papel_Existe</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Diretoria_SCO</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>UserRole</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Record Type SCO de Opportunity, pelo DeveloperName.</description>
+        <name>Obter_Record_Type_SCO</name>
+        <label>Obter o Record Type SCO de Oportunidade</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Obter_Oportunidade</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Opportunity</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SCO</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Idempotência: tarefa Retomada de proposta da Oportunidade com vencimento a partir da entrada na pausa (qualquer status).</description>
+        <name>Obter_Tarefa_Do_Periodo</name>
+        <label>Obter tarefa de retomada deste período</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Ja_Existe</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Oportunidade.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>SCO_Tipo_Tarefa__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Retomada de proposta</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>ActivityDate</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>Obter_Oportunidade.SCO_Data_Entrada_Pausa__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <runInMode>SystemModeWithoutSharing</runInMode>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Record_Type_SCO</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>Id da Oportunidade.</description>
+        <name>recordId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varDonoTarefaId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Motivo de não criar a tarefa (visível no log de debug do flow).</description>
+        <name>varMotivoSemTarefa</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Data_Emissao_Proposta__c</fullName>
+    <description>Data em que a proposta da S Company foi emitida. Gravada pelo Flow SCO_Oportunidade_Datas_Etapa com a data do dia na primeira entrada em &quot;Proposta Emitida&quot;, só se estiver vazia; depois continua editável. CLICKUP-12146.</description>
+    <inlineHelpText>Gravada na primeira entrada em Proposta Emitida; pode ser ajustada.</inlineHelpText>
+    <label>Data de emissão da proposta</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

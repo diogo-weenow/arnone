@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>SCOPendenciasPropostaTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Activity.SCO_Responsavel_Pendencia__c</members>
+        <members>Activity.SCO_Tipo_Tarefa__c</members>
+        <members>Opportunity.SCO_Pendencias_Abertas__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Opportunity_SCO</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>SCO_Pendencia_Contar_Abertas</members>
+        <members>SCO_Pendencia_Recontar_Ao_Excluir</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Task-Task Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>SCO_Opportunity</members>
+        <name>PathAssistant</name>
+    </types>
+    <types>
+        <members>Opportunity.SCO_Nova_Pendencia</members>
+        <name>QuickAction</name>
+    </types>
+    <types>
+        <members>Task.SCO_Pendencia_Exige_Data</members>
+        <members>Task.SCO_Pendencia_Exige_Responsavel</members>
+        <members>Task.SCO_Responsavel_So_Na_Pendencia</members>
+        <name>ValidationRule</name>
+    </types>
+    <version>67.0</version>
+</Package>

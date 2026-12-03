@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Reagendamento_Exige_Nova_Data</fullName>
+    <active>true</active>
+    <description>CLICKUP-12159. Lead S Company com reagendamento por não comparecimento (SCO_Reagendamentos__c &gt; 0) só volta para Reunião agendada com nova Data da reunião agendada. Nova data em Em contato já reagenda (flow SCO_Lead_Reagendar_Por_Data).</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISCHANGED(Status),
+  ISPICKVAL(Status, &apos;Reunião agendada&apos;),
+  SCO_Reagendamentos__c &gt; 0,
+  NOT(ISCHANGED(SCO_Data_Reuniao_Agendada__c))
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Data_Reuniao_Agendada__c</errorDisplayField>
+    <errorMessage>Informe a nova data da reunião.</errorMessage>
+</ValidationRule>

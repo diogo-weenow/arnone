@@ -179,4 +179,44 @@
         <probability>80</probability>
         <won>false</won>
     </standardValue>
+    <standardValue>
+        <fullName>Oportunidade</fullName>
+        <default>false</default>
+        <description>S Company: oportunidade aberta, levantando os dados do cliente e os produtos. Etapa inicial do processo Funil_SCO (CLICKUP-12146).</description>
+        <label>Oportunidade</label>
+        <closed>false</closed>
+        <forecastCategory>Pipeline</forecastCategory>
+        <probability>10</probability>
+        <won>false</won>
+    </standardValue>
+    <standardValue>
+        <fullName>Proposta em Emissão</fullName>
+        <default>false</default>
+        <description>S Company: proposta em elaboração. Exclusiva do processo Funil_SCO (CLICKUP-12146).</description>
+        <label>Proposta em Emissão</label>
+        <closed>false</closed>
+        <forecastCategory>Pipeline</forecastCategory>
+        <probability>30</probability>
+        <won>false</won>
+    </standardValue>
+    <standardValue>
+        <fullName>Proposta Emitida</fullName>
+        <default>false</default>
+        <description>S Company: proposta enviada ao cliente. Exclusiva do processo Funil_SCO (CLICKUP-12146).</description>
+        <label>Proposta Emitida</label>
+        <closed>false</closed>
+        <forecastCategory>BestCase</forecastCategory>
+        <probability>60</probability>
+        <won>false</won>
+    </standardValue>
+    <standardValue>
+        <fullName>Proposta Pausada</fullName>
+        <default>false</default>
+        <description>S Company: cliente pediu para retomar depois; fora da previsão de fechamento. Só entra a partir de Proposta Emitida. Exclusiva do processo Funil_SCO (CLICKUP-12146).</description>
+        <label>Proposta Pausada</label>
+        <closed>false</closed>
+        <forecastCategory>Omitted</forecastCategory>
+        <probability>0</probability>
+        <won>false</won>
+    </standardValue>
 </StandardValueSet>

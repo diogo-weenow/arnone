@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Data_Criacao_Lead__c</fullName>
+    <description>Data e hora de criação do Lead da S Company que originou esta Oportunidade (Lead.CreatedDate). Base de medição do ciclo de venda (US-12). Gravada pelo Flow SCO_Lead_Conversao_Copiar_Dados na conversão, porque campo padrão do Lead não pode ser mapeado para campo custom. Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+    <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+    <label>Data de criação do Lead</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

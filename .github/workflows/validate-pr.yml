@@ -8,7 +8,7 @@ name: Validar PR
 on:
   pull_request:
     branches: [dev, uat, production]
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "force-app/**"
       - "sfdx-project.json"
@@ -27,7 +27,8 @@ jobs:
     name: Dry-run na org de destino
     runs-on: ubuntu-latest
     # Repo publico: PR de fork nao recebe os secrets e falharia na autenticacao.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # PR em rascunho nao valida: so quando sai do rascunho (ready_for_review).
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
     env:
       ORG_ALIAS: >-
         ${{ github.base_ref == 'production' && 'arnone-prod'
@@ -103,12 +104,41 @@ jobs:
           fi
 
           # PR para producao sempre roda a bateria: e o ultimo portao antes da org
-          # real. Nas outras branches, so quando o delta mexe em Apex — nao faz
-          # sentido gastar minutos num PR que so mexe em layout ou relatorio.
+          # real. Para dev e uat, so os testes ligados ao pacote: as classes de
+          # teste do delta mais as que citam alguma classe/trigger alterada.
+          # Rodar a org inteira (RunLocalTests) gastava ~50 min por push e falhava
+          # por testes alheios ao PR. Sem Apex no delta, nenhum teste.
           if [ "$BASE_REF" = "production" ]; then
             echo "test_level=RunLocalTests" >> "$GITHUB_OUTPUT"
           elif grep -qE "<name>(ApexClass|ApexTrigger)</name>" delta/package/package.xml; then
-            echo "test_level=RunLocalTests" >> "$GITHUB_OUTPUT"
+            TESTS="$(python3 - <<'PY'
+          import glob, os, re, xml.etree.ElementTree as ET
+          ns = {"m": "http://soap.sforce.com/2006/04/metadata"}
+          root = ET.parse("delta/package/package.xml").getroot()
+          alterados = set()
+          for t in root.findall("m:types", ns):
+              if t.find("m:name", ns).text in ("ApexClass", "ApexTrigger"):
+                  alterados |= {m.text for m in t.findall("m:members", ns)}
+          testes = {}
+          for p in glob.glob("force-app/**/classes/*.cls", recursive=True):
+              src = open(p, encoding="utf-8", errors="ignore").read()
+              if re.search(r"@isTest", src, re.I):
+                  testes[os.path.basename(p)[:-4]] = src
+          escolhidos = {n for n in alterados if n in testes}
+          for nome, src in testes.items():
+              if any(re.search(r"\b%s\b" % re.escape(a), src) for a in alterados - set(testes)):
+                  escolhidos.add(nome)
+          print(" ".join(sorted(escolhidos)))
+          PY
+            )"
+            if [ -n "$TESTS" ]; then
+              echo "test_level=RunSpecifiedTests" >> "$GITHUB_OUTPUT"
+              echo "tests=$TESTS" >> "$GITHUB_OUTPUT"
+              echo "Testes do pacote: $TESTS"
+            else
+              # Apex alterado sem nenhum teste que o cite: cai na bateria completa.
+              echo "test_level=RunLocalTests" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "test_level=NoTestRun" >> "$GITHUB_OUTPUT"
           fi
@@ -125,10 +155,13 @@ jobs:
         if: steps.delta.outputs.has_changes == 'true'
         run: |
           set +e
+          TEST_ARGS=()
+          for t in ${{ steps.delta.outputs.tests }}; do TEST_ARGS+=(--tests "$t"); done
           sf project deploy start \
             --manifest delta/package/package.xml \
             --target-org "$ORG_ALIAS" \
             --test-level "${{ steps.delta.outputs.test_level }}" \
+            "${TEST_ARGS[@]}" \
             --dry-run \
             --wait 60 \
             --verbose 2>&1 | tee "$RUNNER_TEMP/deploy.log"

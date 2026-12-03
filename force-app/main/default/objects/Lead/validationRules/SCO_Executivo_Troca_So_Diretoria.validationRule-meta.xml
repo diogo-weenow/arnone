@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Executivo_Troca_So_Diretoria</fullName>
+    <active>true</active>
+    <description>CLICKUP-12117/12161. Só a Diretoria S.Company troca ou apaga o Executivo já preenchido. Liberados: custom permission SCO_Trocar_Executivo (admin/integração) e Automated Process. 1º preenchimento livre para o flow SCO_Definir_Executivo_Responsavel.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISNEW()),
+  ISCHANGED(SCO_Executivo_Responsavel__c),
+  NOT(ISBLANK(PRIORVALUE(SCO_Executivo_Responsavel__c))),
+  $UserRole.DeveloperName &lt;&gt; &apos;Diretoria_SCO&apos;,
+  NOT($Permission.SCO_Trocar_Executivo),
+  NOT(ISPICKVAL($User.UserType, &apos;AutomatedProcess&apos;))
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Executivo_Responsavel__c</errorDisplayField>
+    <errorMessage>Só a Diretora Comercial pode trocar o Executivo responsável.</errorMessage>
+</ValidationRule>

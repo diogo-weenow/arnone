@@ -13,6 +13,11 @@
         <name>Ver_Historico</name>
     </customPermissions>
     <description>ACESSO-POR-BU. Cargo gestor (Diretor e Coordenador de cada BU): atividades da propria BU, historico de campos e app Arnone Gestao.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.SCO_Executivo_Responsavel__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Cargo — Gestor</label>
 </PermissionSet>

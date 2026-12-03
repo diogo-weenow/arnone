@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Data_Decisao__c</fullName>
+    <description>Data da decisão do cliente na Oportunidade da S Company. Gravada pelo Flow SCO_Oportunidade_Datas_Etapa com a data do dia sempre que a etapa muda para &quot;Ganho&quot; ou &quot;Perdido&quot;. Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12146.</description>
+    <inlineHelpText>Gravada ao entrar em Ganho ou Perdido.</inlineHelpText>
+    <label>Data da decisão</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

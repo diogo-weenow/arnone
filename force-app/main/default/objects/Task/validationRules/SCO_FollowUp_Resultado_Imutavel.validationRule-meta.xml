@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_FollowUp_Resultado_Imutavel</fullName>
+    <active>true</active>
+    <description>CLICKUP-12164 (US-16). Depois de concluído, o Resultado do follow-up da S Company não muda: o Com resposta já cancelou os follow-ups padrão e encerrou o aviso de 30 dias.</description>
+    <errorConditionFormula>AND(
+  ISPICKVAL(PRIORVALUE(Status), &apos;Completed&apos;),
+  ISCHANGED(SCO_Resultado_Follow_Up__c)
+)</errorConditionFormula>
+    <errorDisplayField>SCO_Resultado_Follow_Up__c</errorDisplayField>
+    <errorMessage>O resultado do follow-up não pode ser alterado.</errorMessage>
+</ValidationRule>

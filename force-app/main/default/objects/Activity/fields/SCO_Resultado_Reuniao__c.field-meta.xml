@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Resultado_Reuniao__c</fullName>
+    <description>CLICKUP-12159. Resultado da tarefa automática Confirmar reunião da S Company. Obrigatório para concluir; processado pelo flow SCO_Processar_Confirmacao_Reuniao.</description>
+    <inlineHelpText>Informe se a reunião aconteceu.</inlineHelpText>
+    <label>Resultado da reunião</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Realizada</fullName>
+                <default>false</default>
+                <label>Realizada</label>
+            </value>
+            <value>
+                <fullName>Não compareceu</fullName>
+                <default>false</default>
+                <label>Não compareceu</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

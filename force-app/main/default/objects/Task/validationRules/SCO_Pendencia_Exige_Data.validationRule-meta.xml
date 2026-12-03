@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Pendencia_Exige_Data</fullName>
+    <active>true</active>
+    <description>CLICKUP-12163 (US-21). A pendência da proposta da S Company (SCO_Tipo_Tarefa__c = Pendência da proposta) exige a data prevista de resolução (ActivityDate).</description>
+    <errorConditionFormula>AND(
+  ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Pendência da proposta&apos;),
+  ISBLANK(ActivityDate)
+)</errorConditionFormula>
+    <errorDisplayField>ActivityDate</errorDisplayField>
+    <errorMessage>Informe a data prevista de resolução.</errorMessage>
+</ValidationRule>

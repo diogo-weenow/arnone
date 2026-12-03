@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Data_Proximo_Follow_Up__c</fullName>
+    <description>CLICKUP-12164 (US-16). Data combinada com o cliente para o próximo follow-up da proposta S Company. Ao mudar, o flow SCO_Oportunidade_Cadencia_FollowUp ajusta o vencimento do próximo follow-up aberto ou cria um Follow-up combinado. Deve ser futura (VR SCO_Proximo_FollowUp_Futuro).</description>
+    <inlineHelpText>Data combinada com o cliente. Ajusta o próximo follow-up aberto ou cria um novo.</inlineHelpText>
+    <label>Data do próximo follow-up</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

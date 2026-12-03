@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Status_Aprovacao_Desconto__c</fullName>
+    <description>S Company: status da aprovação do desconto do ECOA. Somente leitura na página; gravado pelo processo SCO_Aprovacao_Desconto_ECOA (Pendente, Aprovado, Rejeitado, recall) e pelo flow SCO_Oportunidade_Aprovacao_Desconto (volta a Não necessária quando o maior desconto cai abaixo de 50%). CLICKUP-12156.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Preenchido automaticamente pelo processo de aprovação do desconto do ECOA.</inlineHelpText>
+    <label>Status da aprovação do desconto</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Não necessária</fullName>
+                <default>true</default>
+                <label>Não necessária</label>
+            </value>
+            <value>
+                <fullName>Pendente</fullName>
+                <default>false</default>
+                <label>Pendente</label>
+            </value>
+            <value>
+                <fullName>Aprovado</fullName>
+                <default>false</default>
+                <label>Aprovado</label>
+            </value>
+            <value>
+                <fullName>Rejeitado</fullName>
+                <default>false</default>
+                <label>Rejeitado</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

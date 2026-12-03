@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SCO_Executivo_Responsavel__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Executivo da S Company que conduz a reunião. Preenchido automaticamente quando o Lead entra em Reunião agendada com o campo vazio: o Executivo S Company da Conta cliente com o mesmo CNPJ ou, se não houver, o próximo do rodízio (flow SCO_Definir_Executivo_Responsavel). Somente leitura para BDR e Executivo; só a Diretoria S.Company troca (FLS + VR SCO_Executivo_Troca_So_Diretoria). CLICKUP-11812/12117/12161.</description>
+    <inlineHelpText>Definido automaticamente ao agendar a reunião: o executivo da conta cliente ou o próximo do rodízio. Só a Diretora Comercial pode trocar.</inlineHelpText>
+    <label>Executivo responsável</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>SCO_Leads_Executivo</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>
