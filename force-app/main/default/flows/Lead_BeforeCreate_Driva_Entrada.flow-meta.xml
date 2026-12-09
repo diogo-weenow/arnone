@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Lead do Driva: Record Type e fila da B.U escolhida, Unidade de Origem = sigla (sobrescreve) e origem Lista_Outbound (sobrescreve). Assignment puro no próprio save: sem DML extra.</description>
+        <name>Definir_Entrada_Da_BU</name>
+        <label>Definir Record Type, fila, unidade e origem</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.RecordTypeId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Obter_Record_Type_Da_BU.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Obter_Fila_Da_BU.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Unidade_Origem__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fSigla</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.LeadSource</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Lista_Outbound</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_E_SOL</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>B.U veio vazia e o nome da lista começa com uma B.U: grava a B.U derivada no próprio registro (VR e regra de atribuição enxergam o valor).</description>
+        <name>Gravar_BU_Da_Lista</name>
+        <label>Gravar a B.U derivada do nome da lista</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.BUEscolhida__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fBuDaLista</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Sigla_Mapeada</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>SOL nasce aguardando a planilha de enriquecimento: o SOL_Distribuir_Lead e o reprocessamento não distribuem; o importador SOL_Generico libera (Pendente) quando casa o CNPJ.</description>
+        <name>Marcar_Aguardando_Enriquecimento</name>
+        <label>Marcar SOL aguardando enriquecimento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.SOL_Status_Distribuicao__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Aguardando_Enriquecimento</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>O Driva só envia o nome da lista. Se a B.U veio vazia e o nome da lista começa com uma B.U conhecida, deriva. B.U já preenchida prevalece.</description>
+        <name>Decidir_Derivar_BU_Da_Lista</name>
+        <label>Derivar a B.U do nome da lista?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Decidir_Sigla_Mapeada</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — B.U informada ou lista sem prefixo</defaultConnectorLabel>
+        <rules>
+            <name>Derivar_BU</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.BUEscolhida__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>fBuDaListaEncontrada</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Gravar_BU_Da_Lista</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Sem Record Type ativo ou sem fila com o DeveloperName da sigla: não altera nada (fecha por padrão).</description>
+        <name>Decidir_RT_E_Fila_Encontrados</name>
+        <label>Record Type e fila encontrados?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — não altera</defaultConnectorLabel>
+        <rules>
+            <name>RT_E_Fila_Encontrados</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Record_Type_Da_BU</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Obter_Fila_Da_BU</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Definir_Entrada_Da_BU</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Decidir_E_SOL</name>
+        <label>É Soluções?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — outra BU</defaultConnectorLabel>
+        <rules>
+            <name>E_SOL</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fSigla</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>SOL</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Marcar_Aguardando_Enriquecimento</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Valor de B.U sem sigla mapeada: não altera nada. A VR BU_Escolhida_Sem_Mapeamento recusa o save antes de gravar.</description>
+        <name>Decidir_Sigla_Mapeada</name>
+        <label>B.U tem sigla mapeada?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — não altera</defaultConnectorLabel>
+        <rules>
+            <name>Sigla_Mapeada</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fSiglaMapeada</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Record_Type_Da_BU</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12673 — Entrada de leads do Driva por B.U escolhida. Lead criado com BUEscolhida__c OU NomeLista_Driva__c preenchido (por qualquer usuário/canal). O Driva só envia o nome da lista: com a B.U vazia, ela é derivada do PREFIXO do nome da lista (TRIM/UPPER, com ou sem acento: SOLUÇÕES/SOLUCOES→Soluções; STECH/S TECH/S.TECH→Stech; ADVOGADOS→Advogados; SCOMPANY/S COMPANY/S.COMPANY→Scompany; ESG→ESG Academy) e gravada em BUEscolhida__c; B.U já informada prevalece; nenhum prefixo casou → fica vazia e a VR Driva_Exige_BU_Escolhida recusa. Depois mapeia a B.U para a sigla (Stech→STE, Soluções→SOL, Advogados→ADV, Scompany→SCO, ESG Academy→ESG) e, no próprio save, grava o Record Type de DeveloperName = sigla, o dono = fila Fila_Leads_&lt;sigla&gt;, Unidade_Origem__c = sigla e LeadSource = Lista_Outbound (ambos sobrescrevem). Se SOL, SOL_Status_Distribuicao__c = Aguardando_Enriquecimento: não entra no rodízio até o importador SOL_Generico casar o CNPJ. Só na criação: alterar a B.U depois não move o Lead. Sem sigla, Record Type ativo ou fila: não altera nada. Valores novos de B.U exigem atualizar este CASE e a VR BU_Escolhida_Sem_Mapeamento juntos. BEFORE-SAVE (Fast Field Updates), sem Id fixado no metadado. triggerOrder 10.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>B.U pelo PREFIXO do nome da lista do Driva (BEGINS, nunca CONTAINS), com TRIM e UPPER, aceitando com ou sem acento (Ç→C, Õ→O). Vazio = nenhum prefixo casou.</description>
+        <name>fBuDaLista</name>
+        <dataType>String</dataType>
+        <expression>IF(BEGINS({!fNomeListaNormalizado}, &quot;SOLUCOES&quot;), &quot;Soluções&quot;,
+IF(OR(BEGINS({!fNomeListaNormalizado}, &quot;STECH&quot;), BEGINS({!fNomeListaNormalizado}, &quot;S TECH&quot;), BEGINS({!fNomeListaNormalizado}, &quot;S.TECH&quot;)), &quot;Stech&quot;,
+IF(BEGINS({!fNomeListaNormalizado}, &quot;ADVOGADOS&quot;), &quot;Advogados&quot;,
+IF(OR(BEGINS({!fNomeListaNormalizado}, &quot;SCOMPANY&quot;), BEGINS({!fNomeListaNormalizado}, &quot;S COMPANY&quot;), BEGINS({!fNomeListaNormalizado}, &quot;S.COMPANY&quot;)), &quot;Scompany&quot;,
+IF(BEGINS({!fNomeListaNormalizado}, &quot;ESG&quot;), &quot;ESG Academy&quot;,
+&quot;&quot;)))))</expression>
+    </formulas>
+    <formulas>
+        <name>fBuDaListaEncontrada</name>
+        <dataType>Boolean</dataType>
+        <expression>NOT(ISBLANK({!fBuDaLista}))</expression>
+    </formulas>
+    <formulas>
+        <description>B.U efetiva: a informada no campo prevalece; vazia, a derivada do nome da lista.</description>
+        <name>fBuEfetiva</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK(TEXT({!$Record.BUEscolhida__c})), {!fBuDaLista}, TEXT({!$Record.BUEscolhida__c}))</expression>
+    </formulas>
+    <formulas>
+        <description>Nome da lista sem espaços nas pontas, em maiúsculas e sem Ç/Õ (SOLUÇÕES = SOLUCOES).</description>
+        <name>fNomeListaNormalizado</name>
+        <dataType>String</dataType>
+        <expression>SUBSTITUTE(SUBSTITUTE(UPPER(TRIM(BLANKVALUE({!$Record.NomeLista_Driva__c}, &quot;&quot;))), &quot;Ç&quot;, &quot;C&quot;), &quot;Õ&quot;, &quot;O&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>Sigla da unidade a partir da B.U efetiva. Vazio = sem mapeamento.</description>
+        <name>fSigla</name>
+        <dataType>String</dataType>
+        <expression>CASE({!fBuEfetiva},&quot;Stech&quot;,&quot;STE&quot;,&quot;Soluções&quot;,&quot;SOL&quot;,&quot;Advogados&quot;,&quot;ADV&quot;,&quot;Scompany&quot;,&quot;SCO&quot;,&quot;ESG Academy&quot;,&quot;ESG&quot;,&quot;&quot;)</expression>
+    </formulas>
+    <formulas>
+        <name>fSiglaMapeada</name>
+        <dataType>Boolean</dataType>
+        <expression>NOT(ISBLANK({!fSigla}))</expression>
+    </formulas>
+    <formulas>
+        <description>DeveloperName da fila da BU.</description>
+        <name>fFilaDeveloperName</name>
+        <dataType>String</dataType>
+        <expression>&quot;Fila_Leads_&quot; &amp; {!fSigla}</expression>
+    </formulas>
+    <interviewLabel>Lead_BeforeCreate_Driva_Entrada {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Lead_BeforeCreate_Driva_Entrada</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Fila da BU pelo DeveloperName Fila_Leads_&lt;sigla&gt;.</description>
+        <name>Obter_Fila_Da_BU</name>
+        <label>Obter a fila da BU</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_RT_E_Fila_Encontrados</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>fFilaDeveloperName</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Record Type ativo de Lead com DeveloperName = sigla.</description>
+        <name>Obter_Record_Type_Da_BU</name>
+        <label>Obter o Record Type da BU</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Obter_Fila_Da_BU</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Lead</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>fSigla</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decidir_Derivar_BU_Da_Lista</targetReference>
+        </connector>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>BUEscolhida__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>NomeLista_Driva__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Lead</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>10</triggerOrder>
+</Flow>

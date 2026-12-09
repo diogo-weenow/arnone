@@ -313,6 +313,43 @@ private class SOLDistribuicaoReprocessamentoTest {
     );
   }
 
+  // CLICKUP-12673 (T13): lead do Driva aguardando enriquecimento não é pego
+  // pela varredura; o Lead em Erro do mesmo ciclo continua reprocessado.
+  @IsTest
+  static void ignoraAguardandoEnriquecimento() {
+    Cenario c = montarCenario(2);
+    Lead aguardando = prepararLeadSOL(
+      SOLDistribuicaoService.STATUS_AGUARDANDO_ENRIQUECIMENTO,
+      false
+    );
+    Id ownerAntes = recarregar(aguardando.Id).OwnerId;
+    Lead erro = prepararLeadSOL('Erro', false);
+    Decimal totalAntes = totalDistribuido();
+    rodarBatch();
+
+    Lead d = recarregar(aguardando.Id);
+    System.assertEquals(
+      SOLDistribuicaoService.STATUS_AGUARDANDO_ENRIQUECIMENTO,
+      d.SOL_Status_Distribuicao__c,
+      'Aguardando não é reprocessado.'
+    );
+    System.assertEquals(ownerAntes, d.OwnerId, 'Dono do aguardando intacto.');
+    System.assertEquals(
+      0,
+      [SELECT COUNT() FROM Task WHERE WhoId = :aguardando.Id AND Subject = '1ª Ligação'],
+      'Aguardando não recebe Task no reprocessamento.'
+    );
+    System.assertEquals(
+      'Distribuido',
+      recarregar(erro.Id).SOL_Status_Distribuicao__c,
+      'O Lead em Erro do mesmo lote é reprocessado.'
+    );
+    System.assert(
+      totalDistribuido() == totalAntes + 1,
+      'Só o Lead em Erro move o ponteiro.'
+    );
+  }
+
   @IsTest
   static void ignoraConvertidoEDistribuido() {
     Cenario c = montarCenario(2);

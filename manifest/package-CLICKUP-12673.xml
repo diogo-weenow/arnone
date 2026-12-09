@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CLICKUP-12673 — Entrada de leads do Driva por B.U escolhida, fila de espera e rodízio SOL após enriquecimento. -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>DrivaEntradaLeadTest</members>
+        <members>ImportacaoLeadsBatch</members>
+        <members>ImportacaoLeadsBatchTest</members>
+        <members>SOLDistribuicaoReprocessamentoTest</members>
+        <members>SOLDistribuicaoService</members>
+        <members>SOLDistribuicaoServiceTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Lead</members>
+        <name>AssignmentRules</name>
+    </types>
+    <types>
+        <members>Lead.BUEscolhida__c</members>
+        <members>Lead.SOL_Status_Distribuicao__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Lead_BeforeCreate_Driva_Entrada</members>
+        <members>SOL_Distribuir_Lead</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>PS_ADV_Comercial</members>
+        <members>PS_ESG_Comercial</members>
+        <members>PS_SCO_Comercial</members>
+        <members>PS_SOL_Comercial</members>
+        <members>PS_STE_Comercial</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Lead.SOL</members>
+        <name>RecordType</name>
+    </types>
+    <types>
+        <members>Lead.BU_Escolhida_Sem_Mapeamento</members>
+        <members>Lead.Driva_Exige_BU_Escolhida</members>
+        <name>ValidationRule</name>
+    </types>
+    <version>67.0</version>
+</Package>
