@@ -115,11 +115,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Lead.CNPJ__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Lead.CPF__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -229,13 +224,13 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
-        <field>Opportunity.SCO_Data_Emissao_Proposta__c</field>
+        <editable>false</editable>
+        <field>Opportunity.SCO_Data_Entrada_Pausa__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>Opportunity.SCO_Data_Entrada_Pausa__c</field>
+        <editable>true</editable>
+        <field>Opportunity.SCO_Data_Emissao_Proposta__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
