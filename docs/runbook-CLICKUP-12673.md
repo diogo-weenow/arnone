@@ -10,6 +10,8 @@ O pacote tem Apex. Antes do deploy, desagende os 4 jobs SOL. Depois do deploy, r
 - SOL Prazo Total - Reatribuicao 30 dias uteis (`0 30 * * * ?`)
 - SOL Duracao - Varredura de duracao por etapa (`0 45 * * * ?`)
 
+**Pré-requisito para produção:** o `PS_STE_Comercial` sobe inteiro. Em produção ele tem permissões que o repositório não tem (edição em `Lead.STE_Escolaridade__c`, `STE_Id_RD__c`, `STE_Polo__c`, `STE_Turma__c`; flows `STE_Converter_Lead` e `STE_Enviar_WhatsApp`; `RunFlow`). Só promova para produção depois que o card de sincronização desse PS estiver mergeado; senão essas permissões são apagadas.
+
 O pacote leva o `RecordType Lead.SOL`. Faça o deploy por `--metadata-dir`, com o `Lead.object` reduzido aos filhos (`fields`, `validationRules`, `recordTypes`). Veja as armadilhas no `CLAUDE.md`.
 
 ## (a) UAT, depois do deploy
