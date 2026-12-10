@@ -29,15 +29,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Gabriela Medeiros</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Glaucia Uliana</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Jose Evangelista</fullName>
             <default>false</default>
         </values>
         <values>
@@ -50,10 +42,6 @@
         </values>
         <values>
             <fullName>Marcelo Lervonino</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Renato Chiappim</fullName>
             <default>false</default>
         </values>
     </picklistValues>
