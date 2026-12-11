@@ -8,6 +8,7 @@
     <trackHistory>true</trackHistory>
     <type>Picklist</type>
     <valueSet>
+        <controllingField>StageName</controllingField>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
@@ -42,5 +43,29 @@
                 <label>Outros</label>
             </value>
         </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Perdido</controllingFieldValue>
+            <valueName>Falta de Retorno</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Perdido</controllingFieldValue>
+            <valueName>Sem Interesse</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Perdido</controllingFieldValue>
+            <valueName>Desistência</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Perdido</controllingFieldValue>
+            <valueName>Honorários (Custo)</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Perdido</controllingFieldValue>
+            <valueName>Sem Fit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Perdido</controllingFieldValue>
+            <valueName>Outros</valueName>
+        </valueSettings>
     </valueSet>
 </CustomField>
