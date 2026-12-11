@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>STE_Id_RD__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>Identificador do lead na base de origem (RD Station). Usado como chave da carga, para rastrear o registro de volta e evitar duplicata se a carga for repetida.</description>
+    <externalId>true</externalId>
+    <label>ID no RD Station</label>
+    <length>50</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>
