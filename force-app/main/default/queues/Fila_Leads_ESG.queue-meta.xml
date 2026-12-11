@@ -3,11 +3,6 @@
     <doesIncludeBosses>false</doesIncludeBosses>
     <doesSendEmailToMembers>false</doesSendEmailToMembers>
     <name>Fila Leads Instituto Global ESG</name>
-    <queueMembers>
-        <users>
-            <user>dfonseca@grupoarnone.demo</user>
-        </users>
-    </queueMembers>
     <queueSobject>
         <sobjectType>Lead</sobjectType>
     </queueSobject>
