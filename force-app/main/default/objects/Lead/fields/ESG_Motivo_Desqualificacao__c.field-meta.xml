@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Motivo_Desqualificacao__c</fullName>
+    <description>CLICKUP-12722 (US-12). Motivo da desqualificação do Lead da ESG Academy. Obrigatório em &quot;Desqualificado&quot; (VR ESG_Desqualificado_Exige_Motivo); com &quot;Outro&quot;, a observação é exigida (VR ESG_Desqualif_Outro_Exige_Observacao). Só pode estar preenchido com o Lead em Desqualificado (VR ESG_Motivo_Desqualif_So_Desqualificado): para reabrir, o usuário limpa motivo e observação. Não confundir com SCO_/SOL_/STE_Motivo_Desqualificacao__c.</description>
+    <inlineHelpText>Obrigatório para desqualificar. Lead só frio não se desqualifica: use Em nutrição. Para reabrir o Lead, limpe o motivo e a observação.</inlineHelpText>
+    <label>Motivo da desqualificação</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Sem_Interesse</fullName>
+                <default>false</default>
+                <label>Sem interesse</label>
+            </value>
+            <value>
+                <fullName>Sem_Orcamento</fullName>
+                <default>false</default>
+                <label>Sem orçamento</label>
+            </value>
+            <value>
+                <fullName>Fora_Perfil</fullName>
+                <default>false</default>
+                <label>Fora do perfil/público</label>
+            </value>
+            <value>
+                <fullName>Contato_Invalido</fullName>
+                <default>false</default>
+                <label>Contato inválido</label>
+            </value>
+            <value>
+                <fullName>Ja_Aluno_Cliente</fullName>
+                <default>false</default>
+                <label>Já é aluno/cliente</label>
+            </value>
+            <value>
+                <fullName>Comprou_Concorrente</fullName>
+                <default>false</default>
+                <label>Comprou com concorrente</label>
+            </value>
+            <value>
+                <fullName>Duplicado</fullName>
+                <default>false</default>
+                <label>Duplicado</label>
+            </value>
+            <value>
+                <fullName>Outro</fullName>
+                <default>false</default>
+                <label>Outro</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

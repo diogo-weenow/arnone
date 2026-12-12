@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Desqualif_Outro_Exige_Observacao</fullName>
+    <active>true</active>
+    <description>CLICKUP-12722 (US-12). Lead da ESG Academy com motivo de desqualificação &quot;Outro&quot; exige a Observação da desqualificação.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;ESG&apos;,
+  ISPICKVAL(ESG_Motivo_Desqualificacao__c, &apos;Outro&apos;),
+  ISBLANK(ESG_Observacao_Desqualificacao__c)
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Observacao_Desqualificacao__c</errorDisplayField>
+    <errorMessage>Com o motivo "Outro", descreva a desqualificação na observação.</errorMessage>
+</ValidationRule>

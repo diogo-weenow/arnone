@@ -511,6 +511,8 @@ private class SCOConversaoLeadTest {
         FirstName = 'T12122',
         LastName = 'Lead ESG',
         Company = 'T12122 Empresa ESG',
+        // ESG_Lead_Exige_Email (CLICKUP-12709): Lead da ESG Academy exige e-mail.
+        Email = 't12122.lead.esg@exemplo.invalid',
         Status = 'Novo',
         OwnerId = esg.Id,
         CNPJ__c = '83345678000195',
@@ -520,7 +522,8 @@ private class SCOConversaoLeadTest {
 
     Test.startTest();
     Database.LeadConvert lc = conversao(l.Id, esg.Id, null);
-    lc.setConvertedStatus('Qualificado');
+    // CLICKUP-12709: a ESG usa o processo Captacao_ESG, cujo status convertido é Convertido.
+    lc.setConvertedStatus('Convertido');
     Database.LeadConvertResult r = converterComo(esg, lc);
     Test.stopTest();
 

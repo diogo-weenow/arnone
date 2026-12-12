@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Observacao_Desqualificacao__c</fullName>
+    <description>CLICKUP-12722 (US-12). Observação da desqualificação do Lead da ESG Academy. Obrigatória com motivo &quot;Outro&quot; (VR ESG_Desqualif_Outro_Exige_Observacao), opcional nos demais. Só pode estar preenchida com o Lead em Desqualificado (VR ESG_Motivo_Desqualif_So_Desqualificado).</description>
+    <inlineHelpText>Obrigatória quando o motivo é &quot;Outro&quot;. Para reabrir o Lead, limpe o motivo e a observação.</inlineHelpText>
+    <label>Observação da desqualificação</label>
+    <length>1000</length>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

@@ -103,4 +103,10 @@
         <label>Convertido</label>
         <converted>true</converted>
     </standardValue>
+    <standardValue>
+        <fullName>Qualificado_SQL</fullName>
+        <default>false</default>
+        <label>Qualificado (SQL)</label>
+        <converted>false</converted>
+    </standardValue>
 </StandardValueSet>
