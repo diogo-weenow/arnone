@@ -1,7 +1,9 @@
 /**
- * CLICKUP-12718 (US-08) — Ação Apex chamada pelo caminho assíncrono do Flow
- * ESG_Lead_Deduplicar_Entrada. Só delega ao ESGDeduplicacaoLeadService, que
- * decide e executa a unificação em modo sistema.
+ * CLICKUP-12718 (US-08) — Ação Apex chamada pelo caminho imediato do Flow
+ * ESG_Lead_Deduplicar_Entrada. Só enfileira o ESGDeduplicacaoLeadService
+ * (Queueable, depois do commit), que decide e executa a unificação em modo
+ * sistema. Não usa caminho assíncrono do Flow: a entrevista pendente deixaria o
+ * Lead "in use by workflow" e barraria a conversão na mesma transação.
  */
 public with sharing class ESGDeduplicacaoLeadInvocable {
   /**
@@ -14,6 +16,6 @@ public with sharing class ESGDeduplicacaoLeadInvocable {
     category='ESG Academy'
   )
   public static void unificar(List<Id> leadIds) {
-    ESGDeduplicacaoLeadService.unificar(leadIds);
+    ESGDeduplicacaoLeadService.agendar(leadIds);
   }
 }

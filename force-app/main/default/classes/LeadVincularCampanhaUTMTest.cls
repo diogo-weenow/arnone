@@ -183,13 +183,7 @@ private class LeadVincularCampanhaUTMTest {
     l.UTM_Content__c = 'criativo-a';
     l.UTM_Term__c = 'gestao esg';
     l.UTM_Campaign_Name__c = 'Academy Dezembro';
-    // CLICKUP-12718 (massa): Lead ESG com e-mail recém-criado fica "in use by
-    // workflow" (caminho assíncrono do ESG_Lead_Deduplicar_Entrada, que não roda
-    // em teste) e não converte na mesma transação. Nasce em outro RT e passa a
-    // ESG por update; o Flow de unificação só age na criação.
-    l.RecordTypeId = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('ADV').getRecordTypeId();
     insert as system l;
-    update as system new Lead(Id = l.Id, RecordTypeId = RT_LEAD_ESG);
 
     Database.LeadConvert lc = new Database.LeadConvert();
     lc.setLeadId(l.Id);

@@ -12,8 +12,6 @@
   na matching rule; regra ESG de duplicidade fora até decisão do arquiteto.
   Fora do pacote de propósito: Lead.Standard_Lead_Duplicate_Rule e
   Lead.Standard_Rule_for_Leads_with_Duplicate_Contacts (passo manual do runbook).
-  LeadVincularCampanhaUTMTest e SCOConversaoLeadTest: só massa (Lead ESG nasce em
-  outro RT e vira ESG por update, porque o caminho assíncrono não roda em teste).
 -->
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
@@ -26,8 +24,6 @@
         <members>ImportacaoLeadsControllerTest</members>
         <members>ImportacaoLeadsDocumento</members>
         <members>ImportacaoLeadsDocumentoTest</members>
-        <members>LeadVincularCampanhaUTMTest</members>
-        <members>SCOConversaoLeadTest</members>
         <name>ApexClass</name>
     </types>
     <types>

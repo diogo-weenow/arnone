@@ -323,7 +323,10 @@ public without sharing class ESGDeduplicacaoLeadService {
     if (c.CreatedDate != n.CreatedDate) {
       return c.CreatedDate < n.CreatedDate;
     }
-    return String.valueOf(c.Id) < String.valueOf(n.Id);
+    // Desempate pelo Id de 15 caracteres com compareTo (sensível a maiúsculas,
+    // mesma ordem base62 0-9A-Za-z do Id). O operador < em String do Apex
+    // ignora maiúsculas e inverte a ordem de Ids criados no mesmo segundo.
+    return String.valueOf(c.Id).left(15).compareTo(String.valueOf(n.Id).left(15)) < 0;
   }
 
   // ==================================================================
@@ -555,6 +558,18 @@ public without sharing class ESGDeduplicacaoLeadService {
   // ==================================================================
   //  Helpers
   // ==================================================================
+
+  /**
+   * Enfileira a unificação para depois do commit (uma chamada por transação,
+   * vinda do Flow ESG_Lead_Deduplicar_Entrada).
+   * @return Id do job, ou null se não havia o que enfileirar ou cota de Queueable.
+   */
+  public static Id agendar(List<Id> leadIds) {
+    if (leadIds == null || leadIds.isEmpty()) {
+      return null;
+    }
+    return enfileirar(new List<Id>(leadIds));
+  }
 
   private static Id enfileirar(List<Id> ids) {
     // Em teste Apex a plataforma não permite encadear Queueable a partir de

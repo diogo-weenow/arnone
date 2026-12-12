@@ -4,8 +4,8 @@
  *
  * Mecanismos sob teste:
  *   - Flow before-save ESG_Lead_Resolver_Curso (texto -> curso do catálogo);
- *   - Flow after-save ESG_Lead_Deduplicar_Entrada (caminho assíncrono) +
- *     ESGDeduplicacaoLeadInvocable + ESGDeduplicacaoLeadService;
+ *   - Flow after-save ESG_Lead_Deduplicar_Entrada (caminho imediato, que só
+ *     enfileira um Queueable) + ESGDeduplicacaoLeadInvocable + ESGDeduplicacaoLeadService;
  *   - importador (ImportacaoLeadsController/Batch/Documento) com a chave EMAIL
  *     e o perfil ESG_Generico real (CMDT);
  *   - Flow after-save ESG_Campanha_Status_Membro (Inscrito / Participou);
@@ -149,15 +149,12 @@ private class ESGEntradasCampanhasTest {
   }
 
   /**
-   * Insere e unifica. LIMITE MEDIDO: o caminho assíncrono (Run Asynchronously)
-   * do Flow ESG_Lead_Deduplicar_Entrada NÃO executa em teste Apex (nem com
-   * Test.stopTest); o Lead fica "in use by workflow". Por isso o teste chama o
-   * invocable como o Flow chamaria, e o Flow é provado no E2E da org.
+   * Insere e deixa o Flow ESG_Lead_Deduplicar_Entrada agir: o caminho imediato
+   * enfileira o Queueable da unificação, que roda no Test.stopTest.
    */
   private static void inserirEProcessar(List<Lead> leads) {
-    inserir(leads);
     Test.startTest();
-    ESGDeduplicacaoLeadInvocable.unificar(new List<Id>(new Map<Id, Lead>(leads).keySet()));
+    inserir(leads);
     Test.stopTest();
   }
 
@@ -305,14 +302,8 @@ private class ESGEntradasCampanhasTest {
     desq.Status = 'Desqualificado';
     desq.ESG_Motivo_Desqualificacao__c = 'Sem_Interesse';
     inserir(desq);
-    // Massa: Lead ESG recém-criado fica "in use by workflow" (entrevista
-    // assíncrona pendente que não roda em teste) e não converte. O Lead a
-    // converter nasce em outro RT e passa a ESG por update (o Flow só age na
-    // criação), com o mesmo e-mail e curso.
-    Lead conv = novoLead('T5 Conv', 't5c@exemplo.invalid', null);
-    conv.RecordTypeId = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('ADV').getRecordTypeId();
+    Lead conv = novoLead('T5 Conv', 't5c@exemplo.invalid', cursoA);
     inserir(conv);
-    update as system new Lead(Id = conv.Id, RecordTypeId = RT_ESG, ESG_Curso_Interesse__c = cursoA);
 
     Database.LeadConvert lc = new Database.LeadConvert();
     lc.setLeadId(conv.Id);
@@ -323,12 +314,31 @@ private class ESGEntradasCampanhasTest {
 
     Lead n1 = novoLead('T5 N1', 't5d@exemplo.invalid', cursoA);
     Lead n2 = novoLead('T5 N2', 't5c@exemplo.invalid', cursoA);
-    inserir(new List<Lead>{ n1, n2 });
-    // Um só startTest por teste: a unificação é chamada como o Flow chamaria.
-    ESGDeduplicacaoLeadInvocable.unificar(new List<Id>{ n1.Id, n2.Id });
+    inserirEProcessar(new List<Lead>{ n1, n2 });
     Assert.isTrue(existe(n1.Id), 'T5: a volta de quem foi desqualificado gera Lead novo.');
     Assert.isTrue(existe(n2.Id), 'T5: a volta de quem foi convertido gera Lead novo.');
     Assert.areEqual('Desqualificado', ler(desq.Id).Status, 'T5: o desqualificado fica intacto.');
+  }
+
+  /**
+   * T5b. Regressão (O1/O2 e SCO): Lead ESG com e-mail criado e convertido na
+   * mesma transação. O Flow só enfileira um Queueable; nenhuma entrevista fica
+   * pendente no Lead, então a conversão não esbarra em "in use by workflow".
+   */
+  @IsTest
+  static void t5bCriadoEConvertidoNaMesmaTransacao() {
+    Lead l = novoLead('T5b Conv', 't5b@exemplo.invalid', produto(COD_A));
+    inserir(l);
+    Assert.isTrue(
+      [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'Queueable' AND ApexClass.Name = 'ESGDeduplicacaoLeadService' WITH SYSTEM_MODE] >= 1,
+      'T5b: o Flow enfileira a unificação.'
+    );
+    Database.LeadConvert lc = new Database.LeadConvert();
+    lc.setLeadId(l.Id);
+    lc.setDoNotCreateOpportunity(true);
+    lc.setConvertedStatus('Convertido');
+    Database.LeadConvertResult r = Database.convertLead(lc, false, AccessLevel.SYSTEM_MODE);
+    Assert.isTrue(r.isSuccess(), 'T5b: conversão na mesma transação da criação: ' + r.getErrors());
   }
 
   // ============================================================ T6 campanhas e atividades
@@ -421,7 +431,7 @@ private class ESGEntradasCampanhasTest {
     for (Integer i = 0; i < 50; i++) {
       novos.add(novoLead('T8L N' + i, 't8l.' + i + '@exemplo.invalid', cursoA));
     }
-    inserir(novos); // caminho assíncrono do Flow não roda sem stopTest
+    inserir(novos); // o Queueable enfileirado pelo Flow só rodaria no stopTest
     List<Id> ids = new List<Id>(new Map<Id, Lead>(novos).keySet());
 
     Test.startTest();
@@ -452,6 +462,12 @@ private class ESGEntradasCampanhasTest {
       novos.add(novoLead('T8T N' + i, 't8t.' + i + '@exemplo.invalid', cursoA));
     }
     inserir(novos);
+    // O Flow já enfileirou um Queueable por insert; conta só o da continuação.
+    Integer jobsAntes = [
+      SELECT COUNT() FROM AsyncApexJob
+      WHERE JobType = 'Queueable' AND ApexClass.Name = 'ESGDeduplicacaoLeadService'
+      WITH SYSTEM_MODE
+    ];
     ESGDeduplicacaoLeadService.LIMITE_POR_EXECUCAO = 10;
 
     ESGDeduplicacaoLeadService.Resultado r = ESGDeduplicacaoLeadService.unificar(
@@ -465,9 +481,9 @@ private class ESGEntradasCampanhasTest {
     Assert.areEqual(15, r.remanescentes.size(), 'T8: 15 seguem para o Queueable.');
     Assert.isNotNull(r.jobContinuacao, 'T8: job de continuação enfileirado.');
     Assert.areEqual(
-      1,
+      jobsAntes + 1,
       [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'Queueable' AND ApexClass.Name = 'ESGDeduplicacaoLeadService' WITH SYSTEM_MODE],
-      'T8: exatamente 1 Queueable enfileirado.'
+      'T8: exatamente 1 Queueable de continuação enfileirado.'
     );
   }
 
@@ -487,9 +503,9 @@ private class ESGEntradasCampanhasTest {
 
     ESGDeduplicacaoLeadService.leadsComSessaoTeste = new Set<Id>{ comSessao.Id };
     ESGDeduplicacaoLeadService.simularFalhaMerge = true;
-    Test.startTest();
+    // Sem start/stopTest: o Queueable que o Flow enfileirou na criação não roda
+    // e a falha simulada é registrada uma vez só, pela chamada direta.
     ESGDeduplicacaoLeadService.Resultado r = ESGDeduplicacaoLeadService.unificar(new List<Id>{ nSessao.Id, n.Id });
-    Test.stopTest();
 
     Assert.isTrue(existe(comSessao.Id) && existe(nSessao.Id), 'T9: Lead com MessagingSession nunca é unificado.');
     Assert.isTrue(existe(a.Id) && existe(n.Id), 'T9: falha de merge deixa os dois.');
@@ -578,12 +594,10 @@ private class ESGEntradasCampanhasTest {
     Lead n2 = novoLead('T11 N2', 't11b@exemplo.invalid', cursoA);
     Test.startTest();
     System.runAs(usuario('vesg')) {
-      inserir(n1);
-      ESGDeduplicacaoLeadInvocable.unificar(new List<Id>{ n1.Id });
+      inserir(n1); // o Flow enfileira a unificação no contexto da persona
     }
     System.runAs(usuario('mkt')) {
       inserir(n2);
-      ESGDeduplicacaoLeadInvocable.unificar(new List<Id>{ n2.Id });
     }
     Test.stopTest();
 
@@ -749,12 +763,16 @@ private class ESGEntradasCampanhasTest {
     Importacao_Linha__c l = linhasDo(loteId).get(1);
     Assert.areEqual('Criado', l.Resultado_Processamento__c, 'T14: criado apesar da regra padrão (allowSave): ' + l.Erro__c);
     Assert.isNotNull(l.Lead_Resultante__c, 'T14: Lead_Resultante preenchido.');
-    // O caminho assíncrono do Flow roda no stopTest do importar(); em teste o
-    // batch e o caminho assíncrono não encadeiam, então a unificação é chamada
-    // aqui como o Flow chamaria.
-    ESGDeduplicacaoLeadInvocable.unificar(new List<Id>{ l.Lead_Resultante__c });
+    // O Queueable que o Flow enfileira no execute do batch roda no stopTest do
+    // importar(). Comportamento observado (teste e E2E): o merge repontua
+    // Lead_Resultante__c para o Lead que fica.
     Assert.isTrue(existe(existente.Id), 'T14: o existente fica.');
-    Assert.isFalse(existe(l.Lead_Resultante__c), 'T14: o Lead da planilha é unificado no existente.');
+    Assert.areEqual(existente.Id, l.Lead_Resultante__c, 'T14: Lead_Resultante passa a apontar para o existente.');
+    Assert.areEqual(
+      1,
+      [SELECT COUNT() FROM Lead WHERE Email = 'carla@exemplo.invalid' WITH SYSTEM_MODE],
+      'T14: o Lead da planilha é unificado no existente.'
+    );
     Assert.areEqual('Carla', ler(existente.Id).FirstName, 'T14: nome em branco preenchido.');
   }
 

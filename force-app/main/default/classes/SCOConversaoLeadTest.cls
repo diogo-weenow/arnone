@@ -505,13 +505,9 @@ private class SCOConversaoLeadTest {
   @IsTest
   static void t8bOportunidadeDeOutraBuNaoEAfetada() {
     User esg = usuario('esg');
-    // CLICKUP-12718 (massa): Lead ESG com e-mail recém-criado fica "in use by
-    // workflow" (caminho assíncrono do ESG_Lead_Deduplicar_Entrada, que não roda
-    // em teste) e não converte na mesma transação. Nasce em outro RT e passa a
-    // ESG por update; o Flow de unificação só age na criação.
     Lead l = inserir(
       new Lead(
-        RecordTypeId = rtLead('ADV'),
+        RecordTypeId = rtLead('ESG'),
         FirstName = 'T12122',
         LastName = 'Lead ESG',
         Company = 'T12122 Empresa ESG',
@@ -523,8 +519,6 @@ private class SCOConversaoLeadTest {
         NumberOfEmployees = 40
       )
     );
-
-    update as system new Lead(Id = l.Id, RecordTypeId = rtLead('ESG'));
 
     Test.startTest();
     Database.LeadConvert lc = conversao(l.Id, esg.Id, null);

@@ -125,9 +125,9 @@ Regras que valem no envio:
 
 ---
 
-## 2. Passo manual por ambiente — regras de duplicidade padrão (PENDENTE DE DECISÃO)
+## 2. Passo manual por ambiente — regras de duplicidade padrão (opção a, decidida em 12/12)
 
-> **Status: pendente.** Este passo muda o comportamento dos formulários de **todas** as BUs e aguarda decisão do usuário. Não foi executado na ArnoneDev.
+> **Status:** decidido pelo usuário em 12/12 (opção a: vale para todas as BUs). Aplicado na ArnoneDev; UAT e produção pendentes. Muda o comportamento dos formulários de **todas** as BUs: o reenvio pelo Web-to-Lead deixa de ser recusado pelas regras padrão. Usuários que criam Lead pela tela ou API continuam com o alerta padrão.
 
 **Por quê:** as regras padrão `Standard_Lead_Duplicate_Rule` e `Standard_Rule_for_Leads_with_Duplicate_Contacts` estão ativas. Um reenvio do formulário (mesma pessoa) pode ser bloqueado por elas antes que a unificação automática aconteça. A condição abaixo tira o Default Lead Creator (o usuário que cria os Leads do Web-to-Lead) dessas regras.
 
@@ -142,13 +142,28 @@ Regras que valem no envio:
 
 | Ambiente | Default Lead Creator (username) | Executado em | Por |
 |---|---|---|---|
-| ArnoneDev | `l.leme@grupoarnone.com.dev2weenow` (a confirmar no Setup) | pendente | — |
+| ArnoneDev | `l.leme@grupoarnone.com.dev2weenow` (confirmado: é o criador dos Leads do Web-to-Lead no E2E) | 12/12, deploy de metadados 0Afbe00000CLLAcCAP (equivale ao passo 2-4) | salesforce-expert (L2) |
 | ArnoneUAT | consultar no Setup | pendente | — |
 | Produção | consultar no Setup | pendente | — |
 
 **Aviso:** os arquivos dessas duas regras estão no repositório **sem** a condição, de propósito (o username muda por ambiente). **Um deploy de `duplicateRules/Lead.Standard_Lead_Duplicate_Rule` ou `Lead.Standard_Rule_for_Leads_with_Duplicate_Contacts` remove a condição.** Depois de qualquer deploy desses arquivos, refaça este passo.
 
-**Rollback:** remova a condição do Default Lead Creator nas duas regras (Setup > Duplicate Rules > Edit).
+**Equivalente por metadados (o que foi feito na ArnoneDev):** retrieve das duas regras do ambiente, troque `<duplicateRuleFilter xsi:nil="true"/>` pelo bloco abaixo (com o username do ambiente) e faça deploy só dessas duas regras por `--metadata-dir`. Confira com novo retrieve.
+
+```xml
+<duplicateRuleFilter>
+    <booleanFilter xsi:nil="true"/>
+    <duplicateRuleFilterItems>
+        <field>Username</field>
+        <operation>notEqual</operation>
+        <value>USERNAME_DO_DEFAULT_LEAD_CREATOR</value>
+        <sortOrder>1</sortOrder>
+        <table>User</table>
+    </duplicateRuleFilterItems>
+</duplicateRuleFilter>
+```
+
+**Rollback:** remova a condição do Default Lead Creator nas duas regras (Setup > Duplicate Rules > Edit), ou faça deploy por `--metadata-dir` da versão retirada antes da mudança.
 
 ---
 
@@ -214,7 +229,7 @@ Nada no sistema deduz presença.
 
 - **reCAPTCHA / filtro anti-robô do Web-to-Lead:** continua desligado (`webToLeadSpamFilter=false`). Card próprio, vale para a org inteira.
 - **Base legal das listas importadas (LGPD):** confirmar a origem e o consentimento de cada lista antes de importar em produção.
-- **Passo 2 (regras padrão de duplicidade):** aguarda decisão do usuário.
+- **Passo 2 (regras padrão de duplicidade):** decidido (opção a); falta aplicar na UAT e em produção com o username de cada ambiente.
 - Limite da org: 500 Leads de Web-to-Lead por dia.
 - **Record Type do Web-to-Lead (bloqueia o formulário ESG):** o Web-to-Lead só aplica o `recordType` enviado se o Default Lead Creator puder usar esse RT. Na ArnoneDev o Default Lead Creator é `l.leme@grupoarnone.com.dev2weenow` (perfil System Administrator), e o perfil não tem nenhum RT de Lead visível. O Lead do formulário nasce **sem RT**: o curso não é resolvido, a unificação não age e a VR de e-mail da ESG não barra envio sem e-mail (medido no E2E de 12/12). Decisão do arquiteto, por ambiente: dar ao Default Lead Creator o RT ESG de Lead (perfil ou permission set). Confirme o mesmo ponto na UAT e em produção antes de publicar o formulário.
 - **Endpoint em sandbox:** o POST para `test.salesforce.com` não gerou Lead na ArnoneDev; o domínio da própria org (`https://<meu-dominio>.sandbox.my.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&orgId=<oid>`) gerou. Use o endpoint que o Setup gera em cada ambiente.
