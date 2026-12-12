@@ -8,4 +8,12 @@
         <masterLabel>Enviado</masterLabel>
         <translation>Sent</translation>
     </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Inscrito</masterLabel>
+        <translation>Registered</translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Participou</masterLabel>
+        <translation>Attended</translation>
+    </valueTranslation>
 </StandardValueSetTranslation>

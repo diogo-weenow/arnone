@@ -46,4 +46,9 @@
         <default>false</default>
         <label>Outros</label>
     </standardValue>
+    <standardValue>
+        <fullName>Masterclass</fullName>
+        <default>false</default>
+        <label>Masterclass</label>
+    </standardValue>
 </StandardValueSet>

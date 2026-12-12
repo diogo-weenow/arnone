@@ -11,4 +11,14 @@
         <default>false</default>
         <label>Enviado</label>
     </standardValue>
+    <standardValue>
+        <fullName>Inscrito</fullName>
+        <default>false</default>
+        <label>Inscrito</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Participou</fullName>
+        <default>false</default>
+        <label>Participou</label>
+    </standardValue>
 </StandardValueSet>
