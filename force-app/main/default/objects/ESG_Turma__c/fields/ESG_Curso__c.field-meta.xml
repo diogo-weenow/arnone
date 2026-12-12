@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Curso__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>ESG Academy (CLICKUP-12744): curso do catálogo ESG (Product2 com Unidade = ESG). Obrigatório na criação e imutável depois (VRs ESG_Turma_Curso_Ativo e ESG_Turma_Curso_Imutavel): o Product2 não aceita lookup obrigatório (exige Restrict/Cascade, que o Product2 recusa), daí SetNull.</description>
+    <inlineHelpText>Curso do catálogo. Não muda depois do cadastro.</inlineHelpText>
+    <label>Curso</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>Escolha um curso do catálogo da ESG Academy.</errorMessage>
+        <filterItems>
+            <field>Product2.Unidade__c</field>
+            <operation>equals</operation>
+            <value>ESG</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Product2</referenceTo>
+    <relationshipLabel>Turmas ESG</relationshipLabel>
+    <relationshipName>ESG_Turmas</relationshipName>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

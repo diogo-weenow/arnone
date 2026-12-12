@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Status__c</fullName>
+    <description>ESG Academy (CLICKUP-12744/12758/12760): situação da turma. Nasce Aberta; a Diretoria registra Confirmada ou Não confirmada a partir da data de decisão; Confirmada só vai para Realizada.</description>
+    <inlineHelpText>Aberta até a decisão. Confirmada é definitiva; Não confirmada e Realizada são finais.</inlineHelpText>
+    <label>Situação</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Aberta</fullName>
+                <default>true</default>
+                <label>Aberta</label>
+            </value>
+            <value>
+                <fullName>Confirmada</fullName>
+                <default>false</default>
+                <label>Confirmada</label>
+            </value>
+            <value>
+                <fullName>Não confirmada</fullName>
+                <default>false</default>
+                <label>Não confirmada</label>
+            </value>
+            <value>
+                <fullName>Realizada</fullName>
+                <default>false</default>
+                <label>Realizada</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Turma_Realizada_Exige_Confirmada</fullName>
+    <active>true</active>
+    <description>CLICKUP-12760: Realizada exige turma Confirmada e início já alcançado.</description>
+    <errorConditionFormula>AND(ISCHANGED(ESG_Status__c), ISPICKVAL(ESG_Status__c, &quot;Realizada&quot;), OR(NOT(ISPICKVAL(PRIORVALUE(ESG_Status__c), &quot;Confirmada&quot;)), TODAY() &lt; ESG_Data_Inicio__c))</errorConditionFormula>
+    <errorDisplayField>ESG_Status__c</errorDisplayField>
+    <errorMessage>Só turma confirmada, a partir da data de início, pode ser marcada como realizada.</errorMessage>
+</ValidationRule>

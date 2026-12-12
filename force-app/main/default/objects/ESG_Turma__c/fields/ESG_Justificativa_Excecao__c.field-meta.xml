@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Justificativa_Excecao__c</fullName>
+    <description>ESG Academy (CLICKUP-12745): justificativa obrigatória quando a data de decisão difere do D-10 (N17). Limpa quando a data volta ao padrão por mudança do início.</description>
+    <inlineHelpText>Por que a decisão sai do D-10. Obrigatória quando a data de decisão é diferente do padrão.</inlineHelpText>
+    <label>Justificativa da exceção</label>
+    <length>1000</length>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>
