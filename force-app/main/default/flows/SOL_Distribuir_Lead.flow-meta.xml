@@ -18,7 +18,7 @@
     </actionCalls>
     <apiVersion>66.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
-    <description>CLICKUP-9394 — Aciona SOLDistribuicaoInvocable quando um Lead passa a ser do Record Type SOL (nasce SOL ou muda para SOL). Não altera campos aqui. Não modifica a Assignment Rule Distribuicao_Por_Unidade nem outros Flows.</description>
+    <description>CLICKUP-9394 — Aciona SOLDistribuicaoInvocable quando um Lead passa a ser do Record Type SOL (nasce SOL ou muda para SOL). Não altera campos aqui. Não modifica a Assignment Rule Distribuicao_Por_Unidade nem outros Flows. CLICKUP-12673: Lead SOL com SOL_Status_Distribuicao__c = Aguardando_Enriquecimento (lead do Driva) não atende a entrada; quando o importador SOL_Generico casa o CNPJ e grava Pendente, o Lead passa a atender e é distribuído.</description>
     <environments>Default</environments>
     <interviewLabel>SOL_Distribuir_Lead {!$Flow.CurrentDateTime}</interviewLabel>
     <label>SOL_Distribuir_Lead</label>
@@ -30,7 +30,7 @@
             <targetReference>Chamar_Distribuicao_SOL</targetReference>
         </connector>
         <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
-        <filterFormula>{!$Record.RecordType.DeveloperName} = &apos;SOL&apos;</filterFormula>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;SOL&apos;, NOT(ISPICKVAL({!$Record.SOL_Status_Distribuicao__c}, &apos;Aguardando_Enriquecimento&apos;)))</filterFormula>
         <object>Lead</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
