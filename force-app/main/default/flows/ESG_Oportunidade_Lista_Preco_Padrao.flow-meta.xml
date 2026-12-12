@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Etapa fora do Funil_ESG (ex.: conversão de Lead usa o primeiro valor do picklist global): a Oportunidade ESG nasce em Negociação. Decisão do PO, desvio 3 da O1.</description>
+        <name>Atribuir_Negociacao</name>
+        <label>Etapa inicial Negociação</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.StageName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Negociação</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Sem_Lista</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Atribui o Catálogo Instituto Global ESG como lista de preço da Oportunidade. Assignment puro, sem DML extra.</description>
+        <name>Atribuir_Catalogo</name>
+        <label>Atribuir o Catálogo Instituto Global ESG</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Pricebook2Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Obter_Catalogo_ESG.Id</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>A etapa informada é do Funil_ESG? Se não for (ou vier vazia), vai para Negociação; etapa válida do funil escolhida pelo usuário é preservada.</description>
+        <name>Decidir_Etapa_Fora_Do_Funil</name>
+        <label>Etapa fora do Funil_ESG?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Decidir_Sem_Lista</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — etapa do funil preservada</defaultConnectorLabel>
+        <rules>
+            <name>Etapa_Fora_Do_Funil</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Negociação</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Paga — Aguardando Turma</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Matrícula Realizada — Aguardando Turma</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Reprogramação Pendente</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Ganho</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Perdido</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Negociacao</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Só busca o catálogo quando a lista de preço vem vazia.</description>
+        <name>Decidir_Sem_Lista</name>
+        <label>Sem lista de preço?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — lista informada preservada</defaultConnectorLabel>
+        <rules>
+            <name>Sem_Lista</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Pricebook2Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Catalogo_ESG</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Sem catálogo ativo com esse nome, não faz nada.</description>
+        <name>Decidir_Catalogo_Encontrado</name>
+        <label>Catálogo encontrado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — nada a fazer</defaultConnectorLabel>
+        <rules>
+            <name>Catalogo_Encontrado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Catalogo_ESG.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Catalogo</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12730 / CLICKUP-12731. ESG Academy, na criação da Oportunidade ESG (inclusive pela conversão de Lead): (1) etapa fora do Funil_ESG vira Negociação, etapa válida do funil é preservada; (2) se Pricebook2Id vier vazio, atribui o &quot;Catálogo Instituto Global ESG&quot; ativo, buscado pelo Name; sem catálogo, não faz nada e não gera erro. BEFORE-SAVE, só criação, triggerOrder 300. Entrada por fórmula RecordType.DeveloperName = ESG, sem Id fixado: fora da ESG o flow nem inicia e não consome consulta.</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Oportunidade_Lista_Preco_Padrao {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Oportunidade_Lista_Preco_Padrao</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Catálogo Instituto Global ESG pelo Name, ativo. Filtro constante: a plataforma bulkifica (uma consulta por transação).</description>
+        <name>Obter_Catalogo_ESG</name>
+        <label>Obter o Catálogo Instituto Global ESG</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Catalogo_Encontrado</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Catálogo Instituto Global ESG</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Pricebook2</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decidir_Etapa_Fora_Do_Funil</targetReference>
+        </connector>
+        <filterFormula>{!$Record.RecordType.DeveloperName} = &quot;ESG&quot;</filterFormula>
+        <object>Opportunity</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>300</triggerOrder>
+</Flow>

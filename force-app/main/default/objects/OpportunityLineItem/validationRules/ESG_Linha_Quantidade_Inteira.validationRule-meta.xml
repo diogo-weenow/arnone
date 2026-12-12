@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Linha_Quantidade_Inteira</fullName>
+    <active>true</active>
+    <description>ESG Academy: a quantidade da linha é o número de vagas, inteiro e a partir de 1. CLICKUP-12732 / CLICKUP-12730.</description>
+    <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &quot;ESG&quot;,
+  OR(
+    Quantity &lt; 1,
+    Quantity &lt;&gt; FLOOR(Quantity)
+  )
+)</errorConditionFormula>
+    <errorDisplayField>Quantity</errorDisplayField>
+    <errorMessage>Informe a quantidade de vagas como número inteiro, a partir de 1.</errorMessage>
+</ValidationRule>
