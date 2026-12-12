@@ -160,6 +160,18 @@ private class ESGTurmaDecisaoTest {
     return idCriado;
   }
 
+  /**
+   * Massa (T2, CLICKUP-12759): quórum mínimo 0 na turma, para que a VR ESG_Turma_Confirmacao_Exige_Quorum
+   * não interfira nos testes de decisão da T1. O quórum é coberto em ESGTurmaQuorumTest.
+   */
+  private static void semQuorum(List<Id> turmas) {
+    List<ESG_Turma__c> us = new List<ESG_Turma__c>();
+    for (Id t : turmas) {
+      us.add(new ESG_Turma__c(Id = t, ESG_Quorum_Minimo__c = 0));
+    }
+    update as system us;
+  }
+
   /** Muda a situação como Diretoria ESG; devolve o SaveResult. Chamar dentro do runAs('dir'). */
   private static Database.SaveResult situacao(Id turmaId, String valor) {
     return Database.update(new ESG_Turma__c(Id = turmaId, ESG_Status__c = valor), false, AccessLevel.USER_MODE);
@@ -376,6 +388,7 @@ private class ESGTurmaDecisaoTest {
   static void t06DecisaoAPartirDaData() {
     Id futura = turmaDaDiretoria(produto('A'), 30);
     Id hojeDecide = turmaDaDiretoria(produto('A'), 10);
+    semQuorum(new List<Id>{ hojeDecide });
     Test.startTest();
     System.runAs(usuario('dir')) {
       assertRecusa(situacao(futura, 'Confirmada'), MSG_A_PARTIR_DA_DATA, 'T06 confirmar antes');
@@ -398,6 +411,7 @@ private class ESGTurmaDecisaoTest {
   @IsTest
   static void t07ConfirmadaDefinitiva() {
     Id turma = turmaDaDiretoria(produto('A'), 10);
+    semQuorum(new List<Id>{ turma });
     Test.startTest();
     System.runAs(usuario('dir')) {
       assertAceita(situacao(turma, 'Confirmada'), 'T07 confirmar');
@@ -442,6 +456,7 @@ private class ESGTurmaDecisaoTest {
     Id aberta = turmaDaDiretoria(produto('A'), 30);
     Id comecaHoje = turmaDaDiretoria(produto('A'), 0);
     Id comecaDepois = turmaDaDiretoria(produto('A'), 10);
+    semQuorum(new List<Id>{ comecaHoje, comecaDepois });
     Test.startTest();
     System.runAs(usuario('dir')) {
       ESG_Turma__c jaConfirmada = novaTurma(produto('A'), Date.today().addDays(10));
@@ -485,6 +500,7 @@ private class ESGTurmaDecisaoTest {
     Id outroCurso = turmaDaDiretoria(produto('B'), 10);
     Id naoConfirmada = turmaDaDiretoria(produto('A'), 10);
     Id confirmada = turmaDaDiretoria(produto('A'), 10);
+    semQuorum(new List<Id>{ confirmada });
     System.runAs(usuario('dir')) {
       assertAceita(situacao(naoConfirmada, 'Não confirmada'), 'T11 massa Não confirmada');
       assertAceita(situacao(confirmada, 'Confirmada'), 'T11 massa Confirmada');

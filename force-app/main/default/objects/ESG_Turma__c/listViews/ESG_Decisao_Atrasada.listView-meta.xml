@@ -7,6 +7,8 @@
     <columns>ESG_Data_Decisao__c</columns>
     <columns>ESG_Dias_Ate_Decisao__c</columns>
     <columns>ESG_Status__c</columns>
+    <columns>ESG_Vagas_Validas__c</columns>
+    <columns>ESG_Vagas_Faltantes__c</columns>
     <filterScope>Everything</filterScope>
     <filters>
         <field>ESG_Decisao_Atrasada__c</field>
