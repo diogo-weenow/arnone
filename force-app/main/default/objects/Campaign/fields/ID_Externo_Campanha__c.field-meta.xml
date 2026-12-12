@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ID_Externo_Campanha__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>ID da campanha na plataforma de anúncios (Meta ou Google), exatamente como chega no parâmetro utm_campaign da landing page. É a chave que liga o Lead recebido pelo Web-to-Lead a esta Campanha. Um ID por Campanha; campanha duplicada na plataforma recebe ID novo e precisa de Campanha nova no CRM.</description>
+    <externalId>true</externalId>
+    <label>ID Externo da Campanha</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

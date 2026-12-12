@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Curso_de_Interesse__c</fullName>
+    <description>Curso informado pela pessoa no formulário da landing page da Global ESG Academy, gravado pelo Web-to-Lead. Texto livre: guarda exatamente o que a página enviar, sem lista fechada, para não descartar curso novo que ainda não esteja cadastrado. Preenchido só quando o parâmetro chega no envio.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Curso que a pessoa marcou no formulário da Academy. Vem preenchido pela landing page.</inlineHelpText>
+    <label>Curso de interesse</label>
+    <length>255</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
