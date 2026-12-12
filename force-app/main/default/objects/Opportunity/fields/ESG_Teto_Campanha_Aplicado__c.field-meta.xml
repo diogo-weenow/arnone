@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Teto_Campanha_Aplicado__c</fullName>
+    <description>ESG Academy: teto da campanha de desconto copiado para a venda quando a campanha ou o desconto são informados com a campanha vigente (flow ESG_Oportunidade_Teto_Campanha). Se a campanha vencer depois, a venda mantém a alçada; se o desconto mudar após o vencimento, fica vazio. CLICKUP-12733.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Teto da campanha válido na data em que o desconto ou a campanha foram informados. Preenchido automaticamente.</inlineHelpText>
+    <label>Teto da campanha aplicado</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>
