@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Desconto_Aprovado__c</fullName>
+    <description>ESG Academy: desconto (%) aprovado pela Diretoria Comercial. Gravado na aprovação final do processo ESG_Aprovacao_Desconto. Desconto até este valor continua autorizado. CLICKUP-12734.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Desconto aprovado pela Diretoria. Preenchido automaticamente.</inlineHelpText>
+    <label>Desconto aprovado</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>
