@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BUEscolhida__c</fullName>
+    <description>CLICKUP-12673 — B.U escolhida na lista do Driva. Pode vir preenchida ou ser derivada pelo flow do PREFIXO do nome da lista do Driva (NomeLista_Driva__c, ex.: &quot;Soluções - Indústria SP&quot;); valor informado prevalece. Na criação define Record Type, fila dona, Unidade de Origem e origem Lista_Outbound (flow Lead_BeforeCreate_Driva_Entrada). Valores API = label, mapeados pelo Driva: não renomear. Edição só para System Administrator.</description>
+    <inlineHelpText>Unidade escolhida na lista do Driva. Usada só na criação do lead para definir a unidade e a fila.</inlineHelpText>
+    <label>B.U escolhida</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Stech</fullName>
+                <default>false</default>
+                <label>Stech</label>
+            </value>
+            <value>
+                <fullName>Soluções</fullName>
+                <default>false</default>
+                <label>Soluções</label>
+            </value>
+            <value>
+                <fullName>Advogados</fullName>
+                <default>false</default>
+                <label>Advogados</label>
+            </value>
+            <value>
+                <fullName>Scompany</fullName>
+                <default>false</default>
+                <label>Scompany</label>
+            </value>
+            <value>
+                <fullName>ESG Academy</fullName>
+                <default>false</default>
+                <label>ESG Academy</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BU_Escolhida_Sem_Mapeamento</fullName>
+    <active>true</active>
+    <description>CLICKUP-12673 — valor de B.U sem mapeamento no flow Lead_BeforeCreate_Driva_Entrada; atualizar os dois juntos.</description>
+    <errorConditionFormula>AND(ISNEW(), NOT(ISBLANK(TEXT(BUEscolhida__c))), NOT(OR(ISPICKVAL(BUEscolhida__c,&quot;Stech&quot;), ISPICKVAL(BUEscolhida__c,&quot;Soluções&quot;), ISPICKVAL(BUEscolhida__c,&quot;Advogados&quot;), ISPICKVAL(BUEscolhida__c,&quot;Scompany&quot;), ISPICKVAL(BUEscolhida__c,&quot;ESG Academy&quot;))))</errorConditionFormula>
+    <errorDisplayField>BUEscolhida__c</errorDisplayField>
+    <errorMessage>B.U escolhida sem mapeamento de unidade. Acione o administrador do Salesforce.</errorMessage>
+</ValidationRule>

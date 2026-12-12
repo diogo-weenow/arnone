@@ -50,6 +50,11 @@ public without sharing class SOLDistribuicaoService {
   private static final String STATUS_FALLBACK = 'Fallback';
   @TestVisible
   private static final String STATUS_ERRO = 'Erro';
+  /**
+   * (CLICKUP-12673) Lead do Driva esperando a planilha de enriquecimento: não
+   * é distribuído até o importador SOL_Generico casar o CNPJ e gravar Pendente.
+   */
+  public static final String STATUS_AGUARDANDO_ENRIQUECIMENTO = 'Aguardando_Enriquecimento';
 
   // ---- CLICKUP-9400 / 9396: reatribuição por falta de contato ----
 
@@ -381,6 +386,12 @@ public without sharing class SOLDistribuicaoService {
           continue;
         }
         if (l.SOL_Status_Distribuicao__c == STATUS_DISTRIBUIDO) {
+          r.ignorados++;
+          continue;
+        }
+        // (CLICKUP-12673) lead do Driva aguardando enriquecimento: só entra no
+        // rodízio depois que o importador SOL casar o CNPJ (status Pendente).
+        if (l.SOL_Status_Distribuicao__c == STATUS_AGUARDANDO_ENRIQUECIMENTO) {
           r.ignorados++;
           continue;
         }

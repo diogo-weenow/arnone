@@ -270,6 +270,294 @@ private class ImportacaoLeadsBatchTest {
     );
   }
 
+  // ======================================================= CLICKUP-12673
+  // Lead do Driva (B.U Soluções) nasce Aguardando_Enriquecimento na
+  // Fila_Leads_SOL; o importador SOL_Generico libera (Pendente) quando casa o
+  // CNPJ e o SOL_Distribuir_Lead distribui pelo SOLDistribuicaoService.
+
+  private static final String AGUARDANDO = SOLDistribuicaoService.STATUS_AGUARDANDO_ENRIQUECIMENTO;
+
+  /** Payload só com as colunas de criação: nenhum campo mapeado muda. */
+  private static Map<String, String> payloadSemCampoNovo() {
+    return new Map<String, String>{
+      'Company' => 'Empresa Enriquecida',
+      'LastName' => 'Contato Enriquecido'
+    };
+  }
+
+  private static List<Lead> leadsDriva(Integer qtd, Long baseCnpj) {
+    List<Lead> ls = new List<Lead>();
+    String status = ImportacaoLeadsTestFactory.statusPadrao();
+    for (Integer i = 0; i < qtd; i++) {
+      ls.add(
+        new Lead(
+          LastName = 'Driva ' + i,
+          Company = 'Empresa Driva ' + i,
+          CNPJ__c = ImportacaoLeadsTestFactory.cnpjValido(baseCnpj + i),
+          BUEscolhida__c = 'Soluções',
+          NomeLista_Driva__c = 'Lista Teste CLICKUP-12673',
+          Status = status
+        )
+      );
+    }
+    insert ls;
+    return [
+      SELECT Id, OwnerId, CNPJ_Normalizado__c, SOL_Status_Distribuicao__c
+      FROM Lead
+      WHERE Id IN :ls
+      ORDER BY CreatedDate ASC, Id ASC
+    ];
+  }
+
+  private static Importacao_Linha__c linhaDe(Id loteId, Integer num, Lead l, Map<String, String> valores) {
+    return ImportacaoLeadsTestFactory.linhaAtualizar(
+      loteId,
+      num,
+      l.CNPJ_Normalizado__c,
+      valores,
+      new List<Id>{ l.Id }
+    );
+  }
+
+  private static List<Importacao_Linha__c> linhasPendentes(Id loteId) {
+    return [
+      SELECT
+        Id,
+        Numero_Linha__c,
+        Chave_Original__c,
+        Chave_Normalizada__c,
+        Payload_JSON__c,
+        Resultado_Match__c,
+        Acao__c,
+        Leads_Alvo__c,
+        Lead_Resultante__c
+      FROM Importacao_Linha__c
+      WHERE Lote__c = :loteId AND Resultado_Processamento__c = NULL
+    ];
+  }
+
+  private static Lead lerDistribuicao(Id leadId) {
+    return [
+      SELECT Id, OwnerId, SOL_Status_Distribuicao__c, NumberOfEmployees
+      FROM Lead
+      WHERE Id = :leadId
+    ];
+  }
+
+  private static Integer tarefas(Set<Id> ids) {
+    return [SELECT COUNT() FROM Task WHERE WhoId IN :ids AND Subject = '1ª Ligação'];
+  }
+
+  private static Id filaSol() {
+    return [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'Fila_Leads_SOL'].Id;
+  }
+
+  // T14. Casou o CNPJ de um aguardando sem campo novo -> Pendente -> distribuído.
+  @IsTest
+  static void t14LiberaAguardandoSemCampoNovoEDistribui() {
+    List<Id> vendedores = ImportacaoLeadsTestFactory.montarFila(2);
+    ImportacaoLeadsTestFactory.aplicarOverridesSol();
+    Lead l = leadsDriva(1, 126730000000L)[0];
+    Assert.areEqual(AGUARDANDO, l.SOL_Status_Distribuicao__c, 'Pré-condição: aguardando.');
+    Assert.areEqual(filaSol(), l.OwnerId, 'Pré-condição: na Fila_Leads_SOL.');
+
+    Importacao_Lote__c lote = ImportacaoLeadsTestFactory.novoLote('SOL_Generico');
+    insert linhaDe(lote.Id, 1, l, payloadSemCampoNovo());
+
+    rodar(lote.Id, 50);
+
+    Lead d = lerDistribuicao(l.Id);
+    Assert.areEqual('Distribuido', d.SOL_Status_Distribuicao__c, 'T14: distribuído após o casamento.');
+    Assert.isTrue(new Set<Id>(vendedores).contains(d.OwnerId), 'T14: dono é vendedor do rodízio.');
+    Assert.areEqual(1, tarefas(new Set<Id>{ l.Id }), 'T14: uma Task "1ª Ligação".');
+    SOL_Distribuicao_Estado__c e = [SELECT Total_Distribuido__c, Ultimo_Usuario__c FROM SOL_Distribuicao_Estado__c WHERE Chave__c = 'SOL'];
+    Assert.areEqual(1, e.Total_Distribuido__c, 'T14: ponteiro +1.');
+    Assert.areEqual(d.OwnerId, e.Ultimo_Usuario__c, 'T14: ponteiro no vendedor que recebeu.');
+    Assert.areEqual('Atualizado: 1 Lead(s)', linha(lote.Id).Resultado_Processamento__c, 'T14: linha atualizada.');
+  }
+
+  // T14b. Operador SEM edição do status (só a automação grava) também libera.
+  @IsTest
+  static void t14bOperadorSemFlsDoStatusTambemLibera() {
+    ImportacaoLeadsTestFactory.montarFila(2);
+    ImportacaoLeadsTestFactory.aplicarOverridesSol();
+    Lead l = leadsDriva(1, 126731000000L)[0];
+    User op = ImportacaoLeadsTestFactory.persona(
+      'drv12673',
+      new List<String>{ ImportacaoLeadsTestFactory.PS_BASE, ImportacaoLeadsTestFactory.PS_SOL }
+    );
+    insert new LeadShare(LeadId = l.Id, UserOrGroupId = op.Id, LeadAccessLevel = 'Edit');
+
+    Boolean podeEditarStatus;
+    System.runAs(op) {
+      podeEditarStatus = Schema.SObjectType.Lead.fields.SOL_Status_Distribuicao__c.isUpdateable();
+      Importacao_Lote__c lote = new Importacao_Lote__c(Status__c = 'Em preview', Perfil_Importacao__c = 'SOL_Generico');
+      insert lote;
+      Importacao_Linha__c li = linhaDe(lote.Id, 1, l, payloadSemCampoNovo());
+      insert li;
+      Test.startTest();
+      ImportacaoLeadsBatch.processarEscopo(
+        new List<Importacao_Linha__c>{ li },
+        new ImportacaoLeadsBatch.Acumulador(),
+        'SOL_Generico'
+      );
+      Test.stopTest();
+    }
+
+    Assert.isFalse(podeEditarStatus, 'Pré-condição: operador sem edição do status.');
+    Assert.areEqual(
+      'Distribuido',
+      lerDistribuicao(l.Id).SOL_Status_Distribuicao__c,
+      'T14b: a liberação é regra do sistema, não depende da FLS do operador.'
+    );
+  }
+
+  // T15. Reimportação do mesmo CNPJ: sem Task nova, dono inalterado.
+  @IsTest
+  static void t15ReimportacaoNaoRedistribui() {
+    ImportacaoLeadsTestFactory.montarFila(2);
+    ImportacaoLeadsTestFactory.aplicarOverridesSol();
+    Lead l = leadsDriva(1, 126732000000L)[0];
+
+    Importacao_Lote__c lote1 = ImportacaoLeadsTestFactory.novoLote('SOL_Generico');
+    insert linhaDe(lote1.Id, 1, l, payloadSemCampoNovo());
+    Importacao_Lote__c lote2 = ImportacaoLeadsTestFactory.novoLote('SOL_Generico');
+    insert linhaDe(lote2.Id, 1, l, new Map<String, String>{ 'NumberOfEmployees' => '321' });
+
+    Test.startTest();
+    ImportacaoLeadsBatch.processarEscopo(linhasPendentes(lote1.Id), new ImportacaoLeadsBatch.Acumulador(), 'SOL_Generico');
+    Lead aposPrimeira = lerDistribuicao(l.Id);
+    ImportacaoLeadsBatch.processarEscopo(linhasPendentes(lote2.Id), new ImportacaoLeadsBatch.Acumulador(), 'SOL_Generico');
+    Test.stopTest();
+
+    Lead d = lerDistribuicao(l.Id);
+    Assert.areEqual('Distribuido', aposPrimeira.SOL_Status_Distribuicao__c, 'T15: 1ª importação distribui.');
+    Assert.areEqual(aposPrimeira.OwnerId, d.OwnerId, 'T15: reimportação não troca o dono.');
+    Assert.areEqual(321, d.NumberOfEmployees, 'T15: reimportação ainda enriquece.');
+    Assert.areEqual(1, tarefas(new Set<Id>{ l.Id }), 'T15: sem Task nova.');
+  }
+
+  // T16. Casou um SOL já Distribuido: nada de distribuição muda.
+  @IsTest
+  static void t16SolJaDistribuidoInalterado() {
+    ImportacaoLeadsTestFactory.montarFila(2);
+    ImportacaoLeadsTestFactory.aplicarOverridesSol();
+    Lead l = ImportacaoLeadsTestFactory.novoLeadSOL('Ja Dist', 'Emp Ja Dist', ImportacaoLeadsTestFactory.CNPJ_A);
+    Lead antes = lerDistribuicao(l.Id);
+    Assert.areEqual('Distribuido', antes.SOL_Status_Distribuicao__c, 'Pré-condição: já distribuído.');
+    Lead comCnpj = [SELECT Id, CNPJ_Normalizado__c FROM Lead WHERE Id = :l.Id];
+
+    Importacao_Lote__c lote = ImportacaoLeadsTestFactory.novoLote('SOL_Generico');
+    insert linhaDe(lote.Id, 1, comCnpj, payloadSemCampoNovo());
+
+    rodar(lote.Id, 50);
+
+    Lead d = lerDistribuicao(l.Id);
+    Assert.areEqual('Distribuido', d.SOL_Status_Distribuicao__c, 'T16: status inalterado.');
+    Assert.areEqual(antes.OwnerId, d.OwnerId, 'T16: dono inalterado.');
+    Assert.areEqual(1, tarefas(new Set<Id>{ l.Id }), 'T16: sem Task nova.');
+    Assert.areEqual('Sem alteração', linha(lote.Id).Resultado_Processamento__c, 'T16: linha sem alteração.');
+  }
+
+  // T17. 200 leads do Driva aguardando -> importação -> 200 distribuídos, balanceado.
+  @IsTest
+  static void t17DuzentosAguardandoDistribuidosBalanceados() {
+    List<Id> vendedores = ImportacaoLeadsTestFactory.montarFila(3);
+    ImportacaoLeadsTestFactory.aplicarOverridesSol();
+    List<Lead> ls = leadsDriva(200, 126733000000L);
+    Importacao_Lote__c lote = ImportacaoLeadsTestFactory.novoLote('SOL_Generico');
+    List<Importacao_Linha__c> linhas = new List<Importacao_Linha__c>();
+    for (Integer i = 0; i < ls.size(); i++) {
+      Assert.areEqual(AGUARDANDO, ls[i].SOL_Status_Distribuicao__c, 'Pré-condição: aguardando.');
+      linhas.add(linhaDe(lote.Id, i + 1, ls[i], payloadSemCampoNovo()));
+    }
+    insert linhas;
+
+    // Em teste o batch roda um único execute(); scope 200 = bulk real.
+    rodar(lote.Id, 200);
+
+    Set<Id> ids = new Map<Id, Lead>(ls).keySet();
+    Map<Id, Integer> porVendedor = new Map<Id, Integer>();
+    for (AggregateResult ar : [
+      SELECT OwnerId dono, COUNT(Id) qtd
+      FROM Lead
+      WHERE Id IN :ids AND SOL_Status_Distribuicao__c = 'Distribuido'
+      GROUP BY OwnerId
+    ]) {
+      porVendedor.put((Id) ar.get('dono'), (Integer) ar.get('qtd'));
+    }
+    Integer total = 0;
+    for (Id v : vendedores) {
+      Integer q = porVendedor.containsKey(v) ? porVendedor.get(v) : 0;
+      Assert.isTrue(q == 66 || q == 67, 'T17: rodízio balanceado (66/67), vendedor com ' + q);
+      total += q;
+    }
+    Assert.areEqual(200, total, 'T17: os 200 distribuídos entre os vendedores.');
+    Assert.areEqual(200, tarefas(ids), 'T17: uma Task por lead.');
+    Importacao_Lote__c r = [SELECT Qtd_Atualizados__c, Qtd_Erros__c FROM Importacao_Lote__c WHERE Id = :lote.Id];
+    Assert.areEqual(200, r.Qtd_Atualizados__c, 'T17: 200 linhas atualizadas.');
+    Assert.areEqual(0, r.Qtd_Erros__c, 'T17: sem erros.');
+  }
+
+  // T18. Opt-out e negócio perdido aguardando: liberados, mas não distribuídos.
+  @IsTest
+  static void t18OptOutEPerdidoNaoSaoDistribuidos() {
+    ImportacaoLeadsTestFactory.montarFila(2);
+    ImportacaoLeadsTestFactory.aplicarOverridesSol();
+    List<Lead> ls = leadsDriva(2, 126734000000L);
+    update new List<Lead>{
+      new Lead(
+        Id = ls[0].Id,
+        Status = 'Desqualificado',
+        SOL_Motivo_Desqualificacao__c = 'Opt-out',
+        SOL_Opt_Out__c = true
+      ),
+      new Lead(
+        Id = ls[1].Id,
+        Status = 'Desqualificado',
+        SOL_Motivo_Desqualificacao__c = SOLNegocioPerdidoService.MOTIVO_DESQUALIFICACAO_PERDA,
+        SOL_Opt_Out__c = false
+      )
+    };
+    Importacao_Lote__c lote = ImportacaoLeadsTestFactory.novoLote('SOL_Generico');
+    insert new List<Importacao_Linha__c>{
+      linhaDe(lote.Id, 1, ls[0], payloadSemCampoNovo()),
+      linhaDe(lote.Id, 2, ls[1], payloadSemCampoNovo())
+    };
+
+    rodar(lote.Id, 50);
+
+    Id fila = filaSol();
+    for (Lead l : ls) {
+      Lead d = lerDistribuicao(l.Id);
+      Assert.areNotEqual('Distribuido', d.SOL_Status_Distribuicao__c, 'T18: não distribuído.');
+      Assert.areEqual(fila, d.OwnerId, 'T18: continua na Fila_Leads_SOL.');
+    }
+    Assert.areEqual(0, tarefas(new Map<Id, Lead>(ls).keySet()), 'T18: sem Task "1ª Ligação".');
+  }
+
+  // T19. Kill-switch desligado na liberação -> Fallback na Fila_Leads_SOL.
+  @IsTest
+  static void t19KillSwitchDesligadoVaiParaFallback() {
+    ImportacaoLeadsTestFactory.aplicarOverridesSol();
+    // Fila real: o fallback da distribuição é a Fila_Leads_SOL.
+    SOLDistribuicaoService.queueDeveloperNameOverride = null;
+    update new SOL_Distribuicao_Estado__c(
+      Id = [SELECT Id FROM SOL_Distribuicao_Estado__c WHERE Chave__c = 'SOL'].Id,
+      Ativo__c = false
+    );
+    Lead l = leadsDriva(1, 126735000000L)[0];
+    Importacao_Lote__c lote = ImportacaoLeadsTestFactory.novoLote('SOL_Generico');
+    insert linhaDe(lote.Id, 1, l, payloadSemCampoNovo());
+
+    rodar(lote.Id, 50);
+
+    Lead d = lerDistribuicao(l.Id);
+    Assert.areEqual('Fallback', d.SOL_Status_Distribuicao__c, 'T19: kill-switch desligado -> Fallback.');
+    Assert.areEqual(filaSol(), d.OwnerId, 'T19: fica na Fila_Leads_SOL.');
+    Assert.areEqual(0, tarefas(new Set<Id>{ l.Id }), 'T19: sem Task.');
+  }
+
   // ---------------------------------------------------------------- (22, 20)
 
   @IsTest
