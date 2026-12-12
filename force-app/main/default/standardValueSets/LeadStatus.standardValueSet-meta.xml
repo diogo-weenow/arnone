@@ -62,6 +62,18 @@
         <converted>false</converted>
     </standardValue>
     <standardValue>
+        <fullName>Cursando</fullName>
+        <default>false</default>
+        <label>Cursando</label>
+        <converted>false</converted>
+    </standardValue>
+    <standardValue>
+        <fullName>Formado</fullName>
+        <default>false</default>
+        <label>Formado</label>
+        <converted>false</converted>
+    </standardValue>
+    <standardValue>
         <fullName>Em contato</fullName>
         <default>false</default>
         <label>Em contato</label>

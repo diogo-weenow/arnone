@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Driva_Exige_BU_Escolhida</fullName>
+    <active>true</active>
+    <description>CLICKUP-12673 — lead do Driva sem B.U (nem informada, nem derivada do prefixo do nome da lista pelo flow Lead_BeforeCreate_Driva_Entrada).</description>
+    <errorConditionFormula>AND(ISNEW(), NOT(ISBLANK(NomeLista_Driva__c)), ISBLANK(TEXT(BUEscolhida__c)))</errorConditionFormula>
+    <errorDisplayField>BUEscolhida__c</errorDisplayField>
+    <errorMessage>O nome da lista do Driva precisa começar com a B.U: Soluções, Stech, Advogados, Scompany ou ESG (ex.: “Soluções - Indústria SP”).</errorMessage>
+</ValidationRule>

@@ -12,6 +12,11 @@
  *    Campos de propriedade, status, identidade, distribuição, cadência e estado
  *    do bot STE ficam numa blocklist e nunca são gravados. O Record Type e o
  *    OwnerId nunca mudam numa atualização.
+ *    (CLICKUP-12673) Modo DISTRIBUICAO_SOL: lead casado do Record Type SOL com
+ *    SOL_Status_Distribuicao__c = Aguardando_Enriquecimento (lead do Driva)
+ *    recebe Pendente no MESMO update da linha, mesmo sem campo mapeado
+ *    alterado; o flow SOL_Distribuir_Lead então o distribui. É a única escrita
+ *    de status: vem desta regra, nunca de coluna do arquivo (blocklist mantida).
  *  - CRIAR (só se o perfil cria): lead com o Record Type e a Unidade do perfil,
  *    Company/LastName mapeados, CNPJ formatado + normalizado, Status padrão e os
  *    campos Usar_Na_Criacao__c. Sem OwnerId. Modo DISTRIBUICAO_SOL: insert
@@ -103,6 +108,10 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
     'ste_prazo_envio_cnh__c',
     'ste_motivo_desqualificacao__c'
   };
+
+  /** (CLICKUP-12673) Status gravado ao liberar o lead aguardando enriquecimento. */
+  @TestVisible
+  private static final String STATUS_SOL_PENDENTE = 'Pendente';
 
   /** Colunas de criação: protegidas na atualização, sem gerar aviso. */
   private static final Set<String> COLUNAS_CRIACAO = new Set<String>{
@@ -293,7 +302,7 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
       }
     }
 
-    processarAtualizacoes(aAtualizar, matriz, camposLead, acc);
+    processarAtualizacoes(aAtualizar, perfil, matriz, camposLead, acc);
     processarCriacoes(aCriar, perfil, matriz, camposLead, acc);
 
     List<Importacao_Linha__c> todas = new List<Importacao_Linha__c>();
@@ -309,6 +318,7 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
 
   private static void processarAtualizacoes(
     List<Importacao_Linha__c> linhas,
+    Perfil_Importacao__mdt perfil,
     Map<String, Perfil_Importacao_Campo__mdt> matriz,
     Map<String, Schema.SObjectField> camposLead,
     Acumulador acc
@@ -341,6 +351,17 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
         [SELECT Id FROM Lead WHERE Id IN :todosIds WITH USER_MODE]
       );
     }
+
+    // (CLICKUP-12673) leads do Driva aguardando enriquecimento que esta
+    // importação libera para a distribuição SOL.
+    Set<Id> aguardando = new Set<Id>();
+    if (
+      perfil.Modo_Dono__c == ImportacaoLeadsController.MODO_DISTRIBUICAO_SOL &&
+      !todosIds.isEmpty()
+    ) {
+      aguardando = leadsAguardandoEnriquecimento(todosIds);
+    }
+    Set<Id> liberados = new Set<Id>();
 
     Map<Id, Lead> paraUpdate = new Map<Id, Lead>();
     Map<Id, Map<String, Object>> efetivo = new Map<Id, Map<String, Object>>();
@@ -419,7 +440,14 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
           mudou = true;
         }
 
-        if (mudou) {
+        // (CLICKUP-12673) casou o CNPJ de um lead aguardando: vai ao update
+        // mesmo sem campo mapeado alterado (o status é aplicado abaixo).
+        Boolean liberar =
+          aguardando.contains(leadId) && !liberados.contains(leadId);
+        if (liberar) {
+          liberados.add(leadId);
+        }
+        if (mudou || liberar) {
           paraUpdate.put(leadId, alvo);
           tocados++;
         }
@@ -441,7 +469,16 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
         AccessType.UPDATABLE,
         upd
       );
-      Database.SaveResult[] srs = Database.update(d.getRecords(), false);
+      List<SObject> gravar = d.getRecords();
+      // (CLICKUP-12673) status aplicado DEPOIS do stripInaccessible: é escrita
+      // da regra (o operador não tem nem deve ter edição do campo, que só a
+      // automação grava), não valor vindo do arquivo.
+      for (SObject s : gravar) {
+        if (liberados.contains(s.Id)) {
+          s.put('SOL_Status_Distribuicao__c', STATUS_SOL_PENDENTE);
+        }
+      }
+      Database.SaveResult[] srs = Database.update(gravar, false);
       for (Integer i = 0; i < srs.size(); i++) {
         if (!srs[i].isSuccess()) {
           leadsComFalha.add(updIds[i]);
@@ -629,6 +666,28 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
       m.put(l.Id, l);
     }
     return m;
+  }
+
+  /**
+   * (CLICKUP-12673) Entre os leads casados, os do Record Type SOL não
+   * convertidos com status Aguardando_Enriquecimento. Consulta sem USER_MODE de
+   * propósito: o operador não tem FLS do status (campo só da automação); o
+   * compartilhamento continua valendo (classe `with sharing`) e só leads que o
+   * operador já enxerga na consulta em modo usuário chegam ao update.
+   */
+  private static Set<Id> leadsAguardandoEnriquecimento(Set<Id> ids) {
+    return new Map<Id, Lead>(
+        [
+          SELECT Id
+          FROM Lead
+          WHERE
+            Id IN :ids
+            AND IsConverted = FALSE
+            AND RecordType.DeveloperName = :SOLDistribuicaoService.RECORD_TYPE_DEVELOPER_NAME
+            AND SOL_Status_Distribuicao__c = :SOLDistribuicaoService.STATUS_AGUARDANDO_ENRIQUECIMENTO
+        ]
+      )
+      .keySet();
   }
 
   private static Boolean campoAtualizavel(
