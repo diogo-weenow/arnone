@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>ESG_Alcada_Desconto__c</fullName>
-    <description>ESG Academy: quem autoriza o desconto. Ordem: até 10% (ou vazio) Vendedor; até o teto da campanha aplicado Campanha; aprovado e até o desconto aprovado Aprovado pela Diretoria; senão Exige aprovação da Diretoria. Base do processo ESG_Aprovacao_Desconto e da VR ESG_Avanco_Exige_Desconto_Autorizado. CLICKUP-12733 / CLICKUP-12735.</description>
+    <description>ESG Academy: quem autoriza o desconto. Ordem: até 10% (ou vazio) Vendedor; até o teto da campanha aplicado Campanha; aprovado e até o desconto aprovado Aprovado pela Diretoria; senão Exige aprovação da Diretoria. Base do processo ESG_Aprovacao_Desconto e da VR ESG_Avanco_Exige_Desconto_Autorizado. CLICKUP-12733 / CLICKUP-12735. Canal E-commerce fica fora da alçada e da aprovação (N19/RC-15, CLICKUP-12743).</description>
     <externalId>false</externalId>
-    <formula>IF(
+    <formula>IF(ISPICKVAL(ESG_Canal_Venda__c, &quot;E_commerce&quot;), &quot;E-commerce (política do site)&quot;, IF(
   OR(ISBLANK(ESG_Desconto__c), ESG_Desconto__c &lt;= 0.10),
   &quot;Vendedor&quot;,
   IF(
@@ -15,7 +15,7 @@
       &quot;Exige aprovação da Diretoria&quot;
     )
   )
-)</formula>
+))</formula>
     <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
     <inlineHelpText>Quem autoriza o desconto: Vendedor (até 10%), Campanha (até o teto), Aprovado pela Diretoria ou Exige aprovação da Diretoria.</inlineHelpText>
     <label>Alçada do desconto</label>

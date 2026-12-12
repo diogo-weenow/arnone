@@ -107,6 +107,17 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>ESG_Canal_Venda__c</picklist>
+        <values>
+            <fullName>E_commerce</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vendedor</fullName>
+            <default>true</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>ESG_Forma_Pagamento__c</picklist>
         <values>
             <fullName>Boleto</fullName>

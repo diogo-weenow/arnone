@@ -76,6 +76,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Opportunity.ESG_Canal_Venda__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Opportunity.ESG_Compromisso_Formalizado__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -92,6 +97,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Opportunity.ESG_Curso__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.ESG_Data_Compra__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -172,6 +182,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Opportunity.ESG_Valor_Tabela__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.ESG_Venda_Assistida__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Ecommerce_Exige_Data_Compra</fullName>
+    <active>true</active>
+    <description>ESG Academy: venda do canal E-commerce exige a data e hora da compra no site, não futura. US-33, CLICKUP-12743.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, ISPICKVAL(ESG_Canal_Venda__c, &quot;E_commerce&quot;), OR(ISBLANK(ESG_Data_Compra__c), ESG_Data_Compra__c &gt; NOW()))</errorConditionFormula>
+    <errorDisplayField>ESG_Data_Compra__c</errorDisplayField>
+    <errorMessage>Venda do site exige a data e hora da compra, conforme o comprovante. A data não pode ser futura.</errorMessage>
+</ValidationRule>
