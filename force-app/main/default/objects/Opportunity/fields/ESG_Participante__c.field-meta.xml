@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Participante__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>ESG Academy (US-27, B7 a): contato do aluno na matrícula de pessoa física. Preenchido com o contato principal (ContactId) quando o tipo é PF e o campo está vazio. Para entrar em Paga — Aguardando Turma o contato precisa ter nome, sobrenome, CPF, e-mail e celular (VR ESG_Paga_Exige_Dados_Participante). O CPF fica só no Contato. CLICKUP-12737 / CLICKUP-12736.</description>
+    <inlineHelpText>Aluno da matrícula de pessoa física. Nome, CPF, e-mail e celular ficam no cadastro do contato.</inlineHelpText>
+    <label>Participante</label>
+    <referenceTo>Contact</referenceTo>
+    <relationshipLabel>Oportunidades (participante ESG)</relationshipLabel>
+    <relationshipName>ESG_Oportunidades_Participante</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
