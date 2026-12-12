@@ -107,6 +107,21 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>ESG_Forma_Pagamento__c</picklist>
+        <values>
+            <fullName>Boleto</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cartao</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pix</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>ESG_Motivo_Perda__c</picklist>
         <values>
             <fullName>Concorrência</fullName>
@@ -130,6 +145,25 @@
         </values>
         <values>
             <fullName>Turma cancelada por quórum</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>ESG_Situacao_Pagamento__c</picklist>
+        <values>
+            <fullName>Aguardando_Pagamento</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Boleto_Emitido</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Estornado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pago</fullName>
             <default>false</default>
         </values>
     </picklistValues>

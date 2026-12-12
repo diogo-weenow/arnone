@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Situacao_Pagamento__c</fullName>
+    <description>ESG Academy (US-30): situação do pagamento da venda, única para PF e PJ. Vazia vira Aguardando pagamento (flow ESG_Oportunidade_Antes_Salvar). Boleto emitido só para PJ; Pago e Estornado exigem data e forma. Não muda a etapa sozinha. CLICKUP-12740 / CLICKUP-12736.</description>
+    <inlineHelpText>Atualize quando o pagamento for recebido ou estornado. Não muda a etapa sozinha.</inlineHelpText>
+    <label>Situação do pagamento</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Aguardando_Pagamento</fullName>
+                <default>false</default>
+                <label>Aguardando pagamento</label>
+            </value>
+            <value>
+                <fullName>Boleto_Emitido</fullName>
+                <default>false</default>
+                <label>Boleto emitido</label>
+            </value>
+            <value>
+                <fullName>Pago</fullName>
+                <default>false</default>
+                <label>Pago</label>
+            </value>
+            <value>
+                <fullName>Estornado</fullName>
+                <default>false</default>
+                <label>Estornado</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
