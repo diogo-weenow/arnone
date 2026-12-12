@@ -4,6 +4,9 @@
     <types>
         <members>ESGLeadBaseTest</members>
         <members>AcessoPorBUTest</members>
+        <members>DrivaEntradaLeadTest</members>
+        <members>ImportacaoLeadsControllerTest</members>
+        <members>LeadVincularCampanhaUTMTest</members>
         <members>SCOConversaoLeadTest</members>
         <members>SCOFunilLeadTest</members>
         <members>SCONutricaoDesqualificacaoLeadTest</members>

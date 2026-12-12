@@ -252,7 +252,17 @@ private class ImportacaoLeadsControllerTest {
     System.runAs(operador()) {
       ImportacaoLeadsTestFactory.montarFila(2);
       ImportacaoLeadsTestFactory.aplicarOverridesSol();
-      Lead esg = ImportacaoLeadsTestFactory.novoLeadCnpj('ESG', 'Esg', 'Emp ESG', ImportacaoLeadsTestFactory.CNPJ_A);
+      // ESG_Lead_Exige_Email (CLICKUP-12709): Lead da ESG Academy exige e-mail. Mesma
+      // massa do ImportacaoLeadsTestFactory.novoLeadCnpj, com o e-mail.
+      Lead esg = new Lead(
+        RecordTypeId = ImportacaoLeadsTestFactory.rt('ESG'),
+        LastName = 'Esg',
+        Company = 'Emp ESG',
+        CNPJ__c = ImportacaoLeadsDocumento.formatarCnpj(ImportacaoLeadsTestFactory.CNPJ_A),
+        Status = ImportacaoLeadsTestFactory.statusPadrao(),
+        Email = 'importacao.esg.cnpj@exemplo.invalid'
+      );
+      insert esg;
       Lead antes = [SELECT OwnerId, NumberOfEmployees, RecordTypeId FROM Lead WHERE Id = :esg.Id];
 
       ImportacaoLeadsController.PreviewDTO pv = carregar(
