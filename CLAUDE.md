@@ -28,3 +28,20 @@ Sandbox de desenvolvimento: alias `ArnoneDev`. Leia esta página antes de criar 
 - **Retrieve de RecordType sozinho** não traz os picklists de campos custom. Para comparar com a org, inclua os `CustomField` dos picklists no retrieve.
 - **Cruze sempre com a org:** describe esconde campo sem FLS para o usuário que consulta.
 - **Gate de PR:** nenhum PR sem pacote de validação revisado e a frase literal `AUTORIZADO ABRIR PR`.
+
+## Fundação da org — ESG Academy
+
+Verificado em 11/12/2026 em prod, UAT e dev, salvo onde indicado.
+
+- Enterprise Edition; locale e idioma pt_BR; fuso America/Sao_Paulo.
+- **Single currency** (o objeto CurrencyType não existe). Não ativar multi-currency.
+- **Ano fiscal padrão**, início em janeiro. Não ativar custom fiscal year.
+- **Person Accounts desligado e não será habilitado** (irreversível e afeta todas as BUs). Pessoa física = Conta + Contato.
+- BU ESG = RT `ESG` em Lead e Opportunity, prefixo de campo novo `ESG_`.
+- **PREMISSA PENDENTE DE CONFIRMAÇÃO DO PO (pergunta B1, sem resposta em 11/12/2026):** a ESG Academy é a mesma unidade "Instituto Global ESG". Até a resposta, o label do RT `ESG` ("Instituto Global ESG") e o nome interno ficam inalterados, e "ESG Academy" aparece só no nome do app. As regras de compartilhamento `Lead_ESG_BU` e `Opp_ESG_BU` usam o label do RT como critério: renomear o RT quebra a visibilidade da BU e exige reajustar as regras no mesmo pacote.
+- **PENDENTE (pergunta B2, sem resposta):** licenças Salesforce, segundo o plano de 11/12/2026: produção 10 de 10 usadas, dev 13 de 13. Não trava a dev; trava o teste por persona na UAT e o go-live.
+- Personas: Diretora = papel `Diretoria_ESG` + `PS_ESG_Comercial` + `PS_Cargo_Gestor`; Vendedor = `Comercial_ESG` + `PS_ESG_Comercial` + `PS_Cargo_Vendedor`; Marketing = modelo atual do Grupo (`PSG_Diretor_Global` + papel `Diretoria_Grupo`, resposta B3 do PO), sem permissão de converter.
+- Horário comercial "ESG Academy - Horário Comercial" e feriados: criados por ambiente na F0-A (pendente).
+- History tracking: Lead 20/20 em prod (19 na UAT; a dev muda com o CLICKUP-12679); a ESG não usa histórico de Lead. Opportunity 14/20 em prod e 18/20 em dev e UAT. A diferença são `Amount`, `CloseDate`, `OwnerId` e `StageName`, rastreados só nos sandboxes desde o baseline de 01/09. Nunca altere esses 4 arquivos de campo: o delta ligaria +4 em prod. A ESG reserva 1 vaga na Opp (`ESG_Turma__c`).
+- `PS_Marketing_UTM` é PS funcional, exceção temporária à regra "1 PS por BU e 1 por cargo"; a FLS vai para PS de BU ou de cargo em card próprio.
+- Arquivos com drift de prod que só podem ser alterados partindo da versão de produção: `Lead-Lead Layout`, `Lead-Lead STech Layout`, `Contact-Contact Layout`, FlexiPage `Lead_STE`, `LeadConvertSettings` (prod tem 21 mapeamentos, incluindo STech, que o repo não tem). Web-to-Lead: o `WebToX.settings` é igual nas três orgs, e `**/settings/**` é ignorado pelo pipeline.

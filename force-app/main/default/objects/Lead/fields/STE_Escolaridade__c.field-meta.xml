@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>STE_Escolaridade__c</fullName>
+    <description>Nível de escolaridade declarado, vindo da base do RD Station.</description>
+    <label>Escolaridade</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>true</sorted>
+            <value>
+                <fullName>Ensino fundamental</fullName>
+                <default>false</default>
+                <label>Ensino fundamental</label>
+            </value>
+            <value>
+                <fullName>Ensino médio completo</fullName>
+                <default>false</default>
+                <label>Ensino médio completo</label>
+            </value>
+            <value>
+                <fullName>Ensino superior</fullName>
+                <default>false</default>
+                <label>Ensino superior</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

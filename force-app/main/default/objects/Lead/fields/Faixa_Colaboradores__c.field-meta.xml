@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Faixa_Colaboradores__c</fullName>
+    <description>Quantidade de colaboradores da empresa, por faixa, informada nas landing pages da E.C.O.A. Usado na captacao de alta intencao e na captacao de e-books. Recebido via Web-to-Lead. O campo padrao NumberOfEmployees aceita apenas valores numericos e nao atende.</description>
+    <inlineHelpText>Faixa de colaboradores informada pelo lead no formulario da landing page.</inlineHelpText>
+    <label>Faixa de colaboradores</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>0 a 49</fullName>
+                <default>false</default>
+                <label>0 a 49</label>
+            </value>
+            <value>
+                <fullName>50 a 99</fullName>
+                <default>false</default>
+                <label>50 a 99</label>
+            </value>
+            <value>
+                <fullName>100 a 499</fullName>
+                <default>false</default>
+                <label>100 a 499</label>
+            </value>
+            <value>
+                <fullName>500 a 999</fullName>
+                <default>false</default>
+                <label>500 a 999</label>
+            </value>
+            <value>
+                <fullName>1000 a 5000</fullName>
+                <default>false</default>
+                <label>1000 a 5000</label>
+            </value>
+            <value>
+                <fullName>Acima de 5000</fullName>
+                <default>false</default>
+                <label>Acima de 5000</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

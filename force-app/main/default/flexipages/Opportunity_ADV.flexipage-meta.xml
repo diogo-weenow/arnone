@@ -169,41 +169,10 @@
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>adv_secao_perda</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.StageName}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Perdido</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Falta de Retorno</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Sem Interesse</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Desistência</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Honorários (Custo)</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Sem Fit</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Outros</rightValue>
+                        <operator>NE</operator>
+                        <rightValue>Ganho</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -630,6 +599,44 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.ADV_Motivo_Perda__c</fieldItem>
                 <identifier>RecordADVMotivoPerdacField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.StageName}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Perdido</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Falta de Retorno</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Sem Interesse</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Desistência</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Honorários (Custo)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Sem Fit</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.ADV_Motivo_Perda__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Outros</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-e27ef6d4-0d5c-4cb9-a951-263d018927ca</name>

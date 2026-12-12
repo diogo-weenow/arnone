@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Sinal_Intencao_Detalhe__c</fullName>
+    <description>CLICKUP-12709 (US-03) / CLICKUP-12721 (US-11). Detalhe do sinal de intenção de compra do Lead da ESG Academy. Obrigatório com sinal &quot;Outro&quot; (VR ESG_Sinal_Outro_Exige_Detalhe), opcional nos demais.</description>
+    <inlineHelpText>Descreva o sinal de intenção. Obrigatório quando o sinal é &quot;Outro&quot;.</inlineHelpText>
+    <label>Detalhe do sinal de intenção</label>
+    <length>1000</length>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

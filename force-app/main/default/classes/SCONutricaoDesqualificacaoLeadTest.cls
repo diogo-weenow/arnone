@@ -280,7 +280,8 @@ private class SCONutricaoDesqualificacaoLeadTest {
       CNPJ__c = CNPJ_SOL
     );
     List<Lead> outros = new List<Lead>();
-    for (String bu : new List<String>{ 'ADV', 'ESG', 'STE' }) {
+    // CLICKUP-12709: a ESG saiu do Captacao_Padrao; o isolamento ESG está no ESGLeadBaseTest.
+    for (String bu : new List<String>{ 'ADV', 'STE' }) {
       outros.add(
         new Lead(RecordTypeId = rt(bu), LastName = 'Lead ' + bu, Company = 'Empresa ' + bu, Status = 'Novo')
       );

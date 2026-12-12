@@ -52,4 +52,12 @@
         <masterLabel>E-mail</masterLabel>
         <translation>Email</translation>
     </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Masterclass</masterLabel>
+        <translation>Masterclass</translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Landing page de curso</masterLabel>
+        <translation>Course landing page</translation>
+    </valueTranslation>
 </StandardValueSetTranslation>

@@ -9,5 +9,5 @@
   ISBLANK(ADV_Detalhe_Perda__c)
 )</errorConditionFormula>
     <errorDisplayField>ADV_Detalhe_Perda__c</errorDisplayField>
-    <errorMessage>Descreva o motivo no campo Detalhe da perda quando o motivo for Outros.</errorMessage>
+    <errorMessage>Para o motivo Outros, preencha o Detalhe da perda na página da Oportunidade antes de fechar como Perdido.</errorMessage>
 </ValidationRule>

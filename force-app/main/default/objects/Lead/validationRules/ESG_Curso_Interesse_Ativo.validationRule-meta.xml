@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Curso_Interesse_Ativo</fullName>
+    <active>true</active>
+    <description>CLICKUP-12709 (US-03). O curso escolhido precisa estar ativo no catálogo no momento da escolha (criação ou mudança do campo). Desativar o produto depois não trava o Lead. A unidade ESG vem do filtro de lookup.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;ESG&apos;,
+  OR(ISNEW(), ISCHANGED(ESG_Curso_Interesse__c)),
+  NOT(ISBLANK(ESG_Curso_Interesse__c)),
+  NOT(ESG_Curso_Interesse__r.IsActive)
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Curso_Interesse__c</errorDisplayField>
+    <errorMessage>Este curso está inativo no catálogo.</errorMessage>
+</ValidationRule>

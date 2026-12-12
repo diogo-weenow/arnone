@@ -333,6 +333,10 @@
     <picklistValues>
         <picklist>SOL_Status_Distribuicao__c</picklist>
         <values>
+            <fullName>Aguardando_Enriquecimento</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Distribuido</fullName>
             <default>false</default>
         </values>
