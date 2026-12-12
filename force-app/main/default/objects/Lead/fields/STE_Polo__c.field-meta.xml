@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>STE_Polo__c</fullName>
+    <description>Polo do Instituto STech onde o candidato estuda. Diferente da região de SP, que é onde ele mora.</description>
+    <label>Polo</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>true</sorted>
+            <value>
+                <fullName>Barra Funda</fullName>
+                <default>false</default>
+                <label>Barra Funda</label>
+            </value>
+            <value>
+                <fullName>Guarulhos</fullName>
+                <default>false</default>
+                <label>Guarulhos</label>
+            </value>
+            <value>
+                <fullName>Itaim Paulista</fullName>
+                <default>false</default>
+                <label>Itaim Paulista</label>
+            </value>
+            <value>
+                <fullName>Zona Sul - Heliópolis</fullName>
+                <default>false</default>
+                <label>Zona Sul - Heliópolis</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

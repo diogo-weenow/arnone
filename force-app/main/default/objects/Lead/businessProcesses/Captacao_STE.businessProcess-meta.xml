@@ -4,11 +4,23 @@
     <description>Processo de captação exclusivo do Instituto STech (funil Stech Telecom). Difere do Captacao_Padrao por incluir a etapa Validação, onde o candidato entra ao enviar a CNH (US 04). Separado justamente para que Validação não apareça nas outras 4 unidades.</description>
     <isActive>true</isActive>
     <values>
+        <fullName>Apto para Conversão</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Cursando</fullName>
+        <default>false</default>
+    </values>
+    <values>
         <fullName>Desqualificado</fullName>
         <default>false</default>
     </values>
     <values>
         <fullName>Em Qualificação</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Formado</fullName>
         <default>false</default>
     </values>
     <values>

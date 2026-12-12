@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Entrada em Desqualificado: grava data e hora atuais. Assignment puro, sem DML extra.</description>
+        <name>Gravar_Data_Desqualificacao</name>
+        <label>Gravar a data da desqualificação</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Data_Desqualificacao__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Saída de Desqualificado: limpa a data. Assignment puro, sem DML extra.</description>
+        <name>Limpar_Data_Desqualificacao</name>
+        <label>Limpar a data da desqualificação</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Data_Desqualificacao__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Só a ESG Academy grava o marco. Fecha por padrão: Record Type ausente ou diferente não altera nada.</description>
+        <name>Decidir_Record_Type_ESG</name>
+        <label>É Record Type ESG?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — outra BU</defaultConnectorLabel>
+        <rules>
+            <name>E_Record_Type_ESG</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordTypeId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Obter_Record_Type_ESG.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Decidir_Entrada_Ou_Saida</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>O filtro de entrada só deixa passar a entrada em Desqualificado ou a saída com data preenchida. Aqui escolhe gravar ou limpar.</description>
+        <name>Decidir_Entrada_Ou_Saida</name>
+        <label>Entrou ou saiu de Desqualificado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Limpar_Data_Desqualificacao</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Saiu de Desqualificado</defaultConnectorLabel>
+        <rules>
+            <name>Entrou_Em_Desqualificado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Status</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Desqualificado</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Gravar_Data_Desqualificacao</targetReference>
+            </connector>
+            <label>Entrou em Desqualificado</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12722 (US-12). BU ESG Academy: grava em ESG_Data_Desqualificacao__c a data e hora de cada entrada do Lead em Desqualificado (criação já desqualificada ou mudança de Status para Desqualificado) e limpa a data quando o Lead sai de Desqualificado. BEFORE-SAVE: atualiza o próprio registro sem DML extra. O Record Type é conferido por Get Records + Decision (mesmo padrão dos before-save SCO de Lead, ex.: SCO_Lead_Optout_Ao_Desqualificar); sem Id fixado no metadado. Não muda dono, não distribui e não calcula prazo.</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Lead_BeforeSave_Marcos {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Lead_BeforeSave_Marcos</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Record Type ESG de Lead, pelo DeveloperName. Filtro constante: a plataforma bulkifica (uma consulta por transação).</description>
+        <name>Obter_Record_Type_ESG</name>
+        <label>Obter o Record Type ESG de Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Record_Type_ESG</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Lead</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>ESG</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Record_Type_ESG</targetReference>
+        </connector>
+        <filterFormula>OR(
+  AND(
+    ISPICKVAL({!$Record.Status}, &apos;Desqualificado&apos;),
+    OR(ISNEW(), ISCHANGED({!$Record.Status}))
+  ),
+  AND(
+    NOT(ISPICKVAL({!$Record.Status}, &apos;Desqualificado&apos;)),
+    NOT(ISBLANK({!$Record.ESG_Data_Desqualificacao__c}))
+  )
+)</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1000</triggerOrder>
+</Flow>

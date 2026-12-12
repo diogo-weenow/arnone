@@ -12,6 +12,34 @@
     <objectMapping>
         <inputObject>Lead</inputObject>
         <mappingFields>
+            <inputField>UTM_Campaign__c</inputField>
+            <outputField>UTM_Campaign__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>UTM_Campaign_Name__c</inputField>
+            <outputField>UTM_Campaign_Name__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>UTM_Content__c</inputField>
+            <outputField>UTM_Content__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>UTM_Medium__c</inputField>
+            <outputField>UTM_Medium__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>UTM_Source__c</inputField>
+            <outputField>UTM_Source__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>UTM_Term__c</inputField>
+            <outputField>UTM_Term__c</outputField>
+        </mappingFields>
+        <outputObject>Contact</outputObject>
+    </objectMapping>
+    <objectMapping>
+        <inputObject>Lead</inputObject>
+        <mappingFields>
             <inputField>SOL_Produto_Interesse__c</inputField>
             <outputField>SOL_Produto_Negocio__c</outputField>
         </mappingFields>

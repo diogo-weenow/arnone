@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>What the prospect asked for that shows purchase intent. Required to qualify (SQL). With "Other", describe it in the detail.</help>
+    <label>Purchase intent signal</label>
+    <name>ESG_Sinal_Intencao__c</name>
+    <picklistValues>
+        <masterLabel>Pediu para falar com especialista</masterLabel>
+        <translation>Asked to talk to a specialist</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Pediu link de pagamento</masterLabel>
+        <translation>Asked for a payment link</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Inscrição de equipe</masterLabel>
+        <translation>Team enrollment</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Pediu aviso de turma confirmada</masterLabel>
+        <translation>Asked to be notified of a confirmed class</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Outro</masterLabel>
+        <translation>Other</translation>
+    </picklistValues>
+</CustomFieldTranslation>

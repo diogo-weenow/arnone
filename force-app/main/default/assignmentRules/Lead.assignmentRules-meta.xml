@@ -4,6 +4,51 @@
         <fullName>Atribuicao_Leads</fullName>
         <active>true</active>
         <ruleEntry>
+            <assignedTo>Fila_Leads_STE</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <criteriaItems>
+                <field>Lead.BUEscolhida__c</field>
+                <operation>equals</operation>
+                <value>Stech</value>
+            </criteriaItems>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Fila_Leads_SOL</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <criteriaItems>
+                <field>Lead.BUEscolhida__c</field>
+                <operation>equals</operation>
+                <value>Soluções</value>
+            </criteriaItems>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Fila_Leads_ADV</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <criteriaItems>
+                <field>Lead.BUEscolhida__c</field>
+                <operation>equals</operation>
+                <value>Advogados</value>
+            </criteriaItems>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Fila_Leads_SCO</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <criteriaItems>
+                <field>Lead.BUEscolhida__c</field>
+                <operation>equals</operation>
+                <value>Scompany</value>
+            </criteriaItems>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Fila_Leads_ESG</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <criteriaItems>
+                <field>Lead.BUEscolhida__c</field>
+                <operation>equals</operation>
+                <value>ESG Academy</value>
+            </criteriaItems>
+        </ruleEntry>
+        <ruleEntry>
             <assignedTo>Fila_STE_Fria</assignedTo>
             <assignedToType>Queue</assignedToType>
             <booleanFilter>1 AND 2</booleanFilter>

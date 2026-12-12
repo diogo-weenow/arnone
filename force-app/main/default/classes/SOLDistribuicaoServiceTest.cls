@@ -796,6 +796,50 @@ private class SOLDistribuicaoServiceTest {
     );
   }
 
+  // CLICKUP-12673 (T12): lead do Driva aguardando enriquecimento é ignorado e
+  // o ponteiro não se move.
+  @IsTest
+  static void leadAguardandoEnriquecimentoEhIgnorado() {
+    Cenario c = montarCenario(2);
+    List<Lead> leads = leadsSOLPristinos(2);
+    Set<Id> ids = new Map<Id, Lead>(leads).keySet();
+    // O update não dispara o SOL_Distribuir_Lead: o Lead deixa de atender a
+    // entrada (Aguardando_Enriquecimento).
+    update new Lead(
+      Id = leads[0].Id,
+      SOL_Status_Distribuicao__c = SOLDistribuicaoService.STATUS_AGUARDANDO_ENRIQUECIMENTO
+    );
+    Id ownerAguardando = ownersDe(ids).get(leads[0].Id);
+
+    Test.startTest();
+    SOLDistribuicaoService.Resultado r = SOLDistribuicaoService.distribuir(
+      new List<Id>(ids)
+    );
+    Test.stopTest();
+
+    System.assertEquals(1, r.distribuidos, 'Só o lead sem aguardar é distribuído.');
+    System.assertEquals(1, r.ignorados, 'O aguardando é contado como ignorado.');
+    Map<Id, String> st = statusDe(ids);
+    System.assertEquals(
+      SOLDistribuicaoService.STATUS_AGUARDANDO_ENRIQUECIMENTO,
+      st.get(leads[0].Id),
+      'Status do aguardando intacto.'
+    );
+    System.assertEquals('Distribuido', st.get(leads[1].Id));
+    System.assertEquals(
+      ownerAguardando,
+      ownersDe(ids).get(leads[0].Id),
+      'Dono do aguardando intacto.'
+    );
+    System.assertEquals(c.vendedores[0], estado().Ultimo_Usuario__c, 'Ponteiro avança só pelo distribuído.');
+    System.assert(estado().Total_Distribuido__c == 1, 'Total soma só o distribuído.');
+    System.assertEquals(
+      0,
+      [SELECT COUNT() FROM Task WHERE WhoId = :leads[0].Id AND Subject = '1ª Ligação'],
+      'Aguardando não recebe a Task "1ª Ligação".'
+    );
+  }
+
   @IsTest
   static void colecaoVaziaOuNulaNaoFazNada() {
     Test.startTest();

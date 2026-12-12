@@ -232,6 +232,10 @@ private class AcessoPorBUTest {
       // SCO_Lead_Exige_Origem (CLICKUP-11811): Lead S Company exige origem.
       l.LeadSource = 'Indicacao';
     }
+    if (rt == 'ESG') {
+      // ESG_Lead_Exige_Email (CLICKUP-12709): Lead da ESG Academy exige e-mail.
+      l.Email = 'apb.lead.esg@exemplo.invalid';
+    }
     return l;
   }
 

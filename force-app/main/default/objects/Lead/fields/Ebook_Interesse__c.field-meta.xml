@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Ebook_Interesse__c</fullName>
+    <description>Material (e-book) que originou o cadastro do lead na landing page da E.C.O.A. Texto livre para nao exigir alteracao de metadado a cada material novo publicado pelo Marketing. Recebido via Web-to-Lead.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Nome do e-book que originou o cadastro.</inlineHelpText>
+    <label>E-book de interesse</label>
+    <length>255</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

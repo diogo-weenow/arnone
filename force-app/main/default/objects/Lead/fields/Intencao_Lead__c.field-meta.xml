@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Intencao_Lead__c</fullName>
+    <description>Intencao declarada do lead no formulario da landing page da E.C.O.A.: download de e-book ou solicitacao para falar com um especialista. Recebido via Web-to-Lead.</description>
+    <inlineHelpText>O que o lead pediu no formulario: baixar um e-book ou falar com um especialista.</inlineHelpText>
+    <label>Intencao do lead</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Download de e-book</fullName>
+                <default>false</default>
+                <label>Download de e-book</label>
+            </value>
+            <value>
+                <fullName>Falar com um especialista</fullName>
+                <default>false</default>
+                <label>Falar com um especialista</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

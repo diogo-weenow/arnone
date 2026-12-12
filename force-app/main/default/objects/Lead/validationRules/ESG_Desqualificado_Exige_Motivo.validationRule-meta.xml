@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Desqualificado_Exige_Motivo</fullName>
+    <active>true</active>
+    <description>CLICKUP-12722 (US-12). Lead da ESG Academy em &quot;Desqualificado&quot; exige o Motivo da desqualificação. Com motivo &quot;Outro&quot;, a observação é exigida pela VR ESG_Desqualif_Outro_Exige_Observacao.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;ESG&apos;,
+  ISPICKVAL(Status, &apos;Desqualificado&apos;),
+  ISBLANK(TEXT(ESG_Motivo_Desqualificacao__c))
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Motivo_Desqualificacao__c</errorDisplayField>
+    <errorMessage>Informe o motivo da desqualificação.</errorMessage>
+</ValidationRule>

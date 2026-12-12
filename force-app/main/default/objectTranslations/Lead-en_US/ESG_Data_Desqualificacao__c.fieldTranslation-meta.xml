@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Filled automatically when the lead enters Disqualified and cleared when it leaves.</help>
+    <label>Disqualification date</label>
+    <name>ESG_Data_Desqualificacao__c</name>
+</CustomFieldTranslation>
