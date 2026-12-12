@@ -55,7 +55,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Get_Links</targetReference>
+            <targetReference>Get_Arquivo_Publicado</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Não — registro já existe</defaultConnectorLabel>
         <rules>
@@ -72,6 +72,29 @@
                 <targetReference>Erro_Criacao</targetReference>
             </connector>
             <label>Criação já com compromisso</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Arquivo enviado na própria Oportunidade (ContentVersion) libera a marcação sem consultar vínculos.</description>
+        <name>Tem_Arquivo_Publicado</name>
+        <label>Tem arquivo enviado na Opp?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Links</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Sim_Arquivo_Publicado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Arquivo_Publicado</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Sim</label>
         </rules>
     </decisions>
     <decisions>
@@ -121,7 +144,7 @@
             <label>Sem arquivo</label>
         </rules>
     </decisions>
-    <description>CLICKUP-12736 / CLICKUP-12738 (US-28, B8 b) — ESG Academy. Bloqueia marcar o compromisso de compra formalizado sem arquivo vinculado à própria Oportunidade (notas não contam). Mesmo desenho do ADV_Validar_Ganho_Com_Contrato, que não é alterado. Before-save, criação e alteração, triggerOrder 320; só dispara quando o compromisso passa a marcado (ISNEW ou ISCHANGED): editar outro campo não consulta arquivos. Apagar o arquivo depois não desmarca (risco aceito).</description>
+    <description>CLICKUP-12736 / CLICKUP-12738 (US-28, B8 b) — ESG Academy. Bloqueia marcar o compromisso de compra formalizado sem arquivo (não nota) vinculado à própria Oportunidade. Primeiro procura arquivo enviado na Opp (ContentVersion.FirstPublishLocationId, uma consulta por lote); sem ele, usa como reserva o desenho do ADV_Validar_Ganho_Com_Contrato (ContentDocumentLink + ContentDocument), que não é alterado. Before-save, criação e alteração, triggerOrder 390 (validações da Opp ESG na faixa 390-399); só dispara quando o compromisso passa a marcado (ISNEW ou ISCHANGED): editar outro campo não consulta arquivos. Riscos aceitos: arquivo enviado na Opp e depois só desvinculado continua contando; lote grande sem arquivo enviado na Opp pode estourar o limite de consultas.</description>
     <environments>Default</environments>
     <interviewLabel>ESG_Oportunidade_Validar_Compromisso {!$Flow.CurrentDateTime}</interviewLabel>
     <label>ESG_Oportunidade_Validar_Compromisso</label>
@@ -152,6 +175,43 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Arquivo (não nota) enviado na própria Oportunidade. Filtro por $Record.Id: a plataforma agrupa a consulta entre as interviews (uma por lote).</description>
+        <name>Get_Arquivo_Publicado</name>
+        <label>Buscar arquivo enviado na Oportunidade</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Tem_Arquivo_Publicado</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>FirstPublishLocationId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>FileType</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>SNOTE</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsLatest</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ContentVersion</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <name>Get_Links</name>
         <label>Buscar vínculos de arquivos da Oportunidade</label>
@@ -216,7 +276,7 @@
         <triggerType>RecordBeforeSave</triggerType>
     </start>
     <status>Active</status>
-    <triggerOrder>320</triggerOrder>
+    <triggerOrder>390</triggerOrder>
     <variables>
         <name>IdsDocumentos</name>
         <dataType>String</dataType>

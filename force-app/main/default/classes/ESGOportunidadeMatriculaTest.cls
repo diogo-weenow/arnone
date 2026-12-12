@@ -575,33 +575,72 @@ private class ESGOportunidadeMatriculaTest {
     assertRecusa(r4, MSG_COMPR_PJ, 'T05a marcar em PF');
   }
 
-  /** T05b. Só nota: recusado pelo flow; com arquivo (ContentVersion): passa; criar já marcado: recusado. */
+  /**
+   * T05b. (i) só nota vinculada: recusado; (ii) arquivo enviado na Opp: passa; (iii) arquivo publicado em
+   * outra Opp e só vinculado a esta (reserva por ContentDocumentLink): passa; (iv) nota publicada na própria
+   * Opp (FileType SNOTE), nada mais vinculado: recusado; (v) criar já marcado: recusado; nada vinculado: recusado.
+   */
   @IsTest
   static void t05bCompromissoExigeArquivo() {
     Opportunity soNota = oppPj('T05b nota');
     Opportunity comArquivo = oppPj('T05b arquivo');
     Opportunity semNada = oppPj('T05b nada');
-    insert as system new List<Opportunity>{ soNota, comArquivo, semNada };
+    Opportunity vinculado = oppPj('T05b vinculado');
+    Opportunity notaPublicada = oppPj('T05b nota publicada');
+    Opportunity origem = oppPj('T05b origem');
+    insert as system new List<Opportunity>{ soNota, comArquivo, semNada, vinculado, notaPublicada, origem };
     anexarNota(soNota.Id);
     insert as system arquivo(comArquivo.Id);
+    vincularArquivoDeOutraOpp(origem.Id, new List<Id>{ vinculado.Id });
+    ContentVersion nota = new ContentVersion(
+      Title = PREFIXO + ' Nota publicada',
+      PathOnClient = 'nota.snote',
+      VersionData = Blob.valueOf('nota'),
+      FirstPublishLocationId = notaPublicada.Id
+    );
+    insert as system nota;
+    String tipoNota = [SELECT FileType FROM ContentVersion WHERE Id = :nota.Id WITH SYSTEM_MODE].FileType;
     Opportunity criadaMarcada = oppPj('T05b criada marcada');
     criadaMarcada.ESG_Compromisso_Formalizado__c = true;
     criadaMarcada.ESG_Data_Compromisso__c = Date.today();
 
     Test.startTest();
-    Database.SaveResult rNota = salvar(new Opportunity(Id = soNota.Id, ESG_Compromisso_Formalizado__c = true, ESG_Data_Compromisso__c = Date.today()));
-    Database.SaveResult rArquivo = salvar(
-      new Opportunity(Id = comArquivo.Id, ESG_Compromisso_Formalizado__c = true, ESG_Data_Compromisso__c = Date.today())
-    );
-    Database.SaveResult rNada = salvar(new Opportunity(Id = semNada.Id, ESG_Compromisso_Formalizado__c = true, ESG_Data_Compromisso__c = Date.today()));
+    Database.SaveResult rNota = salvar(marcar(soNota.Id));
+    Database.SaveResult rArquivo = salvar(marcar(comArquivo.Id));
+    Database.SaveResult rVinculado = salvar(marcar(vinculado.Id));
+    Database.SaveResult rNotaPublicada = salvar(marcar(notaPublicada.Id));
+    Database.SaveResult rNada = salvar(marcar(semNada.Id));
     Database.SaveResult rCriada = salvar(criadaMarcada);
     Test.stopTest();
 
-    assertRecusa(rNota, MSG_ARQUIVO, 'T05b só nota');
-    assertPassa(rArquivo, 'T05b com arquivo');
+    assertRecusa(rNota, MSG_ARQUIVO, 'T05b (i) só nota');
+    assertPassa(rArquivo, 'T05b (ii) arquivo enviado na Opp');
+    assertPassa(rVinculado, 'T05b (iii) arquivo de outra Opp só vinculado');
+    Assert.areEqual('SNOTE', tipoNota, 'T05b (iv): a massa é de fato uma nota (FileType SNOTE).');
+    assertRecusa(rNotaPublicada, MSG_ARQUIVO, 'T05b (iv) nota publicada na própria Opp');
     assertRecusa(rNada, MSG_ARQUIVO, 'T05b nada vinculado');
-    assertRecusa(rCriada, MSG_ARQUIVO, 'T05b criar já marcado');
+    assertRecusa(rCriada, MSG_ARQUIVO, 'T05b (v) criar já marcado');
     Assert.isTrue(ler(comArquivo.Id).ESG_Compromisso_Formalizado__c, 'T05b: compromisso gravado.');
+  }
+
+  private static Opportunity marcar(Id oppId) {
+    return new Opportunity(Id = oppId, ESG_Compromisso_Formalizado__c = true, ESG_Data_Compromisso__c = Date.today());
+  }
+
+  /** Um arquivo por destino, publicado na Opp de origem e vinculado ao destino só por ContentDocumentLink. */
+  private static void vincularArquivoDeOutraOpp(Id origemId, List<Id> destinos) {
+    List<ContentVersion> cvs = new List<ContentVersion>();
+    for (Id d : destinos) {
+      cvs.add(arquivo(origemId));
+    }
+    insert as system cvs;
+    Set<Id> ids = new Map<Id, ContentVersion>(cvs).keySet();
+    List<ContentVersion> lidos = [SELECT ContentDocumentId FROM ContentVersion WHERE Id IN :ids WITH SYSTEM_MODE];
+    List<ContentDocumentLink> links = new List<ContentDocumentLink>();
+    for (Integer i = 0; i < destinos.size(); i++) {
+      links.add(new ContentDocumentLink(LinkedEntityId = destinos[i], ContentDocumentId = lidos[i].ContentDocumentId, ShareType = 'V'));
+    }
+    insert as system links;
   }
 
   /** T05c. Com o compromisso já marcado, editar outro campo não consulta arquivos: passa mesmo com o arquivo apagado. */
@@ -622,7 +661,7 @@ private class ESGOportunidadeMatriculaTest {
 
     assertPassa(r, 'T05c editar outro campo com arquivo apagado');
     Assert.isTrue(ler(o.Id).ESG_Compromisso_Formalizado__c, 'T05c: apagar o arquivo não desmarca o compromisso (risco aceito).');
-    System.debug(LoggingLevel.INFO, 'T05c consultas na edição: ' + consultas);
+    Assert.areEqual(0, consultas, 'T05c: editar outro campo não consulta arquivos (0 consultas).');
   }
 
   // ============================================================ T06 entrada em Matrícula Realizada
@@ -788,22 +827,6 @@ private class ESGOportunidadeMatriculaTest {
       marcar.add(new Opportunity(Id = o.Id, ESG_Compromisso_Formalizado__c = true, ESG_Data_Compromisso__c = Date.today()));
     }
 
-    // Lote pequeno (10), fora do startTest: custo de consultas por registro do flow de compromisso.
-    List<Opportunity> base10 = new List<Opportunity>();
-    List<Opportunity> marcar10 = new List<Opportunity>();
-    for (Integer i = 0; i < 10; i++) {
-      base10.add(base.remove(0));
-      marcar10.add(marcar.remove(0));
-    }
-    Integer p0 = Limits.getQueries();
-    update as system base10;
-    Integer base10Consultas = Limits.getQueries() - p0;
-    Integer p1 = Limits.getQueries();
-    update as system marcar10;
-    Integer marcar10Consultas = Limits.getQueries() - p1;
-    String custo10 = 'lote de 10: base=' + base10Consultas + ', com compromisso=' + marcar10Consultas;
-    System.debug(LoggingLevel.INFO, 'T09b ' + custo10);
-
     Test.startTest();
     // Linha de base: o mesmo lote sem mexer no compromisso (o flow de compromisso não entra).
     Integer q0 = Limits.getQueries();
@@ -818,13 +841,46 @@ private class ESGOportunidadeMatriculaTest {
     for (Database.SaveResult r : rs) {
       aceitas += r.isSuccess() ? 1 : 0;
     }
-    Assert.areEqual(190, aceitas, 'T09b: as 190 restantes aceitas num único update (' + custo10 + '; lote: base=' + consultasBase + ', com compromisso=' + consultasCompromisso + '). Primeiro erro: ' + (rs[0].isSuccess() ? '' : erros(rs[0].getErrors())));
+    Assert.areEqual(200, aceitas, 'T09b: as 200 aceitas num único update. Primeiro erro: ' + (rs[0].isSuccess() ? '' : erros(rs[0].getErrors())));
     Assert.areEqual(200, [SELECT COUNT() FROM Opportunity WHERE Id IN :os AND ESG_Compromisso_Formalizado__c = TRUE WITH SYSTEM_MODE], 'T09b: 200 marcadas.');
     Integer doFlow = consultasCompromisso - consultasBase;
+    System.debug(LoggingLevel.ERROR, 'T09b consultas: base=' + consultasBase + ', com compromisso=' + consultasCompromisso + ', do flow=' + doFlow);
     Assert.isTrue(
       doFlow <= 3,
-      'T09b: o flow de compromisso consulta no máximo 3 vezes pelo lote (' + custo10 + '). Base=' + consultasBase + ', com compromisso=' + consultasCompromisso
+      'T09b: o flow de compromisso consulta no máximo 3 vezes pelo lote. Base=' + consultasBase + ', com compromisso=' + consultasCompromisso
     );
+  }
+
+  /** T09c. 20 Opps PJ com arquivo só vinculado (publicado em outra Opp): todas aceitas pela reserva; custo registrado (risco aceito). */
+  @IsTest
+  static void t09cVolumeCompromissoPorVinculo() {
+    List<Opportunity> os = new List<Opportunity>();
+    for (Integer i = 0; i < 20; i++) {
+      os.add(oppPj('VolVinc ' + i));
+    }
+    Opportunity origem = oppPj('VolVinc origem');
+    insert as system os;
+    insert as system origem;
+    List<Id> destinos = new List<Id>();
+    List<Opportunity> marcados = new List<Opportunity>();
+    for (Opportunity o : os) {
+      destinos.add(o.Id);
+      marcados.add(marcar(o.Id));
+    }
+    vincularArquivoDeOutraOpp(origem.Id, destinos);
+
+    Test.startTest();
+    Integer q0 = Limits.getQueries();
+    List<Database.SaveResult> rs = Database.update(marcados, false, AccessLevel.SYSTEM_MODE);
+    Integer consultas = Limits.getQueries() - q0;
+    Test.stopTest();
+
+    Integer aceitas = 0;
+    for (Database.SaveResult r : rs) {
+      aceitas += r.isSuccess() ? 1 : 0;
+    }
+    System.debug(LoggingLevel.ERROR, 'T09c consultas da marcação de 20 pela reserva: ' + consultas);
+    Assert.areEqual(20, aceitas, 'T09c: as 20 aceitas pelo caminho de reserva. Primeiro erro: ' + (rs[0].isSuccess() ? '' : erros(rs[0].getErrors())));
   }
 
   // ============================================================ T10-T12 personas

@@ -153,7 +153,7 @@
             <label>Sim</label>
         </rules>
     </decisions>
-    <description>CLICKUP-12736 (US-26/27/28/30, CLICKUP-12737, CLICKUP-12738, CLICKUP-12740). Before-save único de alteração da Opp ESG; as fatias seguintes estendem este flow. Criação e alteração, triggerOrder 310 (depois do ESG_Oportunidade_Lista_Preco_Padrao, 300). Três decisões independentes, sem consulta: (a) situação do pagamento vazia vira Aguardando pagamento; (b) PF sem participante recebe o contato principal (ContactId); (c) data da matrícula vazia em Paga ou Matrícula Realizada recebe a data de hoje, uma única vez. Entrada por fórmula RecordType.DeveloperName = ESG: fora da ESG o flow nem inicia.</description>
+    <description>CLICKUP-12736 (US-26/27/28/30, CLICKUP-12737, CLICKUP-12738, CLICKUP-12740). Before-save de enriquecimento da Opp ESG (sem consulta). Criação e alteração, triggerOrder 305. Ordem dos before-save da Opp ESG: 300 ESG_Oportunidade_Lista_Preco_Padrao, 305 este, 310 ESG_Oportunidade_Teto_Campanha (O2), 390 ESG_Oportunidade_Validar_Compromisso. Três decisões independentes, sem consulta: (a) situação do pagamento vazia vira Aguardando pagamento; (b) PF sem participante recebe o contato principal (ContactId); (c) data da matrícula vazia em Paga ou Matrícula Realizada recebe a data de hoje, uma única vez. Entrada por fórmula RecordType.DeveloperName = ESG: fora da ESG o flow nem inicia.</description>
     <environments>Default</environments>
     <interviewLabel>ESG_Oportunidade_Antes_Salvar {!$Flow.CurrentDateTime}</interviewLabel>
     <label>ESG_Oportunidade_Antes_Salvar</label>
@@ -182,5 +182,5 @@
         <triggerType>RecordBeforeSave</triggerType>
     </start>
     <status>Active</status>
-    <triggerOrder>310</triggerOrder>
+    <triggerOrder>305</triggerOrder>
 </Flow>
