@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Turma__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>ESG Academy (CLICKUP-12744): turma em que a matrícula entra. Só turma do mesmo curso da negociação (lookup filter) e, no vínculo, Aberta ou Confirmada (VR ESG_Turma_Vinculo_Exige_Turma_Valida).</description>
+    <inlineHelpText>Turma do curso desta negociação, aberta ou confirmada.</inlineHelpText>
+    <label>Turma</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>Escolha uma turma do mesmo curso desta negociação.</errorMessage>
+        <filterItems>
+            <field>ESG_Turma__c.ESG_Curso__c</field>
+            <operation>equals</operation>
+            <valueField>$Source.ESG_Curso__c</valueField>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>ESG_Turma__c</referenceTo>
+    <relationshipLabel>Oportunidades</relationshipLabel>
+    <relationshipName>ESG_Oportunidades</relationshipName>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

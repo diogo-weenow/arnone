@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Turma_Decisao_A_Partir_Da_Data</fullName>
+    <active>true</active>
+    <description>CLICKUP-12758 (N17): Confirmada/Não confirmada só a partir da data de decisão efetiva.</description>
+    <errorConditionFormula>AND(ISCHANGED(ESG_Status__c), OR(ISPICKVAL(ESG_Status__c, &quot;Confirmada&quot;), ISPICKVAL(ESG_Status__c, &quot;Não confirmada&quot;)), TODAY() &lt; ESG_Data_Decisao__c)</errorConditionFormula>
+    <errorDisplayField>ESG_Status__c</errorDisplayField>
+    <errorMessage>A decisão só pode ser registrada a partir da data de decisão. Para antecipar, altere a data como exceção.</errorMessage>
+</ValidationRule>

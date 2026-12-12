@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Turma_Excecao_Exige_Justificativa</fullName>
+    <active>true</active>
+    <description>CLICKUP-12745 (N17): data de decisão fora do D-10 exige justificativa.</description>
+    <errorConditionFormula>AND(ESG_Data_Decisao__c &lt;&gt; ESG_Data_Inicio__c - 10, ISBLANK(ESG_Justificativa_Excecao__c))</errorConditionFormula>
+    <errorDisplayField>ESG_Justificativa_Excecao__c</errorDisplayField>
+    <errorMessage>A data de decisão diferente do D-10 exige justificativa.</errorMessage>
+</ValidationRule>
