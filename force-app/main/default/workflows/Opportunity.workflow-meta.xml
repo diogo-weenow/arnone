@@ -1,6 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
     <alerts>
+        <fullName>ESG_Alerta_Desconto_Aprovado</fullName>
+        <description>ESG Academy: avisa o dono atual da Oportunidade que o desconto foi aprovado, com o comentário da Diretoria. Remetente: quem decidiu. Ação de aprovação final do processo ESG_Aprovacao_Desconto. CLICKUP-12785.</description>
+        <protected>false</protected>
+        <recipients>
+            <type>owner</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>unfiled$public/ESG_Desconto_Aprovado</template>
+    </alerts>
+    <alerts>
+        <fullName>ESG_Alerta_Desconto_Rejeitado</fullName>
+        <description>ESG Academy: avisa o dono atual da Oportunidade que o desconto foi rejeitado, com o comentário da Diretoria. Remetente: quem decidiu. Ação de rejeição final do processo ESG_Aprovacao_Desconto. CLICKUP-12785.</description>
+        <protected>false</protected>
+        <recipients>
+            <type>owner</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>unfiled$public/ESG_Desconto_Rejeitado</template>
+    </alerts>
+    <alerts>
         <fullName>SCO_Alerta_Desconto_Rejeitado</fullName>
         <description>S Company: avisa o dono da Oportunidade que o desconto do ECOA foi rejeitado. Ação de rejeição final do processo SCO_Aprovacao_Desconto_ECOA. CLICKUP-12156.</description>
         <protected>false</protected>
@@ -10,6 +30,72 @@
         <senderType>CurrentUser</senderType>
         <template>unfiled$public/SCO_Desconto_Rejeitado</template>
     </alerts>
+    <fieldUpdates>
+        <fullName>ESG_Desconto_Grava_Aprovado</fullName>
+        <description>ESG Academy: grava o desconto atual (ESG_Desconto__c) em ESG_Desconto_Aprovado__c (aprovação final). CLICKUP-12734.</description>
+        <field>ESG_Desconto_Aprovado__c</field>
+        <formula>ESG_Desconto__c</formula>
+        <name>ESG Desconto Grava Aprovado</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>ESG_Desconto_Grava_Submetido</fullName>
+        <description>ESG Academy: grava o desconto atual (ESG_Desconto__c) em ESG_Desconto_Submetido__c (envio para aprovação). CLICKUP-12734.</description>
+        <field>ESG_Desconto_Submetido__c</field>
+        <formula>ESG_Desconto__c</formula>
+        <name>ESG Desconto Grava Submetido</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>ESG_Desconto_Status_Aprovado</fullName>
+        <description>ESG Academy: status da aprovação do desconto = Aprovado (aprovação final). CLICKUP-12734.</description>
+        <field>ESG_Status_Aprovacao_Desconto__c</field>
+        <literalValue>Aprovado</literalValue>
+        <name>ESG Desconto Status Aprovado</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>ESG_Desconto_Status_Nao_Solicitada</fullName>
+        <description>ESG Academy: status da aprovação do desconto = Não solicitada (recall). CLICKUP-12734.</description>
+        <field>ESG_Status_Aprovacao_Desconto__c</field>
+        <literalValue>Não solicitada</literalValue>
+        <name>ESG Desconto Status Não solicitada</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>ESG_Desconto_Status_Pendente</fullName>
+        <description>ESG Academy: status da aprovação do desconto = Pendente (envio para aprovação). CLICKUP-12734.</description>
+        <field>ESG_Status_Aprovacao_Desconto__c</field>
+        <literalValue>Pendente</literalValue>
+        <name>ESG Desconto Status Pendente</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>ESG_Desconto_Status_Rejeitado</fullName>
+        <description>ESG Academy: status da aprovação do desconto = Rejeitado (rejeição final). CLICKUP-12734.</description>
+        <field>ESG_Status_Aprovacao_Desconto__c</field>
+        <literalValue>Rejeitado</literalValue>
+        <name>ESG Desconto Status Rejeitado</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
     <fieldUpdates>
         <fullName>SCO_Desconto_Status_Aprovado</fullName>
         <description>S Company: status da aprovação do desconto = Aprovado (aprovação final). CLICKUP-12156.</description>

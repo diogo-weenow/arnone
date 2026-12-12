@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Sino ao dono atual: desconto aprovado.</description>
+        <name>Notificar_Aprovado</name>
+        <label>Notificar desconto aprovado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <faultConnector>
+            <targetReference>Registrar_Falha_Notificacao</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value>
+                <elementReference>Obter_Tipo_Notificacao.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value>
+                <elementReference>colDestinatarios</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value>
+                <stringValue>Desconto aprovado</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <elementReference>fxCorpoAprovado</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>customNotificationAction</nameSegment>
+    </actionCalls>
+    <actionCalls>
+        <description>Sino ao dono atual: desconto rejeitado.</description>
+        <name>Notificar_Rejeitado</name>
+        <label>Notificar desconto rejeitado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <faultConnector>
+            <targetReference>Registrar_Falha_Notificacao</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value>
+                <elementReference>Obter_Tipo_Notificacao.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value>
+                <elementReference>colDestinatarios</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value>
+                <stringValue>Desconto rejeitado</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <elementReference>fxCorpoRejeitado</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>customNotificationAction</nameSegment>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Destinatário: o dono atual da Oportunidade no momento da decisão.</description>
+        <name>Definir_Destinatario</name>
+        <label>Definir o destinatário</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>colDestinatarios</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Resultado</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Falha no envio do sino não desfaz a decisão da Diretoria: registra a mensagem e encerra (o e-mail do resultado já é enviado pelo alerta do processo).</description>
+        <name>Registrar_Falha_Notificacao</name>
+        <label>Registrar a falha da notificação</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varErroNotificacao</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Sem o tipo de notificação na org, não envia nada.</description>
+        <name>Decidir_Tipo_Encontrado</name>
+        <label>Tipo de notificação encontrado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — nada a fazer</defaultConnectorLabel>
+        <rules>
+            <name>Tipo_Encontrado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Tipo_Notificacao.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Definir_Destinatario</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Aprovado ou rejeitado?</description>
+        <name>Decidir_Resultado</name>
+        <label>Resultado da aprovação</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Notificar_Rejeitado</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Rejeitado</defaultConnectorLabel>
+        <rules>
+            <name>Aprovado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.ESG_Status_Aprovacao_Desconto__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Aprovado</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Notificar_Aprovado</targetReference>
+            </connector>
+            <label>Aprovado</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12733 / CLICKUP-12786 (US-24.4). ESG Academy: quando a aprovação do desconto termina (status vai para Aprovado ou Rejeitado, gravado pelo processo ESG_Aprovacao_Desconto), envia uma notificação no sino (tipo ESG_Resultado_Desconto) ao dono atual da Oportunidade, com o percentual e o nome da Oportunidade. AFTER-SAVE, só atualização, triggerOrder 320. Uma notificação por evento.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Corpo do sino de aprovação, com o percentual aprovado.</description>
+        <name>fxCorpoAprovado</name>
+        <dataType>String</dataType>
+        <expression>&quot;O desconto de &quot; &amp; {!fxPercentualAprovado} &amp; &quot; solicitado para a Oportunidade &quot; &amp; {!$Record.Name} &amp; &quot; foi aprovado pela Diretoria Comercial. Acesse a Oportunidade para dar continuidade à negociação.&quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Corpo do sino de rejeição, com o percentual submetido.</description>
+        <name>fxCorpoRejeitado</name>
+        <dataType>String</dataType>
+        <expression>&quot;O desconto de &quot; &amp; {!fxPercentualSubmetido} &amp; &quot; solicitado para a Oportunidade &quot; &amp; {!$Record.Name} &amp; &quot; foi rejeitado pela Diretoria Comercial. Acesse a Oportunidade para revisar as condições comerciais.&quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Desconto aprovado em texto (ex.: 15%).</description>
+        <name>fxPercentualAprovado</name>
+        <dataType>String</dataType>
+        <expression>TEXT(ROUND({!$Record.ESG_Desconto_Aprovado__c} * 100, 2)) &amp; &quot;%&quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Desconto submetido em texto (ex.: 15%).</description>
+        <name>fxPercentualSubmetido</name>
+        <dataType>String</dataType>
+        <expression>TEXT(ROUND({!$Record.ESG_Desconto_Submetido__c} * 100, 2)) &amp; &quot;%&quot;</expression>
+    </formulas>
+    <interviewLabel>ESG_Oportunidade_Resultado_Desconto {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Oportunidade_Resultado_Desconto</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Tipo de notificação ESG_Resultado_Desconto pelo DeveloperName (sem Id fixado). Filtro constante: uma consulta por transação.</description>
+        <name>Obter_Tipo_Notificacao</name>
+        <label>Obter o tipo de notificação</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Tipo_Encontrado</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>ESG_Resultado_Desconto</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Tipo_Notificacao</targetReference>
+        </connector>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;ESG&apos;, ISCHANGED({!$Record.ESG_Status_Aprovacao_Desconto__c}), OR(ISPICKVAL({!$Record.ESG_Status_Aprovacao_Desconto__c}, &apos;Aprovado&apos;), ISPICKVAL({!$Record.ESG_Status_Aprovacao_Desconto__c}, &apos;Rejeitado&apos;)))</filterFormula>
+        <object>Opportunity</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>320</triggerOrder>
+    <variables>
+        <description>Destinatários do sino (o dono atual).</description>
+        <name>colDestinatarios</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Mensagem de falha do envio do sino, para depuração.</description>
+        <name>varErroNotificacao</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
