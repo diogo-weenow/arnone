@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Linha_Preco_Igual_Tabela</fullName>
+    <active>true</active>
+    <description>ESG Academy: o preço de venda da linha é sempre o preço do catálogo (PricebookEntry.UnitPrice; ListPrice ainda está vazio na inclusão). Desconto: fatia O2. CLICKUP-12731 / 12730.</description>
+    <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &quot;ESG&quot;,
+  UnitPrice &lt;&gt; PricebookEntry.UnitPrice
+)</errorConditionFormula>
+    <errorDisplayField>UnitPrice</errorDisplayField>
+    <errorMessage>O preço de venda do curso é o preço do catálogo. Desconto é registrado no campo de desconto.</errorMessage>
+</ValidationRule>

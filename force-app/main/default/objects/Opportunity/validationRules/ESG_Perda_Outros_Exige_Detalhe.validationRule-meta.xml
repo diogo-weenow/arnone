@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Perda_Outros_Exige_Detalhe</fullName>
+    <active>true</active>
+    <description>ESG Academy: o motivo de perda Outros exige a descrição no Detalhe da perda (ESG). CLICKUP-12730.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  ISPICKVAL(ESG_Motivo_Perda__c, &quot;Outros&quot;),
+  ISBLANK(ESG_Detalhe_Perda__c)
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Detalhe_Perda__c</errorDisplayField>
+    <errorMessage>Descreva o motivo da perda quando escolher Outros.</errorMessage>
+</ValidationRule>

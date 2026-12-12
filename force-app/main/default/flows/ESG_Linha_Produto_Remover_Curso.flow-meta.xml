@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <customErrors>
+        <description>Não engole a falha: se a Oportunidade não puder ser gravada, a operação na linha de produto é desfeita com a mensagem original.</description>
+        <name>Erro_Limpar_Curso</name>
+        <label>Bloquear com o erro</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Não foi possível limpar o curso da Oportunidade: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <description>Só a linha de uma Oportunidade ESG.</description>
+        <name>Decidir_Oportunidade_ESG</name>
+        <label>Oportunidade ESG?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — nada a fazer</defaultConnectorLabel>
+        <rules>
+            <name>Oportunidade_ESG</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Opportunity.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>ESG</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Limpar_Curso</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12730 / CLICKUP-12732. ESG Academy: ao excluir a linha de produto de uma Oportunidade ESG, limpa Opportunity.ESG_Curso__c (a Oportunidade ESG tem um único curso). As vagas zeram pelo próprio resumo. BEFORE-DELETE, triggerOrder 300. Falha na gravação desfaz a exclusão com a mensagem original.</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Linha_Produto_Remover_Curso {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Linha_Produto_Remover_Curso</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <description>Limpa o curso da Oportunidade da linha excluída.</description>
+        <name>Limpar_Curso</name>
+        <label>Limpar o curso da Oportunidade</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Erro_Limpar_Curso</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.OpportunityId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>ESG_Curso__c</field>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </inputAssignments>
+        <object>Opportunity</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decidir_Oportunidade_ESG</targetReference>
+        </connector>
+        <object>OpportunityLineItem</object>
+        <recordTriggerType>Delete</recordTriggerType>
+        <triggerType>RecordBeforeDelete</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>300</triggerOrder>
+</Flow>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Um_Curso_Por_Oportunidade</fullName>
+    <active>true</active>
+    <description>ESG Academy: uma Oportunidade tem um único curso. Usa o resumo SOL_Quantidade_Produtos__c (contagem de linhas). CLICKUP-12732 (CA02 da US-22) / CLICKUP-12730.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  SOL_Quantidade_Produtos__c &gt; 1
+)</errorConditionFormula>
+    <errorMessage>Uma negociação da ESG Academy tem um único curso. Para outro curso ou turma, crie outra oportunidade.</errorMessage>
+</ValidationRule>

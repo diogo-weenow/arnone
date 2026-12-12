@@ -219,4 +219,34 @@
         <probability>0</probability>
         <won>false</won>
     </standardValue>
+    <standardValue>
+        <fullName>Paga — Aguardando Turma</fullName>
+        <default>false</default>
+        <description>ESG Academy: venda PF paga, aguardando a confirmação da turma. Exclusiva do processo Funil_ESG (CLICKUP-12730).</description>
+        <label>Paga — Aguardando Turma</label>
+        <closed>false</closed>
+        <forecastCategory>Forecast</forecastCategory>
+        <probability>90</probability>
+        <won>false</won>
+    </standardValue>
+    <standardValue>
+        <fullName>Matrícula Realizada — Aguardando Turma</fullName>
+        <default>false</default>
+        <description>ESG Academy: matrícula PJ realizada, aguardando a confirmação da turma. Exclusiva do processo Funil_ESG (CLICKUP-12730).</description>
+        <label>Matrícula Realizada — Aguardando Turma</label>
+        <closed>false</closed>
+        <forecastCategory>Forecast</forecastCategory>
+        <probability>80</probability>
+        <won>false</won>
+    </standardValue>
+    <standardValue>
+        <fullName>Reprogramação Pendente</fullName>
+        <default>false</default>
+        <description>ESG Academy: turma não confirmada, aguardando a escolha do cliente (transferência ou devolução). Regras na fatia T4. Exclusiva do processo Funil_ESG (CLICKUP-12730).</description>
+        <label>Reprogramação Pendente</label>
+        <closed>false</closed>
+        <forecastCategory>Pipeline</forecastCategory>
+        <probability>50</probability>
+        <won>false</won>
+    </standardValue>
 </StandardValueSet>
