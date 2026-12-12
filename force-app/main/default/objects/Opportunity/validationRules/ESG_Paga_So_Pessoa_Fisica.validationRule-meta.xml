@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Paga_So_Pessoa_Fisica</fullName>
+    <active>true</active>
+    <description>ESG Academy: a etapa Paga — Aguardando Turma é só de pessoa física, sempre (inclusive trocar o tipo estando na etapa). CLICKUP-12741.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  ISPICKVAL(StageName, &quot;Paga — Aguardando Turma&quot;),
+  NOT(ISPICKVAL(ESG_Tipo_Cliente__c, &quot;PF&quot;))
+)</errorConditionFormula>
+    <errorMessage>Só venda para pessoa física entra em Paga — Aguardando Turma. Para empresa, use Matrícula Realizada — Aguardando Turma.</errorMessage>
+</ValidationRule>

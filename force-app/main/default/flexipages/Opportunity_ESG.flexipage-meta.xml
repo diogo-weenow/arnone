@@ -586,6 +586,16 @@
                 <identifier>RecordESGTetoCampanhaAplicadocField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Dias_Ate_Matricula__c</fieldItem>
+                <identifier>RecordESGDiasAteMatriculacField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-esg-indicadores-col2</name>
         <type>Facet</type>
     </flexiPageRegions>

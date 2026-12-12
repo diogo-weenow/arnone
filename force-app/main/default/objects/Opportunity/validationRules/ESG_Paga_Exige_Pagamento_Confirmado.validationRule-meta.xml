@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Paga_Exige_Pagamento_Confirmado</fullName>
+    <active>true</active>
+    <description>ESG Academy: pessoa física só entra em Paga — Aguardando Turma com a situação do pagamento Pago. Depois de dentro, a situação pode mudar (estorno é tratado em outra fatia). CLICKUP-12741.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  ISPICKVAL(StageName, &quot;Paga — Aguardando Turma&quot;),
+  OR(ISNEW(), ISCHANGED(StageName)),
+  NOT(ISPICKVAL(ESG_Situacao_Pagamento__c, &quot;Pago&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Situacao_Pagamento__c</errorDisplayField>
+    <errorMessage>Para registrar a venda como paga, a situação do pagamento precisa estar Pago.</errorMessage>
+</ValidationRule>

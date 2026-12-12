@@ -13,6 +13,17 @@
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
+    <customErrors>
+        <description>S2 (CLICKUP-12739): com turma vinculada, a linha (o curso) não sai. O vendedor retira a turma antes; o sistema nunca retira a turma sozinho.</description>
+        <name>Erro_Turma_Vinculada</name>
+        <label>Bloquear: turma vinculada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Esta negociação está vinculada a uma turma. Retire a turma da negociação antes de remover ou trocar o curso.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
     <decisions>
         <description>Só a linha de uma Oportunidade ESG.</description>
         <name>Decidir_Oportunidade_ESG</name>
@@ -31,12 +42,38 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Limpar_Curso</targetReference>
+                <targetReference>Decidir_Turma_Vinculada</targetReference>
             </connector>
             <label>Sim</label>
         </rules>
     </decisions>
-    <description>CLICKUP-12730 / CLICKUP-12732. ESG Academy: ao excluir a linha de produto de uma Oportunidade ESG, limpa Opportunity.ESG_Curso__c (a Oportunidade ESG tem um único curso). As vagas zeram pelo próprio resumo. BEFORE-DELETE, triggerOrder 300. Falha na gravação desfaz a exclusão com a mensagem original.</description>
+    <decisions>
+        <description>S2 (CLICKUP-12739): com turma vinculada, a exclusão da linha é recusada; sem turma, segue para limpar o curso.</description>
+        <name>Decidir_Turma_Vinculada</name>
+        <label>Turma vinculada?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Limpar_Curso</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — limpar o curso</defaultConnectorLabel>
+        <rules>
+            <name>Com_Turma</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Opportunity.ESG_Turma__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Erro_Turma_Vinculada</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12730 / CLICKUP-12732. ESG Academy: ao excluir a linha de produto de uma Oportunidade ESG, limpa Opportunity.ESG_Curso__c (a Oportunidade ESG tem um único curso). As vagas zeram pelo próprio resumo. BEFORE-DELETE, triggerOrder 300. Falha na gravação desfaz a exclusão com a mensagem original. CLICKUP-12739 (S2): com turma vinculada na Oportunidade, a exclusão da linha é recusada (Erro_Turma_Vinculada); o flow nunca retira a turma.</description>
     <environments>Default</environments>
     <interviewLabel>ESG_Linha_Produto_Remover_Curso {!$Flow.CurrentDateTime}</interviewLabel>
     <label>ESG_Linha_Produto_Remover_Curso</label>
