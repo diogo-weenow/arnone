@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Lead</fullName>
+    <fields>Name</fields>
+    <fields>Status</fields>
+    <fields>Email</fields>
+    <fields>Phone</fields>
+    <fields>ESG_Curso_Interesse__c</fields>
+    <fields>Rating</fields>
+    <fields>OwnerId</fields>
+    <label>ESG Academy</label>
+</CompactLayout>

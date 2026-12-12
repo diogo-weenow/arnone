@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Lead_Exige_Email</fullName>
+    <active>true</active>
+    <description>CLICKUP-12709 / CLICKUP-12714 (US-03/US-04). Lead da ESG Academy (RT ESG) sem e-mail não é salvo, venha de onde vier (tela, API, importação, Driva, Web-to-Lead). Telefone e CPF são opcionais.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;ESG&apos;,
+  ISBLANK(Email)
+)</errorConditionFormula>
+    <errorDisplayField>Email</errorDisplayField>
+    <errorMessage>Informe o e-mail do interessado. Lead da ESG Academy sem e-mail não é salvo.</errorMessage>
+</ValidationRule>

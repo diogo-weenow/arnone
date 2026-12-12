@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Sinal_Outro_Exige_Detalhe</fullName>
+    <active>true</active>
+    <description>CLICKUP-12721 (US-11, SQL antecipado na L1). Lead da ESG Academy com sinal de intenção &quot;Outro&quot; exige o Detalhe do sinal de intenção.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;ESG&apos;,
+  ISPICKVAL(ESG_Sinal_Intencao__c, &apos;Outro&apos;),
+  ISBLANK(ESG_Sinal_Intencao_Detalhe__c)
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Sinal_Intencao_Detalhe__c</errorDisplayField>
+    <errorMessage>Com o sinal "Outro", descreva o sinal de intenção no detalhe.</errorMessage>
+</ValidationRule>

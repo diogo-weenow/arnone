@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Required when the reason is "Other". To reopen the lead, clear the reason and the note.</help>
+    <label>Disqualification note</label>
+    <name>ESG_Observacao_Desqualificacao__c</name>
+</CustomFieldTranslation>

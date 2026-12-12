@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_SQL_Exige_Curso_E_Intencao</fullName>
+    <active>true</active>
+    <description>CLICKUP-12721 (US-11, SQL antecipado na L1). Lead da ESG Academy em &quot;Qualificado (SQL)&quot; exige o curso do catálogo e o sinal de intenção de compra. A L1 não distribui, não muda o dono nem calcula prazo.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;ESG&apos;,
+  ISPICKVAL(Status, &apos;Qualificado_SQL&apos;),
+  OR(
+    ISBLANK(ESG_Curso_Interesse__c),
+    ISBLANK(TEXT(ESG_Sinal_Intencao__c))
+  )
+)</errorConditionFormula>
+    <errorMessage>Para qualificar (SQL), informe o curso do catálogo e o sinal de intenção de compra.</errorMessage>
+</ValidationRule>

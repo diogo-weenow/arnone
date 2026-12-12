@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BusinessProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Captacao_ESG</fullName>
+    <description>CLICKUP-12709. Captação da ESG Academy (RT ESG): Novo, Em nutrição, Qualificado (SQL), Desqualificado e Convertido (só pela conversão). Separado do Captacao_Padrao, que segue servindo ADV.</description>
+    <isActive>true</isActive>
+    <values>
+        <fullName>Convertido</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Desqualificado</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Em nutrição</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Novo</fullName>
+        <default>true</default>
+    </values>
+    <values>
+        <fullName>Qualificado %28SQL%29</fullName>
+        <default>false</default>
+    </values>
+</BusinessProcess>

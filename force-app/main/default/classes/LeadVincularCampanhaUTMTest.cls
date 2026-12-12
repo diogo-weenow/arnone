@@ -187,7 +187,8 @@ private class LeadVincularCampanhaUTMTest {
 
     Database.LeadConvert lc = new Database.LeadConvert();
     lc.setLeadId(l.Id);
-    lc.setConvertedStatus('Qualificado');
+    // CLICKUP-12709: a ESG usa o processo Captacao_ESG, cujo status convertido é Convertido.
+    lc.setConvertedStatus('Convertido');
     lc.setDoNotCreateOpportunity(true);
 
     Test.startTest();

@@ -121,4 +121,14 @@
         <default>false</default>
         <label>Carteira do vendedor</label>
     </standardValue>
+    <standardValue>
+        <fullName>Masterclass</fullName>
+        <default>false</default>
+        <label>Masterclass</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Landing_Page_Curso</fullName>
+        <default>false</default>
+        <label>Landing page de curso</label>
+    </standardValue>
 </StandardValueSet>
