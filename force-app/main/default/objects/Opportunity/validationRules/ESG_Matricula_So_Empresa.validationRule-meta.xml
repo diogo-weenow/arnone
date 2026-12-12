@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Matricula_So_Empresa</fullName>
+    <active>true</active>
+    <description>ESG Academy: a etapa Matrícula Realizada — Aguardando Turma é só de empresa, sempre (inclusive trocar o tipo estando na etapa). CLICKUP-12742.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  ISPICKVAL(StageName, &quot;Matrícula Realizada — Aguardando Turma&quot;),
+  NOT(ISPICKVAL(ESG_Tipo_Cliente__c, &quot;PJ&quot;))
+)</errorConditionFormula>
+    <errorMessage>Só venda para empresa entra em Matrícula Realizada — Aguardando Turma. Para pessoa física, use Paga — Aguardando Turma.</errorMessage>
+</ValidationRule>

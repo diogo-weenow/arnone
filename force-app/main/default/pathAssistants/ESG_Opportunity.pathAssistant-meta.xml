@@ -18,13 +18,15 @@
         <fieldNames>ESG_Forma_Pagamento__c</fieldNames>
         <fieldNames>ESG_Situacao_Pagamento__c</fieldNames>
         <fieldNames>ESG_Data_Pagamento__c</fieldNames>
-        <info>&lt;p&gt;Venda de pessoa física paga, aguardando a confirmação da turma. Exige participante com nome, CPF, e-mail e celular, e o pagamento registrado.&lt;/p&gt;</info>
+        <fieldNames>ESG_Turma__c</fieldNames>
+        <info>&lt;p&gt;Venda de pessoa física paga, aguardando a confirmação da turma. Exige turma do curso, pagamento Pago com data e forma, e participante com nome, CPF, e-mail e celular.&lt;/p&gt;</info>
         <picklistValueName>Paga — Aguardando Turma</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
         <fieldNames>ESG_Compromisso_Formalizado__c</fieldNames>
         <fieldNames>ESG_Data_Compromisso__c</fieldNames>
-        <info>&lt;p&gt;Matrícula de empresa, aguardando a confirmação da turma. Exige CNPJ na conta e compromisso formalizado com o documento anexado em Arquivos.&lt;/p&gt;</info>
+        <fieldNames>ESG_Turma__c</fieldNames>
+        <info>&lt;p&gt;Matrícula de empresa, aguardando a confirmação da turma. Exige turma do curso, CNPJ na conta e compromisso formalizado com o documento anexado em Arquivos.&lt;/p&gt;</info>
         <picklistValueName>Matrícula Realizada — Aguardando Turma</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>

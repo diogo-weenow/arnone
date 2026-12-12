@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Linha_Curso_Da_Turma</fullName>
+    <active>true</active>
+    <description>ESG Academy: com turma vinculada, a linha da Oportunidade ESG só aceita o curso da turma. Para trocar o curso, retire a turma primeiro (S2). CLICKUP-12739.</description>
+    <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &quot;ESG&quot;,
+  NOT(ISBLANK(Opportunity.ESG_Turma__c)),
+  Product2Id &lt;&gt; Opportunity.ESG_Turma__r.ESG_Curso__c
+)</errorConditionFormula>
+    <errorDisplayField>Product2Id</errorDisplayField>
+    <errorMessage>Esta negociação está vinculada a uma turma de outro curso. Retire a turma da negociação antes de trocar o curso.</errorMessage>
+</ValidationRule>

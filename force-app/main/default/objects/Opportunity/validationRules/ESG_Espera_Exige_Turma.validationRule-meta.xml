@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Espera_Exige_Turma</fullName>
+    <active>true</active>
+    <description>ESG Academy: nas etapas de espera (Paga e Matrícula Realizada — Aguardando Turma) a negociação sempre tem turma: não entra sem turma nem retira a turma lá dentro. CLICKUP-12739 / CLICKUP-12741 / CLICKUP-12742.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  OR(
+    ISPICKVAL(StageName, &quot;Paga — Aguardando Turma&quot;),
+    ISPICKVAL(StageName, &quot;Matrícula Realizada — Aguardando Turma&quot;)
+  ),
+  ISBLANK(ESG_Turma__c)
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Turma__c</errorDisplayField>
+    <errorMessage>Vincule a turma antes de registrar a venda como paga ou a matrícula da empresa. Nessas etapas a turma não pode ser retirada.</errorMessage>
+</ValidationRule>
