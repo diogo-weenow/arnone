@@ -10,7 +10,10 @@
  *  - Flow ESG_Oportunidade_Teto_Campanha (before-save): retrato do teto na data em que o desconto ou a
  *    campanha foram informados, inclusive quando o desconto muda pelo roll-up da linha.
  *  - Processo ESG_Aprovacao_Desconto: envio, trava, aprovação, rejeição, recall, delegada, dono sem gestor,
- *    troca de dono; flow ESG_Oportunidade_Resultado_Desconto (exercitado pelo approve/reject).
+ *    troca de dono. O flow ESG_Oportunidade_Resultado_Desconto (sino ao dono atual com o percentual e o nome
+ *    de quem decidiu) é disparado pelo field update de status do processo: t09 e t11 (aprovado, inclusive pela
+ *    delegada), t10 (rejeitado), t12 (dono trocado); t10b prova que o recall não dispara o sino. A prova de
+ *    execução é a cobertura por elemento (FlowElementTestCoverage) em execução assíncrona.
  *  - VR ESG_Avanco_Exige_Desconto_Autorizado (US-25) e VR de linha ESG_Linha_Desconto_Valido.
  *  - Templates de e-mail (renderização), volume de 200 e acesso por persona.
  *
@@ -596,6 +599,26 @@ private class ESGDescontoAprovacaoTest {
     Assert.isNull(a.ESG_Desconto_Aprovado__c, 'T10: rejeição não grava desconto aprovado.');
     Assert.areEqual(30, a.ESG_Desconto_Submetido__c, 'T10: desconto submetido preservado.');
     Assert.areEqual('Não solicitada', ler(recolhida.Id).ESG_Status_Aprovacao_Desconto__c, 'T10: recall volta para Não solicitada.');
+  }
+
+  /** T10b. Envio seguido de recall pela dona: Não solicitada, sem decisão da Diretora e sem sino (o flow do resultado não inicia). */
+  @IsTest
+  static void t10bRecallSemSino() {
+    User vend = usuario('vend');
+    Opportunity o = oppComLinha('T10b', vend, 20, null);
+    enviar(o.Id, vend);
+
+    Test.startTest();
+    decidir(o.Id, vend, 'Removed', 'Recolhido pela dona.');
+    Test.stopTest();
+
+    Assert.areEqual('Não solicitada', ler(o.Id).ESG_Status_Aprovacao_Desconto__c, 'T10b: recall volta para Não solicitada.');
+    Assert.areEqual(
+      0,
+      [SELECT COUNT() FROM ProcessInstanceStep WHERE ProcessInstance.TargetObjectId = :o.Id AND StepStatus IN ('Approved', 'Rejected') WITH SYSTEM_MODE],
+      'T10b: nenhuma decisão da Diretora no histórico.'
+    );
+    Assert.isNull(ler(o.Id).ESG_Desconto_Aprovado__c, 'T10b: recall não grava desconto aprovado.');
   }
 
   // ============================================================ 11 delegada e exceções

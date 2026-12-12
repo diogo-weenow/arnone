@@ -104,6 +104,40 @@
             </value>
         </assignmentItems>
         <connector>
+            <targetReference>Obter_Instancia_Aprovacao</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Quem decidiu: o ator do passo de aprovação/rejeição mais recente (a substituta, quando aprova como delegada).</description>
+        <name>Definir_Nome_Decisor</name>
+        <label>Definir o nome de quem decidiu</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varNomeDecisor</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Obter_Decisor.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Resultado</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Sem o passo de decisão no histórico: usa o usuário da transação, que é quem aprovou ou rejeitou.</description>
+        <name>Definir_Nome_Decisor_Usuario_Atual</name>
+        <label>Definir o nome do usuário atual</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varNomeDecisor</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fxNomeUsuarioAtual</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
             <targetReference>Decidir_Resultado</targetReference>
         </connector>
     </assignments>
@@ -145,6 +179,84 @@
         </rules>
     </decisions>
     <decisions>
+        <description>O usuário de quem decidiu foi encontrado?</description>
+        <name>Decidir_Decisor_Encontrado</name>
+        <label>Decisor encontrado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Definir_Nome_Decisor_Usuario_Atual</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — usuário atual</defaultConnectorLabel>
+        <rules>
+            <name>Decisor_Encontrado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Decisor</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Definir_Nome_Decisor</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Instância do processo de aprovação encontrada?</description>
+        <name>Decidir_Instancia_Encontrada</name>
+        <label>Instância encontrada?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Definir_Nome_Decisor_Usuario_Atual</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — usuário atual</defaultConnectorLabel>
+        <rules>
+            <name>Instancia_Encontrada</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Instancia_Aprovacao</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Passo_Decisao</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Passo de decisão (aprovado ou rejeitado) encontrado?</description>
+        <name>Decidir_Passo_Encontrado</name>
+        <label>Passo de decisão encontrado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Definir_Nome_Decisor_Usuario_Atual</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — usuário atual</defaultConnectorLabel>
+        <rules>
+            <name>Passo_Encontrado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Passo_Decisao</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Decisor</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Aprovado ou rejeitado?</description>
         <name>Decidir_Resultado</name>
         <label>Resultado da aprovação</label>
@@ -170,31 +282,43 @@
             <label>Aprovado</label>
         </rules>
     </decisions>
-    <description>CLICKUP-12733 / CLICKUP-12786 (US-24.4). ESG Academy: quando a aprovação do desconto termina (status vai para Aprovado ou Rejeitado, gravado pelo processo ESG_Aprovacao_Desconto), envia uma notificação no sino (tipo ESG_Resultado_Desconto) ao dono atual da Oportunidade, com o percentual e o nome da Oportunidade. AFTER-SAVE, só atualização, triggerOrder 320. Uma notificação por evento.</description>
+    <description>CLICKUP-12733 / CLICKUP-12786 (US-24.4). ESG Academy: quando a aprovação do desconto termina (status vai para Aprovado ou Rejeitado, gravado pelo processo ESG_Aprovacao_Desconto), envia uma notificação no sino (tipo ESG_Resultado_Desconto) ao dono atual da Oportunidade, com o percentual, o nome da Oportunidade e o nome de quem decidiu (ator do passo de aprovação; a substituta, quando delegada). AFTER-SAVE, só atualização, triggerOrder 320. Uma notificação por evento.</description>
     <environments>Default</environments>
     <formulas>
         <description>Corpo do sino de aprovação, com o percentual aprovado.</description>
         <name>fxCorpoAprovado</name>
         <dataType>String</dataType>
-        <expression>&quot;O desconto de &quot; &amp; {!fxPercentualAprovado} &amp; &quot; solicitado para a Oportunidade &quot; &amp; {!$Record.Name} &amp; &quot; foi aprovado pela Diretoria Comercial. Acesse a Oportunidade para dar continuidade à negociação.&quot;</expression>
+        <expression>&quot;O desconto de &quot; &amp; {!fxPercentualAprovado} &amp; &quot; solicitado para a Oportunidade &quot; &amp; {!$Record.Name} &amp; &quot; foi aprovado por &quot; &amp; {!varNomeDecisor} &amp; &quot; (Diretoria Comercial). Acesse a Oportunidade para dar continuidade à negociação.&quot;</expression>
     </formulas>
     <formulas>
         <description>Corpo do sino de rejeição, com o percentual submetido.</description>
         <name>fxCorpoRejeitado</name>
         <dataType>String</dataType>
-        <expression>&quot;O desconto de &quot; &amp; {!fxPercentualSubmetido} &amp; &quot; solicitado para a Oportunidade &quot; &amp; {!$Record.Name} &amp; &quot; foi rejeitado pela Diretoria Comercial. Acesse a Oportunidade para revisar as condições comerciais.&quot;</expression>
+        <expression>&quot;O desconto de &quot; &amp; {!fxPercentualSubmetido} &amp; &quot; solicitado para a Oportunidade &quot; &amp; {!$Record.Name} &amp; &quot; foi rejeitado por &quot; &amp; {!varNomeDecisor} &amp; &quot; (Diretoria Comercial). Acesse a Oportunidade para revisar as condições comerciais.&quot;</expression>
     </formulas>
     <formulas>
-        <description>Desconto aprovado em texto (ex.: 15%).</description>
+        <description>Nome do usuário da transação (quem aprovou ou rejeitou), para quando o passo de decisão não é encontrado.</description>
+        <name>fxNomeUsuarioAtual</name>
+        <dataType>String</dataType>
+        <expression>{!$User.FirstName} &amp; &quot; &quot; &amp; {!$User.LastName}</expression>
+    </formulas>
+    <formulas>
+        <description>Desconto aprovado em texto (ex.: 15%). Em flow, campo percentual chega como 15 (não 0,15), como no SOL_Negociacao_Valor.</description>
         <name>fxPercentualAprovado</name>
         <dataType>String</dataType>
-        <expression>TEXT(ROUND({!$Record.ESG_Desconto_Aprovado__c} * 100, 2)) &amp; &quot;%&quot;</expression>
+        <expression>TEXT(ROUND({!$Record.ESG_Desconto_Aprovado__c}, 2)) &amp; &quot;%&quot;</expression>
     </formulas>
     <formulas>
         <description>Desconto submetido em texto (ex.: 15%).</description>
         <name>fxPercentualSubmetido</name>
         <dataType>String</dataType>
-        <expression>TEXT(ROUND({!$Record.ESG_Desconto_Submetido__c} * 100, 2)) &amp; &quot;%&quot;</expression>
+        <expression>TEXT(ROUND({!$Record.ESG_Desconto_Submetido__c}, 2)) &amp; &quot;%&quot;</expression>
+    </formulas>
+    <formulas>
+        <description>StepStatus do passo de decisão procurado no histórico: Approved ou Rejected, conforme o status gravado pela aprovação.</description>
+        <name>fxStatusPasso</name>
+        <dataType>String</dataType>
+        <expression>IF(ISPICKVAL({!$Record.ESG_Status_Aprovacao_Desconto__c}, &apos;Aprovado&apos;), &apos;Approved&apos;, &apos;Rejected&apos;)</expression>
     </formulas>
     <interviewLabel>ESG_Oportunidade_Resultado_Desconto {!$Flow.CurrentDateTime}</interviewLabel>
     <label>ESG_Oportunidade_Resultado_Desconto</label>
@@ -211,6 +335,88 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Usuário que aprovou ou rejeitou (ator do passo de decisão).</description>
+        <name>Obter_Decisor</name>
+        <label>Obter quem decidiu</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Decisor_Encontrado</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Passo_Decisao.ActorId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Instância de aprovação mais recente da Oportunidade.</description>
+        <name>Obter_Instancia_Aprovacao</name>
+        <label>Obter a instância de aprovação</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Instancia_Encontrada</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>TargetObjectId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ProcessInstance</object>
+        <queriedFields>Id</queriedFields>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Passo mais recente da instância com o StepStatus da decisão (Approved ou Rejected).</description>
+        <name>Obter_Passo_Decisao</name>
+        <label>Obter o passo de decisão</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Passo_Encontrado</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>ProcessInstanceId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Obter_Instancia_Aprovacao.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>StepStatus</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>fxStatusPasso</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ProcessInstanceStep</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>ActorId</queriedFields>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <description>Tipo de notificação ESG_Resultado_Desconto pelo DeveloperName (sem Id fixado). Filtro constante: uma consulta por transação.</description>
         <name>Obter_Tipo_Notificacao</name>
@@ -258,6 +464,14 @@
     <variables>
         <description>Mensagem de falha do envio do sino, para depuração.</description>
         <name>varErroNotificacao</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Nome de quem aprovou ou rejeitou o desconto, usado no corpo do sino.</description>
+        <name>varNomeDecisor</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
