@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>ESG</fullName>
     <active>true</active>
     <businessProcess>Funil_ESG</businessProcess>
     <compactLayoutAssignment>ESG_Oportunidade</compactLayoutAssignment>
     <description>Oportunidades da unidade Instituto Global ESG.</description>
+    <fullName>ESG</fullName>
     <label>Instituto Global ESG</label>
     <picklistValues>
         <picklist>ADV_Advogado_Responsavel__c</picklist>
@@ -164,6 +164,25 @@
         </values>
         <values>
             <fullName>Pago</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>ESG_Status_Aprovacao_Desconto__c</picklist>
+        <values>
+            <fullName>Aprovado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Não solicitada</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Pendente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rejeitado</fullName>
             <default>false</default>
         </values>
     </picklistValues>

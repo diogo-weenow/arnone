@@ -1,0 +1,14 @@
+Olá, {!Opportunity.OwnerFullName}.
+
+O desconto solicitado para a Oportunidade abaixo foi rejeitado pela Diretoria Comercial.
+
+Oportunidade: {!Opportunity.Name}
+Cliente: {!Opportunity.Account}
+Curso: {!Opportunity.ESG_Curso__c}
+Desconto solicitado: {!Opportunity.ESG_Desconto_Submetido__c}
+Comentário: {!ApprovalRequest.Comments}
+
+Acesse a Oportunidade no Salesforce para revisar as condições comerciais.
+{!Opportunity.Link}
+
+Notificação automática do Salesforce.
