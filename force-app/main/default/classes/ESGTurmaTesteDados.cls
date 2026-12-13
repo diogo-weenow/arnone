@@ -179,6 +179,16 @@ public class ESGTurmaTesteDados {
 
   /** Vendas PJ formalizadas (arquivo enviado na Opp, compromisso e data) em "Matrícula Realizada — Aguardando Turma". */
   public static List<Opportunity> oppsPjFormalizadas(Integer n, Id contaPjId, Id turmaId, Id donoId, String prefixo) {
+    List<Opportunity> os = oppsPjComArquivo(n, contaPjId, turmaId, donoId, prefixo);
+    formalizar(os);
+    return os;
+  }
+
+  /**
+   * Vendas PJ em Negociação com a linha do curso da turma e o arquivo do compromisso já enviado, ainda sem formalizar.
+   * Separado de formalizar() para massas grandes caberem em contextos de limites diferentes.
+   */
+  public static List<Opportunity> oppsPjComArquivo(Integer n, Id contaPjId, Id turmaId, Id donoId, String prefixo) {
     Id cursoId = cursoDaTurma(turmaId);
     List<Opportunity> os = new List<Opportunity>();
     for (Integer i = 0; i < n; i++) {
@@ -191,12 +201,16 @@ public class ESGTurmaTesteDados {
       arquivos.add(arquivo(o.Id));
     }
     insert as system arquivos;
+    return os;
+  }
+
+  /** Formaliza o compromisso (data de hoje) e move para "Matrícula Realizada — Aguardando Turma"; exige sucesso. */
+  public static void formalizar(List<Opportunity> os) {
     List<Opportunity> us = new List<Opportunity>();
     for (Opportunity o : os) {
       us.add(new Opportunity(Id = o.Id, StageName = MATRICULA, ESG_Compromisso_Formalizado__c = true, ESG_Data_Compromisso__c = Date.today()));
     }
     exigirSucesso(Database.update(us, false, AccessLevel.SYSTEM_MODE), 'Massa: PJ formalizada em Matrícula Realizada');
-    return os;
   }
 
   /** Arquivo comum (PDF) enviado na própria Oportunidade. */

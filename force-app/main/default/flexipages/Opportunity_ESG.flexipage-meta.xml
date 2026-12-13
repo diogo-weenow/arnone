@@ -688,6 +688,16 @@
                 <identifier>RecordESGSituacaoReprogramacaocField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Valor_Em_Aberto__c</fieldItem>
+                <identifier>RecordESGValorEmAbertocField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-esg-indicadores-col2</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -913,6 +923,110 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Data_Entrega_Curso__c</fieldItem>
+                <identifier>RecordESGDataEntregaCursocField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-esg-entrega-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <name>Facet-esg-entrega-col2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-esg-entrega-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>esg_secao_entrega_coluna1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-esg-entrega-col2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>esg_secao_entrega_coluna2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-esg-entrega-cols</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Situacao_NF__c</fieldItem>
+                <identifier>RecordESGSituacaoNFcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Numero_NF__c</fieldItem>
+                <identifier>RecordESGNumeroNFcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-esg-nf-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Data_Emissao_NF__c</fieldItem>
+                <identifier>RecordESGDataEmissaoNFcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-esg-nf-col2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-esg-nf-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>esg_secao_nf_coluna1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-esg-nf-col2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>esg_secao_nf_coluna2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-esg-nf-cols</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
@@ -1115,6 +1229,62 @@
                         <leftValue>{!Record.ESG_Opcao_Reprogramacao__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Devolucao</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-esg-entrega-cols</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Entrega do curso — ESG Academy</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>esg_secao_entrega</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.StageName}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Ganho</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-esg-nf-cols</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Nota fiscal — ESG Academy</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>esg_secao_nf</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.StageName}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Ganho</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.ESG_Tipo_Cliente__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>PJ</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

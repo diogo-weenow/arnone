@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Entrega_Exige_Ganho_Turma_Realizada</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12769): a entrega do curso só é registrada em venda ganha, com a turma Realizada e a data entre o início da turma e hoje. Não muda etapa, data de fechamento nem valor.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  NOT(ISBLANK(ESG_Data_Entrega_Curso__c)),
+  OR(ISNEW(), ISCHANGED(ESG_Data_Entrega_Curso__c)),
+  OR(
+    NOT(ISPICKVAL(StageName, &quot;Ganho&quot;)),
+    ESG_Situacao_Turma__c &lt;&gt; &quot;Realizada&quot;,
+    ESG_Data_Entrega_Curso__c &gt; TODAY(),
+    ESG_Data_Entrega_Curso__c &lt; ESG_Turma__r.ESG_Data_Inicio__c
+  )
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Data_Entrega_Curso__c</errorDisplayField>
+    <errorMessage>A entrega só é registrada em venda ganha, com a turma realizada e data entre o início da turma e hoje.</errorMessage>
+</ValidationRule>

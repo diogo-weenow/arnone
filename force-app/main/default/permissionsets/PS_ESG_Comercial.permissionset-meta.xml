@@ -230,6 +230,16 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.ESG_Data_Emissao_NF__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.ESG_Data_Entrega_Curso__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Opportunity.ESG_Data_Matricula__c</field>
         <readable>true</readable>
@@ -286,6 +296,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Opportunity.ESG_Numero_NF__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Opportunity.ESG_Opcao_Reprogramacao__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -307,6 +322,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.ESG_Situacao_Devolucao__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.ESG_Situacao_NF__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -362,6 +382,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.ESG_Valor_Devolvido__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Opportunity.ESG_Valor_Em_Aberto__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
