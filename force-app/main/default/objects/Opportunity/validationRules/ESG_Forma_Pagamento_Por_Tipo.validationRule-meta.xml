@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Forma_Pagamento_Por_Tipo</fullName>
+    <active>true</active>
+    <description>US-26: PF paga por Pix ou Cartão; PJ paga por Boleto; forma exige o tipo de cliente. Vale também por API, que não aplica a dependência da tela. CLICKUP-12736.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, NOT(ISBLANK(TEXT(ESG_Forma_Pagamento__c))), OR(ISBLANK(TEXT(ESG_Tipo_Cliente__c)), AND(ISPICKVAL(ESG_Tipo_Cliente__c, &quot;PF&quot;), ISPICKVAL(ESG_Forma_Pagamento__c, &quot;Boleto&quot;)), AND(ISPICKVAL(ESG_Tipo_Cliente__c, &quot;PJ&quot;), NOT(ISPICKVAL(ESG_Forma_Pagamento__c, &quot;Boleto&quot;)))))</errorConditionFormula>
+    <errorDisplayField>ESG_Forma_Pagamento__c</errorDisplayField>
+    <errorMessage>Pessoa física paga por Pix ou cartão; empresa paga por boleto. Informe o tipo de cliente antes da forma de pagamento.</errorMessage>
+</ValidationRule>

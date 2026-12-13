@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Data_Matricula__c</fullName>
+    <description>ESG Academy (B10 c, RC-02): data da matrícula, base da receita por mês da compra. Gravada pelo flow ESG_Oportunidade_Antes_Salvar com a data de hoje na primeira gravação em Paga — Aguardando Turma (PF) ou Matrícula Realizada — Aguardando Turma (PJ), inclusive na criação; nunca sobrescrita. Somente leitura para os usuários. CLICKUP-12737 / CLICKUP-12738 / CLICKUP-12736.</description>
+    <inlineHelpText>Gravada automaticamente na primeira entrada em Paga (pessoa física) ou Matrícula Realizada (empresa). Base da receita por mês da compra.</inlineHelpText>
+    <label>Data da matrícula</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

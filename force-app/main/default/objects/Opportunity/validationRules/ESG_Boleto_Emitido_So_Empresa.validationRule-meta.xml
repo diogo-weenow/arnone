@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Boleto_Emitido_So_Empresa</fullName>
+    <active>true</active>
+    <description>US-30: a situação Boleto emitido vale só para PJ. CLICKUP-12740 / CLICKUP-12736.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, ISPICKVAL(ESG_Situacao_Pagamento__c, &quot;Boleto_Emitido&quot;), NOT(ISPICKVAL(ESG_Tipo_Cliente__c, &quot;PJ&quot;)))</errorConditionFormula>
+    <errorDisplayField>ESG_Situacao_Pagamento__c</errorDisplayField>
+    <errorMessage>Boleto emitido vale só para empresa.</errorMessage>
+</ValidationRule>
