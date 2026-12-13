@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Linha_Exige_Curso_ESG</fullName>
+    <active>true</active>
+    <description>ESG Academy: a linha de produto da Oportunidade ESG só aceita curso do catálogo da ESG (Product2.Unidade__c = ESG). CLICKUP-12731 (CA02 da US-21) / CLICKUP-12730.</description>
+    <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &quot;ESG&quot;,
+  TEXT(Product2.Unidade__c) &lt;&gt; &quot;ESG&quot;
+)</errorConditionFormula>
+    <errorDisplayField>Product2Id</errorDisplayField>
+    <errorMessage>Escolha um curso do catálogo da ESG Academy.</errorMessage>
+</ValidationRule>

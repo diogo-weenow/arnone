@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Passou_SQL__c</fullName>
+    <description>CLICKUP-12721 (US-11). Verdadeiro quando o Lead da ESG Academy já entrou em SQL alguma vez (ESG_Data_SQL__c preenchida). Indicador para relatórios.</description>
+    <formula>NOT(ISBLANK(ESG_Data_SQL__c))</formula>
+    <inlineHelpText>Marcado quando o Lead já foi qualificado como SQL alguma vez.</inlineHelpText>
+    <label>Passou por SQL</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <customErrors>
+        <description>Não engole a falha: se a Oportunidade não puder ser gravada, a operação na linha de produto é desfeita com a mensagem original.</description>
+        <name>Erro_Gravar_Curso</name>
+        <label>Bloquear com o erro</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Não foi possível gravar o curso na Oportunidade: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <description>Só Oportunidade ESG e só quando o curso gravado difere do produto da linha (evita DML inútil e recursão).</description>
+        <name>Decidir_Curso_Diferente</name>
+        <label>Oportunidade ESG com curso diferente?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — nada a fazer</defaultConnectorLabel>
+        <rules>
+            <name>Curso_Diferente</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Opportunity.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>ESG</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Opportunity.ESG_Curso__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record.Product2Id</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Gravar_Curso</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12730 / CLICKUP-12732. ESG Academy: ao criar ou alterar a linha de produto de uma Oportunidade ESG, copia o produto (curso) para Opportunity.ESG_Curso__c quando ele difere do gravado. Uma única atualização, sem loop; a plataforma agrupa as atualizações em lote. AFTER-SAVE, criação e alteração, triggerOrder 300. Falha na gravação desfaz a operação com a mensagem original.</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Linha_Produto_Curso {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Linha_Produto_Curso</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <description>Grava o curso da linha na Oportunidade.</description>
+        <name>Gravar_Curso</name>
+        <label>Gravar o curso na Oportunidade</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Erro_Gravar_Curso</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.OpportunityId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>ESG_Curso__c</field>
+            <value>
+                <elementReference>$Record.Product2Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Opportunity</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decidir_Curso_Diferente</targetReference>
+        </connector>
+        <object>OpportunityLineItem</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>300</triggerOrder>
+</Flow>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Dias_Ate_SQL__c</fullName>
+    <description>CLICKUP-12721 (US-11). Dias corridos entre a criação do Lead da ESG Academy e a primeira entrada em SQL. Vazio enquanto o Lead não passou por SQL.</description>
+    <externalId>false</externalId>
+    <formula>IF(ISBLANK(ESG_Data_SQL__c), NULL, DATEVALUE(ESG_Data_SQL__c) - DATEVALUE(CreatedDate))</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <inlineHelpText>Dias corridos da criação do Lead até a primeira entrada em SQL.</inlineHelpText>
+    <label>Dias até SQL</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

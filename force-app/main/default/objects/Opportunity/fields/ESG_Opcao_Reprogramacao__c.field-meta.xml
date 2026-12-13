@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Opcao_Reprogramacao__c</fullName>
+    <description>ESG Academy (CLICKUP-12765): escolha do cliente na Reprogramação pendente (Transferência ou Devolução). Só registrada nessa etapa (VR ESG_Opcao_Reprogramacao_So_Na_Etapa); a transferência limpa a opção.</description>
+    <inlineHelpText>Escolha do cliente depois que a turma não foi confirmada.</inlineHelpText>
+    <label>Opção do cliente na reprogramação</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Transferencia</fullName>
+                <default>false</default>
+                <label>Transferência</label>
+            </value>
+            <value>
+                <fullName>Devolucao</fullName>
+                <default>false</default>
+                <label>Devolução</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

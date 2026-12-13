@@ -17,6 +17,10 @@
  *    recebe Pendente no MESMO update da linha, mesmo sem campo mapeado
  *    alterado; o flow SOL_Distribuir_Lead então o distribui. É a única escrita
  *    de status: vem desta regra, nunca de coluna do arquivo (blocklist mantida).
+ *  - (CLICKUP-12716) CRIAR com chave EMAIL (planilha ESG): sem CNPJ; Company =
+ *    coluna Empresa ou "Nome Sobrenome"; Email = chave original; regra de
+ *    duplicidade com allowSave (a unificação vem depois, assíncrona).
+ *    Origem_Padrao__c do perfil grava o LeadSource quando a linha não traz.
  *  - CRIAR (só se o perfil cria): lead com o Record Type e a Unidade do perfil,
  *    Company/LastName mapeados, CNPJ formatado + normalizado, Status padrão e os
  *    campos Usar_Na_Criacao__c. Sem OwnerId. Modo DISTRIBUICAO_SOL: insert
@@ -291,7 +295,8 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
         // Perfil que não cria (ex.: STE) nunca cria, mesmo com linha CRIAR.
         if (
           perfil.Criar_Sem_Match__c == true &&
-          perfil.Chave_Casamento__c == ImportacaoLeadsDocumento.CHAVE_CNPJ
+          (perfil.Chave_Casamento__c == ImportacaoLeadsDocumento.CHAVE_CNPJ ||
+          perfil.Chave_Casamento__c == ImportacaoLeadsDocumento.CHAVE_EMAIL)
         ) {
           aCriar.add(l);
         } else {
@@ -530,6 +535,7 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
     }
     Id rt = recordTypeId(perfil.Record_Type__c);
     String statusInicial = statusFunilPadrao();
+    Boolean porEmail = perfil.Chave_Casamento__c == ImportacaoLeadsDocumento.CHAVE_EMAIL;
 
     List<Lead> novos = new List<Lead>();
     List<Importacao_Linha__c> linhasCriar = new List<Importacao_Linha__c>();
@@ -542,26 +548,51 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
       String company = valores.get('Company');
       String lastName = valores.get('LastName');
       String norm = l.Chave_Normalizada__c;
-      if (
-        String.isBlank(company) ||
-        String.isBlank(lastName) ||
-        !ImportacaoLeadsDocumento.cnpjValido(norm)
-      ) {
-        l.Resultado_Processamento__c = 'ERRO';
-        l.Erro__c = 'Sem Company/LastName ou CNPJ inválido — não criado.';
-        acc.erros++;
-        continue;
-      }
+      Lead nova;
+      if (porEmail) {
+        // (CLICKUP-12716) Planilha ESG: pessoa física. Sem CNPJ; Empresa vazia
+        // vira "Nome Sobrenome"; o e-mail é a chave original.
+        String email = l.Chave_Original__c == null ? '' : l.Chave_Original__c.trim();
+        if (String.isBlank(lastName) || String.isBlank(email)) {
+          l.Resultado_Processamento__c = 'ERRO';
+          l.Erro__c = 'Sem Sobrenome ou e-mail — não criado.';
+          acc.erros++;
+          continue;
+        }
+        if (String.isBlank(company)) {
+          String primeiro = valores.get('FirstName');
+          company = ((primeiro == null ? '' : primeiro.trim()) + ' ' + lastName.trim()).trim();
+        }
+        nova = new Lead(
+          RecordTypeId = rt,
+          Unidade_Origem__c = perfil.Unidade_Origem__c,
+          Company = company.trim().abbreviate(255),
+          LastName = lastName.trim().abbreviate(80),
+          Email = email,
+          Status = statusInicial
+        );
+      } else {
+        if (
+          String.isBlank(company) ||
+          String.isBlank(lastName) ||
+          !ImportacaoLeadsDocumento.cnpjValido(norm)
+        ) {
+          l.Resultado_Processamento__c = 'ERRO';
+          l.Erro__c = 'Sem Company/LastName ou CNPJ inválido — não criado.';
+          acc.erros++;
+          continue;
+        }
 
-      Lead nova = new Lead(
-        RecordTypeId = rt,
-        Unidade_Origem__c = perfil.Unidade_Origem__c,
-        Company = company.abbreviate(255),
-        LastName = lastName.abbreviate(80),
-        CNPJ__c = ImportacaoLeadsDocumento.formatarCnpj(norm),
-        CNPJ_Normalizado__c = norm,
-        Status = statusInicial
-      );
+        nova = new Lead(
+          RecordTypeId = rt,
+          Unidade_Origem__c = perfil.Unidade_Origem__c,
+          Company = company.abbreviate(255),
+          LastName = lastName.abbreviate(80),
+          CNPJ__c = ImportacaoLeadsDocumento.formatarCnpj(norm),
+          CNPJ_Normalizado__c = norm,
+          Status = statusInicial
+        );
+      }
 
       List<String> erros = new List<String>();
       for (String campoBruto : valores.keySet()) {
@@ -586,6 +617,13 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
         } catch (Exception ce) {
           erros.add('Campo ' + campo + ': valor inválido "' + raw + '".');
         }
+      }
+      // (CLICKUP-12716) Origem padrão do perfil quando a linha não trouxe origem.
+      if (
+        String.isNotBlank(perfil.Origem_Padrao__c) &&
+        String.isBlank(nova.LeadSource)
+      ) {
+        nova.LeadSource = perfil.Origem_Padrao__c;
       }
 
       novos.add(nova);
@@ -621,6 +659,17 @@ public with sharing class ImportacaoLeadsBatch implements Database.Batchable<SOb
       Database.DMLOptions dmo = new Database.DMLOptions();
       dmo.assignmentRuleHeader.assignmentRuleId = regraId;
       dmo.optAllOrNone = false;
+      if (porEmail) {
+        // (CLICKUP-12716) Só EMAIL: a duplicidade com Lead existente é
+        // unificada depois pelo ESGDeduplicacaoLeadService; a regra padrão de
+        // duplicidade não pode barrar a criação. CNPJ e CPF seguem barrados.
+        dmo.duplicateRuleHeader.allowSave = true;
+      }
+      srs = Database.insert(stripped, dmo);
+    } else if (porEmail) {
+      Database.DMLOptions dmo = new Database.DMLOptions();
+      dmo.optAllOrNone = false;
+      dmo.duplicateRuleHeader.allowSave = true;
       srs = Database.insert(stripped, dmo);
     } else {
       // DISTRIBUICAO_SOL: sem OwnerId; o SOL_Distribuir_Lead distribui.

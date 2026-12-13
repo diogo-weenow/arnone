@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Qtd_Transferencias__c</fullName>
+    <description>ESG Academy (CLICKUP-12766): quantas vezes a matrícula mudou de turma por transferência; somada pelo flow ESG_Oportunidade_Antes_Salvar. Só leitura.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Quantas vezes a matrícula mudou de turma.</inlineHelpText>
+    <label>Transferências</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

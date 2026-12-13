@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ApprovalProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <allowRecall>true</allowRecall>
+    <allowedSubmitters>
+        <type>owner</type>
+    </allowedSubmitters>
+    <approvalPageFields>
+        <field>Name</field>
+        <field>Owner</field>
+        <field>Account</field>
+        <field>Amount</field>
+        <field>ESG_Curso__c</field>
+        <field>ESG_Valor_Tabela__c</field>
+        <field>ESG_Desconto__c</field>
+        <field>ESG_Campanha_Desconto__c</field>
+        <field>ESG_Teto_Campanha_Aplicado__c</field>
+    </approvalPageFields>
+    <approvalStep>
+        <allowDelegate>true</allowDelegate>
+        <assignedApprover>
+            <approver>
+                <type>userHierarchyField</type>
+            </approver>
+        </assignedApprover>
+        <description>Aprovadora: a gestora (campo Gestor) da dona da Oportunidade, a Diretora Comercial ESG. A substituta aprova como aprovadora delegada da Diretora. CLICKUP-12734.</description>
+        <label>Aprovação da Diretoria Comercial</label>
+        <name>Aprovacao_Diretoria_Comercial</name>
+    </approvalStep>
+    <description>CLICKUP-12734 (US-24, 24.1 a 24.4) e CLICKUP-12733. ESG Academy: aprovação do desconto fora da alçada (alçada &quot;Exige aprovação da Diretoria&quot;). Envio manual pela dona pelo botão Enviar para aprovação. Aprovadora: gestora da dona (Diretora Comercial), com delegada. Registro travado durante a aprovação (só admin edita). Grava status, desconto submetido e desconto aprovado; e-mail do resultado à dona atual.</description>
+    <emailTemplate>unfiled$public/ESG_Solicitacao_Aprovacao_Desconto</emailTemplate>
+    <enableMobileDeviceAccess>true</enableMobileDeviceAccess>
+    <entryCriteria>
+        <formula>AND(RecordType.DeveloperName = &apos;ESG&apos;, ESG_Alcada_Desconto__c = &apos;Exige aprovação da Diretoria&apos;)</formula>
+    </entryCriteria>
+    <finalApprovalActions>
+        <action>
+            <name>ESG_Alerta_Desconto_Aprovado</name>
+            <type>Alert</type>
+        </action>
+        <action>
+            <name>ESG_Desconto_Grava_Aprovado</name>
+            <type>FieldUpdate</type>
+        </action>
+        <action>
+            <name>ESG_Desconto_Status_Aprovado</name>
+            <type>FieldUpdate</type>
+        </action>
+    </finalApprovalActions>
+    <finalApprovalRecordLock>false</finalApprovalRecordLock>
+    <finalRejectionActions>
+        <action>
+            <name>ESG_Alerta_Desconto_Rejeitado</name>
+            <type>Alert</type>
+        </action>
+        <action>
+            <name>ESG_Desconto_Status_Rejeitado</name>
+            <type>FieldUpdate</type>
+        </action>
+    </finalRejectionActions>
+    <finalRejectionRecordLock>false</finalRejectionRecordLock>
+    <initialSubmissionActions>
+        <action>
+            <name>ESG_Desconto_Grava_Submetido</name>
+            <type>FieldUpdate</type>
+        </action>
+        <action>
+            <name>ESG_Desconto_Status_Pendente</name>
+            <type>FieldUpdate</type>
+        </action>
+    </initialSubmissionActions>
+    <label>ESG Aprovação de Desconto</label>
+    <nextAutomatedApprover>
+        <useApproverFieldOfRecordOwner>true</useApproverFieldOfRecordOwner>
+        <userHierarchyField>Manager</userHierarchyField>
+    </nextAutomatedApprover>
+    <processOrder>2</processOrder>
+    <recallActions>
+        <action>
+            <name>ESG_Desconto_Status_Nao_Solicitada</name>
+            <type>FieldUpdate</type>
+        </action>
+    </recallActions>
+    <recordEditability>AdminOnly</recordEditability>
+    <showApprovalHistory>true</showApprovalHistory>
+</ApprovalProcess>

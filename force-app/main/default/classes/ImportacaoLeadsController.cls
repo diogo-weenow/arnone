@@ -9,6 +9,10 @@
  *  - persiste o lote e as linhas;
  *  - classifica o casamento pela chave do perfil (CNPJ ou CPF), só entre leads
  *    do Record Type do perfil;
+ *  - (CLICKUP-12716) chave EMAIL (planilha ESG): não casa com leads existentes;
+ *    linha válida cria, linha repetida (mesmo e-mail + curso) é ignorada e a
+ *    unificação com o Lead existente é feita depois, pelo
+ *    ESGDeduplicacaoLeadService;
  *  - aceita a confirmação do operador e enfileira o ImportacaoLeadsBatch.
  *
  * Segurança: iniciarLote, adicionarLinhas, classificar e confirmar exigem a
@@ -38,6 +42,15 @@ public with sharing class ImportacaoLeadsController {
   private static final String MSG_STE_SEM_MATCH = 'Lead não encontrado ou sem acesso; este perfil não cria leads.';
   @TestVisible
   private static final String MSG_JA_CONTATO = 'Já é contato (aluno ou candidato convertido).';
+  /** (CLICKUP-12716) Mensagens da chave EMAIL. */
+  @TestVisible
+  private static final String MSG_SEM_SOBRENOME = 'Sem Sobrenome — não dá para criar.';
+  @TestVisible
+  private static final String MSG_EMAIL_REPETIDO = 'E-mail e curso repetidos no arquivo — não recria.';
+  /** Coluna do arquivo com o curso, que entra na chave EMAIL (e-mail + curso). */
+  @TestVisible
+  private static final String COLUNA_CURSO = 'Curso';
+  private static final String CAMPO_CURSO_PADRAO = 'Curso_de_Interesse__c';
 
   public class ImportacaoException extends Exception {
   }
@@ -260,7 +273,8 @@ public with sharing class ImportacaoLeadsController {
           Max_Linhas__c,
           Ordem__c,
           Ativo__c,
-          Descricao__c
+          Descricao__c,
+          Origem_Padrao__c
         FROM Perfil_Importacao__mdt
         ORDER BY Ordem__c ASC NULLS LAST
       ]) {
@@ -338,6 +352,23 @@ public with sharing class ImportacaoLeadsController {
       WHERE Perfil__r.DeveloperName = :developerName AND Ativo__c = TRUE
       ORDER BY Ordem__c ASC NULLS LAST
     ];
+  }
+
+  /**
+   * (CLICKUP-12716) Campo de Lead mapeado para a coluna informada no perfil;
+   * sem mapeamento, o campo do curso em texto (Curso_de_Interesse__c).
+   */
+  private static String campoDaColuna(String developerName, String coluna) {
+    for (Perfil_Importacao_Campo__mdt m : camposDoPerfil(developerName)) {
+      if (
+        m.Ativo__c == true &&
+        String.isNotBlank(m.Campo_Lead__c) &&
+        coluna.equalsIgnoreCase(m.Coluna_Arquivo__c)
+      ) {
+        return m.Campo_Lead__c;
+      }
+    }
+    return CAMPO_CURSO_PADRAO;
   }
 
   /** Mapeamentos ativos do perfil por API name do campo de Lead. */
@@ -523,20 +554,34 @@ public with sharing class ImportacaoLeadsController {
         return;
       }
       List<Importacao_Linha__c> registros = new List<Importacao_Linha__c>();
+      Boolean porEmail = p.Chave_Casamento__c == ImportacaoLeadsDocumento.CHAVE_EMAIL;
+      String campoCurso = porEmail ? campoDaColuna(p.DeveloperName, COLUNA_CURSO) : null;
       for (LinhaDTO d : linhas) {
         String original = d.chave == null ? '' : d.chave.trim();
         String normalizado = ImportacaoLeadsDocumento.normalizar(
           original,
           p.Chave_Casamento__c
         );
+        String chaveGravada;
+        if (porEmail) {
+          // (CLICKUP-12716) e-mail + '|' + texto do curso: a linha repetida no
+          // arquivo é a do mesmo e-mail com o mesmo curso.
+          String curso = d.valores == null ? null : d.valores.get(campoCurso);
+          chaveGravada = (normalizado +
+            '|' +
+            (curso == null ? '' : curso.trim().toLowerCase()))
+            .left(255);
+        } else {
+          chaveGravada = normalizado.length() > 14
+            ? normalizado.substring(0, 14)
+            : normalizado;
+        }
         registros.add(
           new Importacao_Linha__c(
             Lote__c = loteId,
             Numero_Linha__c = d.numeroLinha,
-            Chave_Original__c = original.abbreviate(30),
-            Chave_Normalizada__c = normalizado.length() > 14
-              ? normalizado.substring(0, 14)
-              : normalizado,
+            Chave_Original__c = original.left(255),
+            Chave_Normalizada__c = chaveGravada,
             Payload_JSON__c = JSON.serialize(
               d.valores == null ? new Map<String, String>() : d.valores
             )
@@ -582,15 +627,21 @@ public with sharing class ImportacaoLeadsController {
       preview.criarSemMatch = criar;
       preview.chave = tipo;
 
+      // (CLICKUP-12716) EMAIL não casa com leads existentes: a unificação é do
+      // ESGDeduplicacaoLeadService, depois da criação.
+      Boolean porEmail = tipo == ImportacaoLeadsDocumento.CHAVE_EMAIL;
+
       // Pass 1: chaves válidas. Sem payload — leve.
       Set<String> chaves = new Set<String>();
-      for (Importacao_Linha__c l : [
-        SELECT Id, Chave_Original__c, Chave_Normalizada__c
-        FROM Importacao_Linha__c
-        WHERE Lote__c = :loteId
-      ]) {
-        if (ImportacaoLeadsDocumento.motivoInvalido(l.Chave_Original__c, tipo) == null) {
-          chaves.add(l.Chave_Normalizada__c);
+      if (!porEmail) {
+        for (Importacao_Linha__c l : [
+          SELECT Id, Chave_Original__c, Chave_Normalizada__c
+          FROM Importacao_Linha__c
+          WHERE Lote__c = :loteId
+        ]) {
+          if (ImportacaoLeadsDocumento.motivoInvalido(l.Chave_Original__c, tipo) == null) {
+            chaves.add(l.Chave_Normalizada__c);
+          }
         }
       }
 
@@ -634,6 +685,28 @@ public with sharing class ImportacaoLeadsController {
           acao = 'IGNORAR';
           resumo = mensagemMotivo(motivo, tipo);
           preview.invalido++;
+        } else if (porEmail && !criar) {
+          balde = 'SEM_MATCH';
+          acao = 'IGNORAR';
+          resumo = MSG_STE_SEM_MATCH;
+          preview.semMatch++;
+        } else if (porEmail && semMatchVistos.contains(norm)) {
+          balde = 'DUPLICADO_NO_ARQUIVO';
+          acao = 'IGNORAR';
+          resumo = MSG_EMAIL_REPETIDO;
+          preview.duplicado++;
+        } else if (porEmail) {
+          if (String.isBlank(payloadDe(l.Payload_JSON__c).get('LastName'))) {
+            balde = 'INVALIDO';
+            acao = 'IGNORAR';
+            resumo = MSG_SEM_SOBRENOME;
+            preview.invalido++;
+          } else {
+            balde = 'SEM_MATCH';
+            acao = 'CRIAR';
+            semMatchVistos.add(norm);
+            preview.semMatch++;
+          }
         } else if (comContato.contains(norm)) {
           balde = 'JA_CONTATO';
           acao = 'IGNORAR';
@@ -800,7 +873,9 @@ public with sharing class ImportacaoLeadsController {
   }
 
   private static String mensagemMotivo(String motivo, String tipo) {
-    String doc = tipo == ImportacaoLeadsDocumento.CHAVE_CPF ? 'CPF' : 'CNPJ';
+    String doc = tipo == ImportacaoLeadsDocumento.CHAVE_EMAIL
+      ? 'E-mail'
+      : (tipo == ImportacaoLeadsDocumento.CHAVE_CPF ? 'CPF' : 'CNPJ');
     if (motivo == ImportacaoLeadsDocumento.MOTIVO_NOTACAO) {
       return doc + ' em notação científica (o Excel apagou dígitos).';
     }

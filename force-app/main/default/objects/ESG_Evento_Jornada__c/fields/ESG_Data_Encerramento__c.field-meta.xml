@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Data_Encerramento__c</fullName>
+    <description>CLICKUP-12724/12726. Data e hora de encerramento do ciclo (gravada pela L4).</description>
+    <inlineHelpText>Quando o ciclo foi encerrado.</inlineHelpText>
+    <label>Data de encerramento</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

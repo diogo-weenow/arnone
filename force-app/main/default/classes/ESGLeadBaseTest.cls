@@ -153,7 +153,8 @@ private class ESGLeadBaseTest {
     return [
       SELECT Id, Status, OwnerId, Rating, Email, LeadSource, RecordType.DeveloperName,
         ESG_Curso_Interesse__c, ESG_Sinal_Intencao__c, ESG_Sinal_Intencao_Detalhe__c,
-        ESG_Motivo_Desqualificacao__c, ESG_Observacao_Desqualificacao__c, ESG_Data_Desqualificacao__c
+        ESG_Motivo_Desqualificacao__c, ESG_Observacao_Desqualificacao__c, ESG_Data_Desqualificacao__c,
+        ESG_Distribuicao__c
       FROM Lead
       WHERE Id = :leadId
       WITH SYSTEM_MODE
@@ -451,7 +452,8 @@ private class ESGLeadBaseTest {
     Assert.isNull(completo, 'T8: SQL com curso e sinal salva. Erro: ' + completo);
     Lead depois = ler(l.Id);
     Assert.areEqual('Qualificado_SQL', depois.Status, 'T8: Lead em Qualificado (SQL).');
-    Assert.areEqual(vend.Id, depois.OwnerId, 'T8: a L1 não distribui nem muda o dono.');
+    // CLICKUP-12721 (L3, decisão 3): todo SQL novo passa pela distribuição; o dono pode mudar.
+    Assert.isNotNull(depois.ESG_Distribuicao__c, 'T8: o SQL passa pela distribuição da L3 (preservação, rodízio ou contingência).');
   }
 
   @IsTest

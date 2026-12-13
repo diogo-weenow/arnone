@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Grava o curso do catálogo encontrado. Assignment puro no próprio registro (before-save), sem DML extra.</description>
+        <name>Atribuir_Curso_Catalogo</name>
+        <label>Atribuir o curso do catálogo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Curso_Interesse__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Obter_Curso_Catalogo.Id</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Sem correspondência no catálogo ESG ativo: o lookup fica vazio e o Lead é salvo normalmente.</description>
+        <name>Decidir_Achou_Curso</name>
+        <label>Achou o curso no catálogo?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — fica vazio</defaultConnectorLabel>
+        <rules>
+            <name>Achou_Curso</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Curso_Catalogo</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Curso_Catalogo</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12715 (US-05). BU ESG Academy: resolve o texto cru Curso_de_Interesse__c (formulário, planilha, API) para o curso do catálogo ESG_Curso_Interesse__c quando o texto, sem espaços nas pontas, é igual (sem diferença de maiúsculas) ao ProductCode ou ao Name de um Product2 com Unidade = ESG e ativo. BEFORE-SAVE, criação e edição do texto. Só age com o lookup vazio: um lookup já preenchido nunca é sobrescrito. Sem correspondência, nada muda e nada é bloqueado. O texto cru fica inalterado.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Texto do curso sem espaços nas pontas.</description>
+        <name>fxCursoTexto</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!$Record.Curso_de_Interesse__c})</expression>
+    </formulas>
+    <interviewLabel>ESG_Lead_Resolver_Curso {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Lead_Resolver_Curso</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Primeiro Product2 ESG ativo cujo ProductCode ou Name é igual ao texto (a comparação de texto do SOQL não diferencia maiúsculas).</description>
+        <name>Obter_Curso_Catalogo</name>
+        <label>Obter o curso do catálogo pelo texto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Achou_Curso</targetReference>
+        </connector>
+        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
+        <filters>
+            <field>Unidade__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>ESG</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>ProductCode</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>fxCursoTexto</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>fxCursoTexto</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Product2</object>
+        <sortField>ProductCode</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Curso_Catalogo</targetReference>
+        </connector>
+        <filterFormula>AND(
+  {!$Record.RecordType.DeveloperName} = &apos;ESG&apos;,
+  ISBLANK({!$Record.ESG_Curso_Interesse__c}),
+  NOT(ISBLANK({!$Record.Curso_de_Interesse__c})),
+  OR(ISNEW(), ISCHANGED({!$Record.Curso_de_Interesse__c}))
+)</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1100</triggerOrder>
+</Flow>

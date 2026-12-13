@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Data_Atribuicao__c</fullName>
+    <description>CLICKUP-12724/12726. Data e hora da atribuição do SQL ao vendedor neste ciclo (igual à do Lead).</description>
+    <inlineHelpText>Quando o SQL foi entregue ao vendedor neste ciclo.</inlineHelpText>
+    <label>Data da atribuição</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

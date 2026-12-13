@@ -183,16 +183,34 @@ private class LeadVincularCampanhaUTMTest {
     l.UTM_Content__c = 'criativo-a';
     l.UTM_Term__c = 'gestao esg';
     l.UTM_Campaign_Name__c = 'Academy Dezembro';
+    // Massa L4 (CLICKUP-12728, ESG): converter Lead ESG exige SQL com curso (com preço no
+    // Catálogo Instituto Global ESG), sinal e tipo, a Oportunidade e a permissão
+    // ESG_Converter_Lead (PS de cargo): converte um vendedor ESG.
+    User vendedorEsg = vendedorEsgL4();
+    Product2 cursoEsg = new Product2(Name = PREFIXO + ' Curso', ProductCode = PREFIXO + '-CURSO', Unidade__c = 'ESG', IsActive = true);
+    insert as system cursoEsg;
+    Pricebook2 catalogoEsg = new Pricebook2(Name = 'Catálogo Instituto Global ESG', IsActive = true);
+    insert as system catalogoEsg;
+    insert as system new PricebookEntry(Pricebook2Id = Test.getStandardPricebookId(), Product2Id = cursoEsg.Id, UnitPrice = 1000, IsActive = true);
+    insert as system new PricebookEntry(Pricebook2Id = catalogoEsg.Id, Product2Id = cursoEsg.Id, UnitPrice = 1000, IsActive = true);
+    l.Status = 'Qualificado_SQL';
+    l.ESG_Curso_Interesse__c = cursoEsg.Id;
+    l.ESG_Sinal_Intencao__c = 'Pediu_Especialista';
+    l.ESG_Tipo_Cliente__c = 'PF';
     insert as system l;
+    // A distribuição da L3 troca o dono ao entrar em SQL; o vendedor que converte volta a ser o dono.
+    update as system new Lead(Id = l.Id, OwnerId = vendedorEsg.Id);
 
     Database.LeadConvert lc = new Database.LeadConvert();
     lc.setLeadId(l.Id);
     // CLICKUP-12709: a ESG usa o processo Captacao_ESG, cujo status convertido é Convertido.
     lc.setConvertedStatus('Convertido');
-    lc.setDoNotCreateOpportunity(true);
 
     Test.startTest();
-    Database.LeadConvertResult res = Database.convertLead(lc, true, AccessLevel.SYSTEM_MODE);
+    Database.LeadConvertResult res;
+    System.runAs(vendedorEsg) {
+      res = Database.convertLead(lc, true, AccessLevel.SYSTEM_MODE);
+    }
     Test.stopTest();
 
     Assert.isTrue(res.isSuccess(), 'T7: a conversao deve ter sucesso. Erros: ' + res.getErrors());
@@ -221,6 +239,33 @@ private class LeadVincularCampanhaUTMTest {
       Email = 'f0b12798.lead' + n + '@exemplo.invalid',
       UTM_Campaign__c = utmCampaign
     );
+  }
+
+  /** Massa L4 (CLICKUP-12728): vendedor ESG com PS_ESG_Comercial e PS_Cargo_Vendedor. */
+  private static User vendedorEsgL4() {
+    User u;
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      u = new User(
+        ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' WITH SYSTEM_MODE LIMIT 1].Id,
+        UserRoleId = [SELECT Id FROM UserRole WHERE DeveloperName = 'Comercial_ESG' WITH SYSTEM_MODE LIMIT 1].Id,
+        LastName = PREFIXO + ' Vendedor ESG',
+        Alias = 'f0bvesg',
+        Email = 'f0b12798.vesg@exemplo.invalid',
+        Username = 'f0b12798.vesg.' + System.currentTimeMillis() + '@exemplo.invalid',
+        TimeZoneSidKey = 'America/Sao_Paulo',
+        LocaleSidKey = 'pt_BR',
+        LanguageLocaleKey = 'pt_BR',
+        EmailEncodingKey = 'UTF-8'
+      );
+      insert as system u;
+      List<PermissionSetAssignment> psas = new List<PermissionSetAssignment>();
+      for (PermissionSet ps : [SELECT Id FROM PermissionSet WHERE Name IN ('PS_ESG_Comercial', 'PS_Cargo_Vendedor') WITH SYSTEM_MODE]) {
+        psas.add(new PermissionSetAssignment(AssigneeId = u.Id, PermissionSetId = ps.Id));
+      }
+      Assert.areEqual(2, psas.size(), 'Massa L4: PS_ESG_Comercial e PS_Cargo_Vendedor precisam existir.');
+      insert as system psas;
+    }
+    return u;
   }
 
   private static Id campanha(String idExterno) {

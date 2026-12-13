@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Originada_Lead__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>CLICKUP-12728 (US-18). ESG Academy: marcado pela automação quando a Oportunidade nasce da conversão de um Lead ESG.</description>
+    <inlineHelpText>Marcado quando a Oportunidade veio da conversão de um interessado.</inlineHelpText>
+    <label>Originada de Lead</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

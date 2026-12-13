@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Canal_Venda_So_Em_Negociacao</fullName>
+    <active>true</active>
+    <description>ESG Academy: o canal da venda só muda enquanto a oportunidade está em Negociação (inclusive na gravação que a tira de Negociação); sair do canal vazio é sempre permitido; sem exceção por perfil. US-33, CLICKUP-12743.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, NOT(ISNEW()), ISCHANGED(ESG_Canal_Venda__c), NOT(ISBLANK(TEXT(PRIORVALUE(ESG_Canal_Venda__c)))), TEXT(PRIORVALUE(StageName)) &lt;&gt; &quot;Negociação&quot;)</errorConditionFormula>
+    <errorDisplayField>ESG_Canal_Venda__c</errorDisplayField>
+    <errorMessage>O canal da venda só pode ser alterado enquanto a oportunidade está em Negociação.</errorMessage>
+</ValidationRule>

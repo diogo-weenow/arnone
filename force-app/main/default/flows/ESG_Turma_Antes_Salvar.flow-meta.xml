@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Nome da turma = curso + data de início (dd/mm/aaaa), em toda gravação. Substitui o nome digitado.</description>
+        <name>Atribuir_Nome</name>
+        <label>Nome = Curso — data de início</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fNomeTurma</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Data_Decisao</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Data de decisão vazia (criação ou atualização): recebe o D-10.</description>
+        <name>Atribuir_Decisao_Padrao</name>
+        <label>Data de decisão = D-10</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Data_Decisao__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fDataDecisaoPadrao</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Carimbo</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Início mudou e a data de decisão não foi tocada na mesma gravação: a data efetiva volta ao novo D-10 e a justificativa da exceção é limpa. O histórico do campo guarda os valores anteriores.</description>
+        <name>Atribuir_Recalculo_Inicio</name>
+        <label>Recalcular D-10 e limpar justificativa</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Data_Decisao__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fDataDecisaoPadrao</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Justificativa_Excecao__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Carimbo</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Carimbo da decisão: quem registrou e quando (CLICKUP-12758).</description>
+        <name>Atribuir_Carimbo</name>
+        <label>Carimbar quem decidiu e quando</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Decisao_Registrada_Em__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Decisao_Registrada_Por__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$User.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Quorum_Vazio</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>CLICKUP-12759 (N17): quórum mínimo vazio recebe 4.</description>
+        <name>Atribuir_Quorum_Padrao</name>
+        <label>Quórum mínimo = 4</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Quorum_Minimo__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>4.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Atualizacao</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>CLICKUP-12757: na criação a turma ainda não tem vendas; vagas válidas = 0 sem consultar (o filtro com Id nulo traria as Oportunidades sem turma).</description>
+        <name>Atribuir_Vagas_Zero</name>
+        <label>Vagas válidas = 0 (criação)</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Vagas_Validas__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Soma as vagas válidas da venda corrente do loop.</description>
+        <name>Somar_Vagas</name>
+        <label>Somar vagas válidas da venda</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vTotalVagas</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Percorrer_Vendas.ESG_Vagas_Quorum__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Percorrer_Vendas</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>CLICKUP-12757: o total recalculado do zero vai para Vagas válidas (uma venda nunca conta duas vezes).</description>
+        <name>Atribuir_Vagas_Validas</name>
+        <label>Vagas válidas = soma</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Vagas_Validas__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>vTotalVagas</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Data de decisão vazia recebe o D-10; início alterado sem tocar na data de decisão recalcula o D-10 e limpa a justificativa; nos demais casos a data informada é preservada.</description>
+        <name>Decidir_Data_Decisao</name>
+        <label>Data de decisão a recalcular?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Decidir_Carimbo</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — data preservada</defaultConnectorLabel>
+        <rules>
+            <name>Decisao_Vazia</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.ESG_Data_Decisao__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Decisao_Padrao</targetReference>
+            </connector>
+            <label>Data de decisão vazia</label>
+        </rules>
+        <rules>
+            <name>Inicio_Mudou_Decisao_Igual</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Data_Inicio__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record__Prior.ESG_Data_Inicio__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Data_Decisao__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record__Prior.ESG_Data_Decisao__c</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Recalculo_Inicio</targetReference>
+            </connector>
+            <label>Início mudou, data de decisão não</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Situação mudou, numa atualização, para Confirmada ou Não confirmada: carimba a decisão.</description>
+        <name>Decidir_Carimbo</name>
+        <label>Decisão registrada agora?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Decidir_Quorum_Vazio</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — sem carimbo</defaultConnectorLabel>
+        <rules>
+            <name>Decisao_Registrada</name>
+            <conditionLogic>1 AND 2 AND (3 OR 4)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Status__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record__Prior.ESG_Status__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Confirmada</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Não confirmada</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Carimbo</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Atualização (há $Record__Prior): recalcula a soma das vendas; criação: vagas válidas = 0, sem consulta.</description>
+        <name>Decidir_Atualizacao</name>
+        <label>Atualização da turma?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Atribuir_Vagas_Zero</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — criação</defaultConnectorLabel>
+        <rules>
+            <name>Atualizacao</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Obter_Vendas_Da_Turma</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Quórum mínimo vazio recebe 4 (N17).</description>
+        <name>Decidir_Quorum_Vazio</name>
+        <label>Quórum mínimo vazio?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Decidir_Atualizacao</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — quórum preservado</defaultConnectorLabel>
+        <rules>
+            <name>Quorum_Vazio</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.ESG_Quorum_Minimo__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Quorum_Padrao</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12744 / CLICKUP-12745 / CLICKUP-12758. ESG Academy, Turma (BEFORE-SAVE, criação e atualização, triggerOrder 100): (1) Name = curso + data de início dd/mm/aaaa em toda gravação; (2) data de decisão vazia recebe o D-10 (início menos 10 dias corridos); início alterado sem tocar na data de decisão recalcula o D-10 e limpa a justificativa; (3) mudança da situação para Confirmada ou Não confirmada carimba quem decidiu e quando. (4) CLICKUP-12757/12759: quórum mínimo vazio recebe 4; em atualização, Vagas válidas = soma de Opportunity.ESG_Vagas_Quorum__c das vendas da turma, recalculada do zero (Get + Loop, sem Update); em criação, 0 sem consulta. Regras de alçada, transição e quórum ficam nas VRs do objeto.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>D-10: início menos 10 dias corridos (fim de semana ou feriado mantém a data, N16).</description>
+        <name>fDataDecisaoPadrao</name>
+        <dataType>Date</dataType>
+        <expression>{!$Record.ESG_Data_Inicio__c} - 10</expression>
+    </formulas>
+    <formulas>
+        <description>Nome da turma: curso (até 67 caracteres) + &quot; — &quot; + início dd/mm/aaaa (cabe nos 80 do Name).</description>
+        <name>fNomeTurma</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Record.ESG_Curso__r.Name}, 67) &amp; &quot; — &quot; &amp; LPAD(TEXT(DAY({!$Record.ESG_Data_Inicio__c})),2,&quot;0&quot;) &amp; &quot;/&quot; &amp; LPAD(TEXT(MONTH({!$Record.ESG_Data_Inicio__c})),2,&quot;0&quot;) &amp; &quot;/&quot; &amp; TEXT(YEAR({!$Record.ESG_Data_Inicio__c}))</expression>
+    </formulas>
+    <interviewLabel>ESG_Turma_Antes_Salvar {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Turma_Antes_Salvar</label>
+    <loops>
+        <description>Percorre as vendas da turma somando ESG_Vagas_Quorum__c.</description>
+        <name>Percorrer_Vendas</name>
+        <label>Percorrer as vendas da turma</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>vVendas</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Somar_Vagas</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Atribuir_Vagas_Validas</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>CLICKUP-12757: todas as Oportunidades vinculadas à turma, em contexto de sistema (inclui vendas de todos os vendedores). Só em atualização.</description>
+        <name>Obter_Vendas_Da_Turma</name>
+        <label>Obter as vendas da turma</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Percorrer_Vendas</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>ESG_Turma__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Opportunity</object>
+        <outputReference>vVendas</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>ESG_Vagas_Quorum__c</queriedFields>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Atribuir_Nome</targetReference>
+        </connector>
+        <object>ESG_Turma__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>100</triggerOrder>
+    <variables>
+        <description>Soma das vagas válidas das vendas da turma.</description>
+        <name>vTotalVagas</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Vendas (Oportunidades) vinculadas à turma.</description>
+        <name>vVendas</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Opportunity</objectType>
+    </variables>
+</Flow>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Calendar days from lead creation to the first SQL entry.</help>
+    <label>Days to SQL</label>
+    <name>ESG_Dias_Ate_SQL__c</name>
+</CustomFieldTranslation>

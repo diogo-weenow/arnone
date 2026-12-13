@@ -35,6 +35,10 @@
             <inputField>UTM_Term__c</inputField>
             <outputField>UTM_Term__c</outputField>
         </mappingFields>
+        <mappingFields>
+            <inputField>CPF__c</inputField>
+            <outputField>CPF__c</outputField>
+        </mappingFields>
         <outputObject>Contact</outputObject>
     </objectMapping>
     <objectMapping>
@@ -58,6 +62,10 @@
         <mappingFields>
             <inputField>SCO_Data_Reuniao_Realizada__c</inputField>
             <outputField>SCO_Data_Reuniao_Realizada__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>ESG_Tipo_Cliente__c</inputField>
+            <outputField>ESG_Tipo_Cliente__c</outputField>
         </mappingFields>
         <outputObject>Opportunity</outputObject>
     </objectMapping>

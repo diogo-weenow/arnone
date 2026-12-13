@@ -4,7 +4,7 @@
     <description>Chave (CNPJ ou CPF, conforme o perfil de importação) exatamente como veio na célula do arquivo, com a pontuação original. Preservada para auditoria e para detectar notação científica; o casamento usa Chave_Normalizada__c.</description>
     <externalId>false</externalId>
     <label>Chave original</label>
-    <length>30</length>
+    <length>255</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <type>Text</type>

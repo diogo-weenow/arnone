@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Turma_Alteracao_Exige_Diretoria</fullName>
+    <active>true</active>
+    <description>N22 (CLICKUP-12744/12758): só quem tem a custom permission ESG_Decidir_Turma (PS_Cargo_Gestor) cadastra a turma e altera curso, datas, justificativa, situação e proprietário.</description>
+    <errorConditionFormula>AND(NOT($Permission.ESG_Decidir_Turma), OR(ISNEW(), ISCHANGED(ESG_Curso__c), ISCHANGED(ESG_Data_Inicio__c), ISCHANGED(ESG_Data_Decisao__c), ISCHANGED(ESG_Justificativa_Excecao__c), ISCHANGED(ESG_Status__c), ISCHANGED(OwnerId)))</errorConditionFormula>
+    <errorMessage>Só a Diretoria da ESG Academy cadastra turmas, altera datas e registra a decisão.</errorMessage>
+</ValidationRule>

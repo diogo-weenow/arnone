@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Turma_Curso_Imutavel</fullName>
+    <active>true</active>
+    <description>CLICKUP-12744: o curso da turma não muda depois do cadastro.</description>
+    <errorConditionFormula>AND(NOT(ISNEW()), ISCHANGED(ESG_Curso__c))</errorConditionFormula>
+    <errorDisplayField>ESG_Curso__c</errorDisplayField>
+    <errorMessage>O curso da turma não muda. Para outro curso, cadastre outra turma.</errorMessage>
+</ValidationRule>
