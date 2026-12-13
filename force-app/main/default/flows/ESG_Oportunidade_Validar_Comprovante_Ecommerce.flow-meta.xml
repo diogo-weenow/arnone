@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Adicionar_Id_Documento</name>
+        <label>Adicionar Id do documento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>IdsDocumentos</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Loop_Links.ContentDocumentId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Links</targetReference>
+        </connector>
+    </assignments>
+    <customErrors>
+        <description>Criação já em etapa posterior com canal E-commerce: ainda não há arquivo vinculado.</description>
+        <name>Erro_Criacao</name>
+        <label>Comprovante ausente (criação)</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Anexe em Arquivos, na própria oportunidade, o comprovante da compra no site antes de avançar a venda do e-commerce.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Erro_Sem_Vinculo</name>
+        <label>Comprovante ausente (nada vinculado)</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Anexe em Arquivos, na própria oportunidade, o comprovante da compra no site antes de avançar a venda do e-commerce.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Erro_Sem_Arquivo</name>
+        <label>Comprovante ausente (só notas)</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Anexe em Arquivos, na própria oportunidade, o comprovante da compra no site antes de avançar a venda do e-commerce.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>E_Criacao</name>
+        <label>É criação?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Arquivo_Publicado</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — registro já existe</defaultConnectorLabel>
+        <rules>
+            <name>Criacao_Ja_Em_Etapa_Posterior</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Erro_Criacao</targetReference>
+            </connector>
+            <label>Criação já em etapa posterior</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Arquivo enviado na própria Oportunidade (ContentVersion) libera o avanço sem consultar vínculos.</description>
+        <name>Tem_Arquivo_Publicado</name>
+        <label>Tem arquivo enviado na Opp?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Links</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Sim_Arquivo_Publicado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Arquivo_Publicado</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Tem_Links</name>
+        <label>Tem algo vinculado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Links</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sim</defaultConnectorLabel>
+        <rules>
+            <name>Sem_Links</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Links</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Erro_Sem_Vinculo</targetReference>
+            </connector>
+            <label>Nada vinculado</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Tem_Arquivo</name>
+        <label>Tem arquivo (não nota)?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Sim — pode avançar a venda</defaultConnectorLabel>
+        <rules>
+            <name>Sem_Arquivo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Arquivos</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Erro_Sem_Arquivo</targetReference>
+            </connector>
+            <label>Sem arquivo</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12743 (US-33, B9 b). Exige comprovante (arquivo não nota) para a venda E-commerce sair de Negociação. ContentVersion primeiro (uma consulta por lote), vínculo como reserva. Faixa de validações 390-399.</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Oportunidade_Validar_Comprovante_Ecommerce {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Oportunidade_Validar_Comprovante_Ecommerce</label>
+    <loops>
+        <name>Loop_Links</name>
+        <label>Percorrer vínculos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Links</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Adicionar_Id_Documento</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Arquivos</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Arquivo (não nota) enviado na própria Oportunidade. Filtro por $Record.Id: a plataforma agrupa a consulta entre as interviews (uma por lote).</description>
+        <name>Get_Arquivo_Publicado</name>
+        <label>Buscar arquivo enviado na Oportunidade</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Tem_Arquivo_Publicado</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>FirstPublishLocationId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>FileType</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>SNOTE</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsLatest</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ContentVersion</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Links</name>
+        <label>Buscar vínculos de arquivos da Oportunidade</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Tem_Links</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>LinkedEntityId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>ContentDocumentLink</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>ContentDocumentId</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Arquivos</name>
+        <label>Buscar arquivo que não seja nota</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Tem_Arquivo</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>In</operator>
+            <value>
+                <elementReference>IdsDocumentos</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>FileType</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>SNOTE</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ContentDocument</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>E_Criacao</targetReference>
+        </connector>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &quot;ESG&quot;, ISPICKVAL({!$Record.ESG_Canal_Venda__c}, &quot;E_commerce&quot;), OR(ISPICKVAL({!$Record.StageName}, &quot;Paga — Aguardando Turma&quot;), ISPICKVAL({!$Record.StageName}, &quot;Matrícula Realizada — Aguardando Turma&quot;), ISPICKVAL({!$Record.StageName}, &quot;Ganho&quot;)), OR(ISNEW(), ISCHANGED({!$Record.ESG_Canal_Venda__c}), AND(ISCHANGED({!$Record.StageName}), TEXT(PRIORVALUE({!$Record.StageName})) = &quot;Negociação&quot;)))</filterFormula>
+        <object>Opportunity</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>391</triggerOrder>
+    <variables>
+        <name>IdsDocumentos</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

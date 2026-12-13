@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Venda_Assistida__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>ESG Academy: venda do site em que uma vendedora participou antes. Registrada na Oportunidade existente (sem criar outra). Só vale com canal E-commerce (VR ESG_Ecommerce_Campos_So_No_Canal). US-33, CLICKUP-12743.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Marque quando uma vendedora participou antes da compra no site. Use a negociação existente, sem criar outra.</inlineHelpText>
+    <label>Venda assistida</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
