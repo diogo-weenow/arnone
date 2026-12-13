@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <name>ESG_Opcao_Reprogramacao__c</name>
+    <picklistValues>
+        <masterLabel>Devolução</masterLabel>
+        <translation>Refund</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Transferência</masterLabel>
+        <translation>Transfer</translation>
+    </picklistValues>
+</CustomFieldTranslation>

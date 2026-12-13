@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Dias_Matricula_Ate_Ganho__c</fullName>
+    <description>ESG Academy (§4.3, R4/US-53): dias corridos entre a matrícula e o Ganho. CLICKUP-12764.</description>
+    <externalId>false</externalId>
+    <formula>IF(AND(IsWon, NOT(ISBLANK(ESG_Data_Matricula__c))), CloseDate - ESG_Data_Matricula__c, NULL)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <inlineHelpText>Dias corridos entre a data da matrícula e a data do Ganho.</inlineHelpText>
+    <label>Dias da matrícula até o ganho</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

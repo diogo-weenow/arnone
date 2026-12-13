@@ -30,8 +30,16 @@
         <picklistValueName>Matrícula Realizada — Aguardando Turma</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
+        <fieldNames>ESG_Opcao_Reprogramacao__c</fieldNames>
+        <fieldNames>ESG_Turma__c</fieldNames>
         <info>&lt;p&gt;Turma não confirmada: registre a escolha do cliente.&lt;/p&gt;</info>
         <picklistValueName>Reprogramação Pendente</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>ESG_Turma__c</fieldNames>
+        <fieldNames>ESG_Situacao_Pagamento__c</fieldNames>
+        <fieldNames>ESG_Compromisso_Formalizado__c</fieldNames>
+        <picklistValueName>Ganho</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
         <fieldNames>ESG_Motivo_Perda__c</fieldNames>

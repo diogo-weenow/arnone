@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Tipo_Vaga__c</fullName>
+    <description>ESG Academy (CLICKUP-12746, US-36): tipo da vaga vendida. Cortesia e Reserva não contam para o quórum da turma; vazio conta como Regular. Vendedor e Diretoria editam.</description>
+    <inlineHelpText>Cortesias e reservas não contam para o quórum da turma.</inlineHelpText>
+    <label>Tipo de vaga</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Regular</fullName>
+                <default>true</default>
+                <label>Regular</label>
+            </value>
+            <value>
+                <fullName>Cortesia</fullName>
+                <default>false</default>
+                <label>Cortesia</label>
+            </value>
+            <value>
+                <fullName>Reserva</fullName>
+                <default>false</default>
+                <label>Reserva</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

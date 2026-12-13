@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Turma_Original__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>ESG Academy (CLICKUP-12766): primeira turma da matrícula, gravada pelo flow ESG_Oportunidade_Antes_Salvar na primeira transferência. Só leitura.</description>
+    <inlineHelpText>Primeira turma da matrícula, gravada na primeira transferência.</inlineHelpText>
+    <label>Turma original</label>
+    <referenceTo>ESG_Turma__c</referenceTo>
+    <relationshipLabel>Oportunidades transferidas</relationshipLabel>
+    <relationshipName>ESG_Oportunidades_Transferidas</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Opcao_Reprogramacao_So_Na_Etapa</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12765): a escolha do cliente (Transferência ou Devolução) só é registrada na etapa Reprogramação pendente.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  ISCHANGED(ESG_Opcao_Reprogramacao__c),
+  NOT(ISBLANK(TEXT(ESG_Opcao_Reprogramacao__c))),
+  NOT(ISPICKVAL(StageName, &quot;Reprogramação Pendente&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Opcao_Reprogramacao__c</errorDisplayField>
+    <errorMessage>A escolha do cliente é registrada na etapa Reprogramação pendente.</errorMessage>
+</ValidationRule>

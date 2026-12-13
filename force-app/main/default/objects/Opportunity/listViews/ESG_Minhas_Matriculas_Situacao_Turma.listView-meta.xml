@@ -8,6 +8,7 @@
     <columns>ESG_Situacao_Turma__c</columns>
     <columns>ESG_Tipo_Cliente__c</columns>
     <columns>ESG_Quantidade_Vagas__c</columns>
+    <columns>ESG_Vagas_Quorum__c</columns>
     <filterScope>Mine</filterScope>
     <filters>
         <field>OPPORTUNITY.RECORDTYPE</field>
