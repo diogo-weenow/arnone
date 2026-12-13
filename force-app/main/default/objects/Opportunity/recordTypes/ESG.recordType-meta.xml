@@ -182,6 +182,17 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>ESG_Situacao_NF__c</picklist>
+        <values>
+            <fullName>Emitida</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pendente</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>ESG_Situacao_Pagamento__c</picklist>
         <values>
             <fullName>Aguardando_Pagamento</fullName>

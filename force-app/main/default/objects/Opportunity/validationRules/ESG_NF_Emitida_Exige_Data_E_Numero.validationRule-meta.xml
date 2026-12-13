@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_NF_Emitida_Exige_Data_E_Numero</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12770): NF Emitida exige data de emissão não futura e número; data e número só com a NF Emitida.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  OR(
+    AND(ISPICKVAL(ESG_Situacao_NF__c, &quot;Emitida&quot;), OR(ISBLANK(ESG_Data_Emissao_NF__c), ESG_Data_Emissao_NF__c &gt; TODAY(), ISBLANK(ESG_Numero_NF__c))),
+    AND(NOT(ISPICKVAL(ESG_Situacao_NF__c, &quot;Emitida&quot;)), OR(NOT(ISBLANK(ESG_Data_Emissao_NF__c)), NOT(ISBLANK(ESG_Numero_NF__c))))
+  )
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Situacao_NF__c</errorDisplayField>
+    <errorMessage>Nota emitida exige data (não futura) e número; data e número só com a nota Emitida.</errorMessage>
+</ValidationRule>
