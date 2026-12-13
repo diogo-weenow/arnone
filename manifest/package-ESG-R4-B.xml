@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ESG R4 (CLICKUP-12773) Parte B: relatórios e painel de gargalos. Derivado de package-ESG-R4.xml. -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Gerencial_ESG/ESG_Academy_Gargalos</members>
+        <name>Dashboard</name>
+    </types>
+    <types>
+        <members>Gerencial_ESG/ESG_Gargalo_1_Lead_SQL</members>
+        <members>Gerencial_ESG/ESG_Gargalo_2_SQL_Oportunidade</members>
+        <members>Gerencial_ESG/ESG_Gargalo_3_Oportunidade_Matricula</members>
+        <members>Gerencial_ESG/ESG_Gargalo_4_Matricula_Ganha</members>
+        <members>Gerencial_ESG/ESG_Gargalo_Direto_Ganha</members>
+        <members>Gerencial_ESG/ESG_Gargalo_Direto_Matricula</members>
+        <name>Report</name>
+    </types>
+    <version>67.0</version>
+</Package>

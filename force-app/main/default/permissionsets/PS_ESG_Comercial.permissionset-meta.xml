@@ -191,6 +191,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Lead.ESG_Data_Conversao__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Lead.ESG_Data_Desqualificacao__c</field>
         <readable>true</readable>
     </fieldPermissions>
