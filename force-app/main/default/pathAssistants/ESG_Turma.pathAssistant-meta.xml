@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>ESG_Turma__c</entityName>
+    <fieldName>ESG_Status__c</fieldName>
+    <masterLabel>Turma — ESG Academy</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>ESG_Curso__c</fieldNames>
+        <fieldNames>ESG_Data_Inicio__c</fieldNames>
+        <fieldNames>ESG_Data_Decisao__c</fieldNames>
+        <fieldNames>ESG_Justificativa_Excecao__c</fieldNames>
+        <info>&lt;p&gt;A Diretoria decide a partir da data de decisão (D-10). Para outra data, informe a justificativa.&lt;/p&gt;</info>
+        <picklistValueName>Aberta</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>ESG_Decisao_Registrada_Em__c</fieldNames>
+        <fieldNames>ESG_Decisao_Registrada_Por__c</fieldNames>
+        <info>&lt;p&gt;Turma confirmada é definitiva. Os vendedores fecham as matrículas uma a uma.&lt;/p&gt;</info>
+        <picklistValueName>Confirmada</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>ESG_Decisao_Registrada_Em__c</fieldNames>
+        <fieldNames>ESG_Decisao_Registrada_Por__c</fieldNames>
+        <info>&lt;p&gt;As matrículas seguem para reprogramação.&lt;/p&gt;</info>
+        <picklistValueName>Não confirmada</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Curso realizado.&lt;/p&gt;</info>
+        <picklistValueName>Realizada</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>__MASTER__</recordTypeName>
+</PathAssistant>

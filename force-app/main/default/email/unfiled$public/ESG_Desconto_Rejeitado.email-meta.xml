@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>ESG Academy: aviso ao dono atual da Oportunidade de que o desconto foi rejeitado, com o comentário da Diretoria. Alerta ESG_Alerta_Desconto_Rejeitado do processo ESG_Aprovacao_Desconto. CLICKUP-12785.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>ESG Academy — Desconto rejeitado</name>
+    <style>none</style>
+    <subject>ESG Academy — Desconto rejeitado: {!Opportunity.Name}</subject>
+    <type>text</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

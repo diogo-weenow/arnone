@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Turma_Decisao_Antes_Do_Inicio</fullName>
+    <active>true</active>
+    <description>CLICKUP-12745: a data de decisão efetiva é anterior ao início.</description>
+    <errorConditionFormula>ESG_Data_Decisao__c &gt;= ESG_Data_Inicio__c</errorConditionFormula>
+    <errorDisplayField>ESG_Data_Decisao__c</errorDisplayField>
+    <errorMessage>A data de decisão precisa ser anterior ao início da turma.</errorMessage>
+</ValidationRule>

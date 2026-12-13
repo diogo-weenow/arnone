@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Campanha_Desconto_Teto_Valido</fullName>
+    <active>true</active>
+    <description>ESG Academy: campanha do tipo &quot;Desconto ESG Academy&quot; exige teto acima de 10% e até 25%, com data de início e de fim; campanhas de outro tipo não têm teto. CLICKUP-12733.</description>
+    <errorConditionFormula>OR(
+  AND(
+    TEXT(Type) = &quot;Desconto ESG Academy&quot;,
+    OR(
+      ISBLANK(ESG_Teto_Desconto__c),
+      ESG_Teto_Desconto__c &lt;= 0.10,
+      ESG_Teto_Desconto__c &gt; 0.25,
+      ISBLANK(StartDate),
+      ISBLANK(EndDate)
+    )
+  ),
+  AND(
+    TEXT(Type) &lt;&gt; &quot;Desconto ESG Academy&quot;,
+    NOT(ISBLANK(ESG_Teto_Desconto__c))
+  )
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Teto_Desconto__c</errorDisplayField>
+    <errorMessage>Campanha de desconto ESG Academy exige teto acima de 10% e até 25%, com data de início e de fim. Outras campanhas não têm teto.</errorMessage>
+</ValidationRule>

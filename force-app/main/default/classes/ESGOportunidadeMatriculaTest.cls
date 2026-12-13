@@ -38,6 +38,8 @@ private class ESGOportunidadeMatriculaTest {
   private static Map<String, User> cacheUsuarios;
   private static Map<String, Id> cacheContas;
   private static Map<String, Id> cacheContatos;
+  private static Id cacheCurso;
+  private static Id cacheTurma;
 
   @TestSetup
   static void semear() {
@@ -74,6 +76,9 @@ private class ESGOportunidadeMatriculaTest {
 
     // Catálogo ESG, como na O1: a Opp ESG nasce com ele (flow ESG_Oportunidade_Lista_Preco_Padrao).
     insert as system new Pricebook2(Name = CATALOGO_ESG, IsActive = true);
+
+    // Massa O4 (CLICKUP-12739): curso ESG ativo para a turma das etapas de espera.
+    insert as system new Product2(Name = PREFIXO + ' Curso', ProductCode = PREFIXO + '-CURSO', Unidade__c = 'ESG', IsActive = true);
 
     Account comCnpj = new Account(Name = PREFIXO + ' Conta PJ', CNPJ__c = CNPJ_CONTA);
     Account semCnpj = new Account(Name = PREFIXO + ' Conta sem CNPJ');
@@ -243,6 +248,44 @@ private class ESGOportunidadeMatriculaTest {
 
   private static void assertPassa(Database.SaveResult sr, String cenario) {
     Assert.isTrue(sr.isSuccess(), cenario + ': deveria passar. Erros: ' + erros(sr.getErrors()));
+  }
+
+  private static Id cursoId() {
+    if (cacheCurso == null) {
+      cacheCurso = [SELECT Id FROM Product2 WHERE ProductCode = :(PREFIXO + '-CURSO') WITH SYSTEM_MODE LIMIT 1].Id;
+    }
+    return cacheCurso;
+  }
+
+  /**
+   * Massa O4 (CLICKUP-12739): turma Aberta do curso da massa, criada pela Diretoria ESG (PS_Cargo_Gestor),
+   * como em ESGTurmaDecisaoTest. Chamar fora de runAs e antes de Test.startTest().
+   */
+  private static Id turmaAberta() {
+    if (cacheTurma == null) {
+      Id curso = cursoId();
+      System.runAs(usuario('dir')) {
+        ESG_Turma__c t = new ESG_Turma__c(Name = 'Nome provisório', ESG_Curso__c = curso, ESG_Data_Inicio__c = Date.today().addDays(60));
+        insert as user t;
+        cacheTurma = t.Id;
+      }
+    }
+    return cacheTurma;
+  }
+
+  /** Massa O4: curso e turma Aberta do mesmo curso, exigidos para entrar numa etapa de espera. */
+  private static Opportunity comTurma(Opportunity o) {
+    o.ESG_Curso__c = cursoId();
+    o.ESG_Turma__c = turmaAberta();
+    return o;
+  }
+
+  /** Massa O4: pagamento Pago com data e Pix, exigido para a PF entrar em Paga. */
+  private static Opportunity comPago(Opportunity o) {
+    o.ESG_Situacao_Pagamento__c = 'Pago';
+    o.ESG_Data_Pagamento__c = Date.today();
+    o.ESG_Forma_Pagamento__c = 'Pix';
+    return o;
   }
 
   /** Opp PJ com arquivo e compromisso formalizado (data de hoje). */
@@ -501,11 +544,11 @@ private class ESGOportunidadeMatriculaTest {
     List<String> casos = new List<String>{ 'SemCpf', 'SemEmail', 'SemCelular', 'SemNome', 'Completo' };
     List<Opportunity> os = new List<Opportunity>();
     for (String c : casos) {
-      Opportunity o = oppPf('T04a ' + c);
+      Opportunity o = comPago(comTurma(oppPf('T04a ' + c)));
       o.ESG_Participante__c = participante(c);
       os.add(o);
     }
-    Opportunity semParticipante = oppPf('T04a sem participante');
+    Opportunity semParticipante = comPago(comTurma(oppPf('T04a sem participante')));
     os.add(semParticipante);
     insert as system os;
 
@@ -530,9 +573,9 @@ private class ESGOportunidadeMatriculaTest {
   /** T04b. Em Paga: trocar para participante incompleto é recusado; editar outro campo com o contato depois incompleto passa. */
   @IsTest
   static void t04bTrocaDeParticipanteEmPaga() {
-    Opportunity troca = oppPf('T04b troca');
+    Opportunity troca = comPago(comTurma(oppPf('T04b troca')));
     troca.ESG_Participante__c = participante('Completo');
-    Opportunity outro = oppPf('T04b outro');
+    Opportunity outro = comPago(comTurma(oppPf('T04b outro')));
     outro.ESG_Participante__c = participante('Completo2');
     insert as system new List<Opportunity>{ troca, outro };
     update as system new List<Opportunity>{ new Opportunity(Id = troca.Id, StageName = PAGA), new Opportunity(Id = outro.Id, StageName = PAGA) };
@@ -673,6 +716,7 @@ private class ESGOportunidadeMatriculaTest {
     Opportunity semCompromisso = oppPj('T06 sem compromisso');
     insert as system semCompromisso;
     Opportunity ok = oppPjComCompromisso('T06 ok', contaPj());
+    update as system comTurma(new Opportunity(Id = ok.Id));
 
     Test.startTest();
     Database.SaveResult r1 = salvar(new Opportunity(Id = semCnpj.Id, StageName = MATRICULA));
@@ -694,7 +738,7 @@ private class ESGOportunidadeMatriculaTest {
   /** T07a. Sair de Paga e voltar não sobrescreve a data da matrícula. */
   @IsTest
   static void t07aDataMatriculaNuncaSobrescreve() {
-    Opportunity o = oppPf('T07a');
+    Opportunity o = comPago(comTurma(oppPf('T07a')));
     o.ESG_Participante__c = participante('Completo');
     insert as system o;
     update as system new Opportunity(Id = o.Id, StageName = PAGA);
@@ -714,7 +758,7 @@ private class ESGOportunidadeMatriculaTest {
   /** T07b. Criada direto em Paga com dados completos grava na criação; Negociação e Perdido ficam vazias. */
   @IsTest
   static void t07bDataMatriculaNaCriacao() {
-    Opportunity direto = novaOpp('ESG', PAGA, 'T07b direto', contaPj());
+    Opportunity direto = comPago(comTurma(novaOpp('ESG', PAGA, 'T07b direto', contaPj())));
     direto.ESG_Tipo_Cliente__c = 'PF';
     direto.ESG_Participante__c = participante('Completo');
     Opportunity emNegociacao = oppPf('T07b negociação');
@@ -781,7 +825,7 @@ private class ESGOportunidadeMatriculaTest {
     Id completo = participante('Completo');
     List<Opportunity> os = new List<Opportunity>();
     for (Integer i = 0; i < 200; i++) {
-      Opportunity o = oppPf('Vol ' + i);
+      Opportunity o = comTurma(oppPf('Vol ' + i));
       o.ESG_Participante__c = completo;
       os.add(o);
     }
@@ -793,7 +837,7 @@ private class ESGOportunidadeMatriculaTest {
     );
     List<Opportunity> mover = new List<Opportunity>();
     for (Opportunity o : os) {
-      mover.add(new Opportunity(Id = o.Id, StageName = PAGA));
+      mover.add(comPago(new Opportunity(Id = o.Id, StageName = PAGA)));
     }
 
     Test.startTest();

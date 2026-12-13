@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ESG O4 (CLICKUP-12739 / 12741 / 12742): turma na Oportunidade e avanço PF/PJ. Sem RT ESG, Funil_ESG, OpportunityStage nem campos padrão. -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>ESGDescontoAprovacaoTest</members>
+        <members>ESGOportunidadeMatriculaTest</members>
+        <members>ESGOportunidadeTurmaAvancoTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Opportunity.ESG_Dias_Ate_Matricula__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Opportunity_ESG</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>ESG_Linha_Produto_Remover_Curso</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>ESG_Opportunity</members>
+        <name>PathAssistant</name>
+    </types>
+    <types>
+        <members>PS_ESG_Comercial</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Opportunity.ESG_Espera_Exige_Turma</members>
+        <members>Opportunity.ESG_Espera_Exige_Turma_Aberta_Confirmada</members>
+        <members>Opportunity.ESG_Matricula_So_Empresa</members>
+        <members>Opportunity.ESG_Paga_Exige_Pagamento_Confirmado</members>
+        <members>Opportunity.ESG_Paga_So_Pessoa_Fisica</members>
+        <members>OpportunityLineItem.ESG_Linha_Curso_Da_Turma</members>
+        <name>ValidationRule</name>
+    </types>
+    <version>67.0</version>
+</Package>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Campanha_Desconto_Vigente</fullName>
+    <active>true</active>
+    <description>ESG Academy: só se escolhe campanha de desconto vigente (ativa e com hoje entre a data de início e a de fim). Avaliada na escolha da campanha. CLICKUP-12733.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  OR(ISNEW(), ISCHANGED(ESG_Campanha_Desconto__c)),
+  NOT(ISBLANK(ESG_Campanha_Desconto__c)),
+  OR(
+    NOT(ESG_Campanha_Desconto__r.IsActive),
+    ESG_Campanha_Desconto__r.StartDate &gt; TODAY(),
+    ESG_Campanha_Desconto__r.EndDate &lt; TODAY()
+  )
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Campanha_Desconto__c</errorDisplayField>
+    <errorMessage>A campanha de desconto escolhida não está vigente hoje.</errorMessage>
+</ValidationRule>

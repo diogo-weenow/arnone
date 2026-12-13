@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Nome da turma = curso + data de início (dd/mm/aaaa), em toda gravação. Substitui o nome digitado.</description>
+        <name>Atribuir_Nome</name>
+        <label>Nome = Curso — data de início</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fNomeTurma</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Data_Decisao</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Data de decisão vazia (criação ou atualização): recebe o D-10.</description>
+        <name>Atribuir_Decisao_Padrao</name>
+        <label>Data de decisão = D-10</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Data_Decisao__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fDataDecisaoPadrao</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Carimbo</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Início mudou e a data de decisão não foi tocada na mesma gravação: a data efetiva volta ao novo D-10 e a justificativa da exceção é limpa. O histórico do campo guarda os valores anteriores.</description>
+        <name>Atribuir_Recalculo_Inicio</name>
+        <label>Recalcular D-10 e limpar justificativa</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Data_Decisao__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fDataDecisaoPadrao</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Justificativa_Excecao__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Carimbo</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Carimbo da decisão: quem registrou e quando (CLICKUP-12758).</description>
+        <name>Atribuir_Carimbo</name>
+        <label>Carimbar quem decidiu e quando</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Decisao_Registrada_Em__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Decisao_Registrada_Por__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$User.Id</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Data de decisão vazia recebe o D-10; início alterado sem tocar na data de decisão recalcula o D-10 e limpa a justificativa; nos demais casos a data informada é preservada.</description>
+        <name>Decidir_Data_Decisao</name>
+        <label>Data de decisão a recalcular?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Decidir_Carimbo</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — data preservada</defaultConnectorLabel>
+        <rules>
+            <name>Decisao_Vazia</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.ESG_Data_Decisao__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Decisao_Padrao</targetReference>
+            </connector>
+            <label>Data de decisão vazia</label>
+        </rules>
+        <rules>
+            <name>Inicio_Mudou_Decisao_Igual</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Data_Inicio__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record__Prior.ESG_Data_Inicio__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Data_Decisao__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record__Prior.ESG_Data_Decisao__c</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Recalculo_Inicio</targetReference>
+            </connector>
+            <label>Início mudou, data de decisão não</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Situação mudou, numa atualização, para Confirmada ou Não confirmada: carimba a decisão.</description>
+        <name>Decidir_Carimbo</name>
+        <label>Decisão registrada agora?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não — sem carimbo</defaultConnectorLabel>
+        <rules>
+            <name>Decisao_Registrada</name>
+            <conditionLogic>1 AND 2 AND (3 OR 4)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Status__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record__Prior.ESG_Status__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Confirmada</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Não confirmada</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Carimbo</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12744 / CLICKUP-12745 / CLICKUP-12758. ESG Academy, Turma (BEFORE-SAVE, criação e atualização, triggerOrder 100): (1) Name = curso + data de início dd/mm/aaaa em toda gravação; (2) data de decisão vazia recebe o D-10 (início menos 10 dias corridos); início alterado sem tocar na data de decisão recalcula o D-10 e limpa a justificativa; (3) mudança da situação para Confirmada ou Não confirmada carimba quem decidiu e quando. Só Assignments, sem Get nem Update. Regras de alçada e de transição ficam nas VRs do objeto.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>D-10: início menos 10 dias corridos (fim de semana ou feriado mantém a data, N16).</description>
+        <name>fDataDecisaoPadrao</name>
+        <dataType>Date</dataType>
+        <expression>{!$Record.ESG_Data_Inicio__c} - 10</expression>
+    </formulas>
+    <formulas>
+        <description>Nome da turma: curso (até 67 caracteres) + &quot; — &quot; + início dd/mm/aaaa (cabe nos 80 do Name).</description>
+        <name>fNomeTurma</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Record.ESG_Curso__r.Name}, 67) &amp; &quot; — &quot; &amp; LPAD(TEXT(DAY({!$Record.ESG_Data_Inicio__c})),2,&quot;0&quot;) &amp; &quot;/&quot; &amp; LPAD(TEXT(MONTH({!$Record.ESG_Data_Inicio__c})),2,&quot;0&quot;) &amp; &quot;/&quot; &amp; TEXT(YEAR({!$Record.ESG_Data_Inicio__c}))</expression>
+    </formulas>
+    <interviewLabel>ESG_Turma_Antes_Salvar {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Turma_Antes_Salvar</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Atribuir_Nome</targetReference>
+        </connector>
+        <object>ESG_Turma__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>100</triggerOrder>
+</Flow>

@@ -1,0 +1,15 @@
+Olá, {!Opportunity.OwnerFullName}.
+
+O desconto solicitado para a Oportunidade abaixo foi aprovado pela Diretoria Comercial.
+
+Oportunidade: {!Opportunity.Name}
+Cliente: {!Opportunity.Account}
+Curso: {!Opportunity.ESG_Curso__c}
+Desconto aprovado: {!Opportunity.ESG_Desconto_Aprovado__c}
+Valor final: {!Opportunity.Amount}
+Comentário da Diretoria: {!ApprovalRequest.Comments}
+
+Acesse a Oportunidade no Salesforce para dar continuidade à negociação.
+{!Opportunity.Link}
+
+Notificação automática do Salesforce.

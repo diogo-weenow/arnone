@@ -51,4 +51,9 @@
         <default>false</default>
         <label>Masterclass</label>
     </standardValue>
+    <standardValue>
+        <fullName>Desconto ESG Academy</fullName>
+        <default>false</default>
+        <label>Desconto ESG Academy</label>
+    </standardValue>
 </StandardValueSet>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Minhas_Matriculas_Situacao_Turma</fullName>
+    <columns>OPPORTUNITY.NAME</columns>
+    <columns>ACCOUNT.NAME</columns>
+    <columns>OPPORTUNITY.STAGE_NAME</columns>
+    <columns>ESG_Turma__c</columns>
+    <columns>ESG_Situacao_Turma__c</columns>
+    <columns>ESG_Tipo_Cliente__c</columns>
+    <columns>ESG_Quantidade_Vagas__c</columns>
+    <filterScope>Mine</filterScope>
+    <filters>
+        <field>OPPORTUNITY.RECORDTYPE</field>
+        <operation>equals</operation>
+        <value>Opportunity.ESG</value>
+    </filters>
+    <filters>
+        <field>ESG_Turma__c</field>
+        <operation>notEqual</operation>
+    </filters>
+    <label>ESG — Minhas matrículas por turma</label>
+    <sharedTo>
+        <roleAndSubordinates>Diretoria_ESG</roleAndSubordinates>
+    </sharedTo>
+</ListView>

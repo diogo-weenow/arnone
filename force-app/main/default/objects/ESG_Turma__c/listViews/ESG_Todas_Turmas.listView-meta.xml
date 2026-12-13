@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Todas_Turmas</fullName>
+    <columns>NAME</columns>
+    <columns>ESG_Curso__c</columns>
+    <columns>ESG_Data_Inicio__c</columns>
+    <columns>ESG_Data_Decisao__c</columns>
+    <columns>ESG_Dias_Ate_Decisao__c</columns>
+    <columns>ESG_Status__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>Todas as turmas</label>
+</ListView>

@@ -10,6 +10,10 @@
     </customPermissions>
     <customPermissions>
         <enabled>true</enabled>
+        <name>ESG_Decidir_Turma</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
         <name>Ver_Historico</name>
     </customPermissions>
     <description>ACESSO-POR-BU. Cargo gestor (Diretor e Coordenador de cada BU): atividades da propria BU, historico de campos e app Arnone Gestao.</description>
