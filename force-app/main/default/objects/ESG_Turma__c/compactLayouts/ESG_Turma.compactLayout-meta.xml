@@ -6,5 +6,6 @@
     <fields>ESG_Data_Inicio__c</fields>
     <fields>ESG_Data_Decisao__c</fields>
     <fields>ESG_Status__c</fields>
+    <fields>ESG_Vagas_Validas__c</fields>
     <label>Turma — ESG Academy</label>
 </CompactLayout>

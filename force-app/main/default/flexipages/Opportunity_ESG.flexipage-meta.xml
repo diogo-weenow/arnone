@@ -654,8 +654,28 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Vagas_Quorum__c</fieldItem>
+                <identifier>RecordESGVagasQuorumcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.ESG_Dias_Ate_Matricula__c</fieldItem>
                 <identifier>RecordESGDiasAteMatriculacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Dias_Matricula_Ate_Ganho__c</fieldItem>
+                <identifier>RecordESGDiasMatriculaAteGanhocField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-esg-indicadores-col2</name>
@@ -716,6 +736,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.ESG_Turma__c</fieldItem>
                 <identifier>RecordESGTurmacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Tipo_Vaga__c</fieldItem>
+                <identifier>RecordESGTipoVagacField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-esg-turma-col1</name>

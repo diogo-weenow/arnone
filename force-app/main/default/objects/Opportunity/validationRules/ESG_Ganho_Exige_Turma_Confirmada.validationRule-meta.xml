@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Ganho_Exige_Turma_Confirmada</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12764): na entrada em Ganho, a Opp precisa de turma vinculada Confirmada ou Realizada.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, ISPICKVAL(StageName, &quot;Ganho&quot;), OR(ISNEW(), ISCHANGED(StageName)), OR(ISBLANK(ESG_Turma__c), NOT(OR(ISPICKVAL(ESG_Turma__r.ESG_Status__c, &quot;Confirmada&quot;), ISPICKVAL(ESG_Turma__r.ESG_Status__c, &quot;Realizada&quot;)))))</errorConditionFormula>
+    <errorDisplayField>ESG_Turma__c</errorDisplayField>
+    <errorMessage>A venda só pode ser ganha com a turma confirmada.</errorMessage>
+</ValidationRule>

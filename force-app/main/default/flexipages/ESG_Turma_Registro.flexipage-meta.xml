@@ -305,6 +305,26 @@
                 <identifier>RecordESGDecisaoAtrasadacField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Vagas_Validas__c</fieldItem>
+                <identifier>RecordESGVagasValidascField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Quorum_Minimo__c</fieldItem>
+                <identifier>RecordESGQuorumMinimocField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-esg_turma_secao_indicadores-col1</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -317,6 +337,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.ESG_Decisao_Em_Excecao__c</fieldItem>
                 <identifier>RecordESGDecisaoEmExcecaocFieldIndicadores</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Vagas_Faltantes__c</fieldItem>
+                <identifier>RecordESGVagasFaltantescField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Vagas_Recalculadas_Em__c</fieldItem>
+                <identifier>RecordESGVagasRecalculadasEmcField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-esg_turma_secao_indicadores-col2</name>

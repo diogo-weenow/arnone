@@ -10,7 +10,7 @@
  *  - isolamento das outras BUs, volume de 200 e acesso por persona.
  *
  * Massa própria, sem SeeAllData. A massa que precisa ENTRAR em Paga ou Matrícula já atende às regras de espera
- * (turma Aberta do mesmo curso, criada pela Diretoria com PS_Cargo_Gestor, e PF com pagamento Pago, data e forma),
+ * (turma Confirmada do mesmo curso, criada pela Diretoria com PS_Cargo_Gestor, e PF com pagamento Pago, data e forma),
  * para que, nos cenários de recusa, só o comprovante falte. A turma (fatia T1) é tratada de forma dinâmica: a classe
  * compila e roda também onde o objeto ainda não existe. O executor do teste não tem FLS nos campos de BU: a massa usa
  * "as system", as conferências usam WITH SYSTEM_MODE e o acesso por persona é provado com System.runAs + USER_MODE.
@@ -105,18 +105,9 @@ private class ESGOportunidadeEcommerceTest {
       AccountId = pf.Id
     );
 
-    // Turma Aberta do curso, criada pela Diretoria (PS_Cargo_Gestor), quando o objeto da T1 existe na org.
-    Schema.SObjectType tipoTurma = Schema.getGlobalDescribe().get('ESG_Turma__c');
-    if (tipoTurma != null) {
-      SObject t = tipoTurma.newSObject();
-      t.put('Name', PREFIXO + ' Turma');
-      t.put('ESG_Curso__c', curso.Id);
-      t.put('ESG_Data_Inicio__c', Date.today().addDays(40));
-      System.runAs(usuarioPorApelido('dir')) {
-        Database.SaveResult sr = Database.insert(t, false, AccessLevel.SYSTEM_MODE);
-        Assert.isTrue(sr.isSuccess(), 'Massa: a Diretoria cria a turma. Erros: ' + erros(sr.getErrors()));
-      }
-    }
+    // Turma do curso criada pela Diretoria (PS_Cargo_Gestor) e já Confirmada (quórum 0, padrão da T2 para massa
+    // que não testa quórum): aceita a entrada em Paga/Matrícula (O4) e o Ganho (T3, CLICKUP-12761).
+    ESGTurmaTesteDados.turmaConfirmada(usuarioPorApelido('dir'), curso.Id);
   }
 
   // ============================================================ apoio
@@ -186,7 +177,7 @@ private class ESGOportunidadeEcommerceTest {
     return cacheParticipante;
   }
 
-  /** Turma Aberta do curso, quando o objeto da T1 existe; senão null. */
+  /** Turma Confirmada do curso (criada no setup). */
   private static Id turma() {
     if (!cacheTurmaCarregada) {
       cacheTurmaCarregada = true;
@@ -235,7 +226,7 @@ private class ESGOportunidadeEcommerceTest {
     return o;
   }
 
-  /** Curso da negociação já informado (como a linha faria) e a turma Aberta do mesmo curso (filtro do lookup da T1). */
+  /** Curso da negociação já informado (como a linha faria) e a turma Confirmada do mesmo curso (filtro do lookup da T1). */
   private static void vincularTurma(Opportunity o) {
     if (turma() != null && Schema.SObjectType.Opportunity.fields.getMap().containsKey('esg_turma__c')) {
       o.ESG_Curso__c = curso();
@@ -778,6 +769,7 @@ private class ESGOportunidadeEcommerceTest {
     for (Database.SaveResult r : rE) {
       assertSemComprovante(r, 'T11b Paga -> Ganho');
     }
+    Assert.areEqual(200, aceitas(rV), 'T11b: com a turma Confirmada as 200 de controle ganham (T3). Primeiro erro: ' + primeiroErro(rV));
     Assert.areEqual(aceitas(rV), aceitas(rE), 'T11b: o canal não muda o resultado de Paga -> Ganho. Primeiro erro: ' + primeiroErro(rE));
     Assert.areEqual(consultasBase, consultasEcom, 'T11b: o flow do comprovante não consulta em Paga -> Ganho.');
   }

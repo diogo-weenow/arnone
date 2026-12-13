@@ -209,6 +209,21 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>ESG_Tipo_Vaga__c</picklist>
+        <values>
+            <fullName>Cortesia</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Regular</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Reserva</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>ForecastCategoryName</picklist>
         <values>
             <fullName>Best Case</fullName>
