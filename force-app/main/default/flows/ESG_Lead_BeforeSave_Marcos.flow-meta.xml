@@ -20,6 +20,23 @@
         </connector>
     </assignments>
     <assignments>
+        <description>CLICKUP-12773. Conversão do Lead: grava data e hora atuais em ESG_Data_Conversao__c. Gravado uma vez; nunca limpo nem regravado. Assignment puro, sem DML extra.</description>
+        <name>Gravar_Data_Conversao</name>
+        <label>Gravar a data da conversão</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Data_Conversao__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Marco_SQL</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <description>Entrada em Desqualificado: grava data e hora atuais. Assignment puro, sem DML extra.</description>
         <name>Gravar_Data_Desqualificacao</name>
         <label>Gravar a data da desqualificação</label>
@@ -68,6 +85,39 @@
                 <targetReference>Gravar_Data_Desqualificacao</targetReference>
             </connector>
             <label>Entrou em Desqualificado</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>CLICKUP-12773. Lead convertido sem o marco da conversão grava ESG_Data_Conversao__c; em qualquer caso segue para as decisões existentes, sem alterá-las.</description>
+        <name>Decidir_Marco_Conversao</name>
+        <label>Convertido sem data da conversão?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Decidir_Marco_SQL</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Convertido_Sem_Marco</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.IsConverted</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Data_Conversao__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Gravar_Data_Conversao</targetReference>
+            </connector>
+            <label>Sim</label>
         </rules>
     </decisions>
     <decisions>
@@ -121,12 +171,12 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Decidir_Marco_SQL</targetReference>
+                <targetReference>Decidir_Marco_Conversao</targetReference>
             </connector>
             <label>Sim</label>
         </rules>
     </decisions>
-    <description>CLICKUP-12722 (US-12). BU ESG Academy: grava em ESG_Data_Desqualificacao__c a data e hora de cada entrada do Lead em Desqualificado (criação já desqualificada ou mudança de Status para Desqualificado) e limpa a data quando o Lead sai de Desqualificado. BEFORE-SAVE: atualiza o próprio registro sem DML extra. O Record Type é conferido por Get Records + Decision (mesmo padrão dos before-save SCO de Lead, ex.: SCO_Lead_Optout_Ao_Desqualificar); sem Id fixado no metadado. Não muda dono, não distribui e não calcula prazo. CLICKUP-12721 (US-11): grava também ESG_Data_SQL__c na PRIMEIRA entrada em Qualificado_SQL (criação ou mudança de Status); o marco nunca é limpo nem regravado.</description>
+    <description>CLICKUP-12722 (US-12). BU ESG Academy: grava em ESG_Data_Desqualificacao__c a data e hora de cada entrada do Lead em Desqualificado (criação já desqualificada ou mudança de Status para Desqualificado) e limpa a data quando o Lead sai de Desqualificado. BEFORE-SAVE: atualiza o próprio registro sem DML extra. O Record Type é conferido por Get Records + Decision (mesmo padrão dos before-save SCO de Lead, ex.: SCO_Lead_Optout_Ao_Desqualificar); sem Id fixado no metadado. Não muda dono, não distribui e não calcula prazo. CLICKUP-12721 (US-11): grava também ESG_Data_SQL__c na PRIMEIRA entrada em Qualificado_SQL (criação ou mudança de Status); o marco nunca é limpo nem regravado. CLICKUP-12773: grava também ESG_Data_Conversao__c (data e hora) quando o Lead ESG é convertido e o marco está vazio; o marco nunca é limpo nem regravado. A entrada ganhou a condição de Lead convertido sem o marco.</description>
     <environments>Default</environments>
     <interviewLabel>ESG_Lead_BeforeSave_Marcos {!$Flow.CurrentDateTime}</interviewLabel>
     <label>ESG_Lead_BeforeSave_Marcos</label>
@@ -190,6 +240,10 @@
   AND(
     NOT(ISPICKVAL({!$Record.Status}, &apos;Desqualificado&apos;)),
     NOT(ISBLANK({!$Record.ESG_Data_Desqualificacao__c}))
+  ),
+  AND(
+    {!$Record.IsConverted},
+    ISBLANK({!$Record.ESG_Data_Conversao__c})
   )
 )</filterFormula>
         <object>Lead</object>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ESG R4 (CLICKUP-12773): onde o funil trava + marco da conversão. Fórmulas ESG_Dias_Ate_SQL__c e ESG_Dias_Ate_Matricula__c NÃO mudam (decisão da coordenação após a prova de fuso). -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>ESGDuracaoFusoTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Lead.ESG_Data_Conversao__c</members>
+        <members>Lead.ESG_Dias_SQL_Ate_Conversao__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Lead-en_US</members>
+        <name>CustomObjectTranslation</name>
+    </types>
+    <types>
+        <members>Gerencial_ESG/ESG_Academy_Gargalos</members>
+        <name>Dashboard</name>
+    </types>
+    <types>
+        <members>ESG_Lead_BeforeSave_Marcos</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>PS_ESG_Comercial</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Gerencial_ESG/ESG_Gargalo_1_Lead_SQL</members>
+        <members>Gerencial_ESG/ESG_Gargalo_2_SQL_Oportunidade</members>
+        <members>Gerencial_ESG/ESG_Gargalo_3_Oportunidade_Matricula</members>
+        <members>Gerencial_ESG/ESG_Gargalo_4_Matricula_Ganha</members>
+        <members>Gerencial_ESG/ESG_Gargalo_Direto_Ganha</members>
+        <members>Gerencial_ESG/ESG_Gargalo_Direto_Matricula</members>
+        <name>Report</name>
+    </types>
+    <version>67.0</version>
+</Package>
