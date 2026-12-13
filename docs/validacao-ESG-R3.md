@@ -56,19 +56,22 @@ Deploys: `0Afbe00000CLVI1CAP` (report type), `0Afbe00000CLW4PCAX` (8 relatórios
 | 7 | Devolução realizada | `Devolvida` em ESG_Devolucoes | 1 linha, R$ 1.500 | passou |
 | — | Reprogramação pendente (indicador) | 1 | 1 | passou |
 | — | Indicador Turmas não confirmadas | 4 (NC1, NC2, NC3 e B2) | 4 | passou |
-| 8 | CA01 US-55 | 3 / 2 / 1 | não executado | **bloqueado** |
-| 9 | SQL convertido continua | 1 SQL | não executado | **bloqueado** |
-| 10 | B11: 1 matrícula só na edição do CampaignId | 1 em MC3, 0 em MC2 | não executado | **bloqueado** |
-| 11 | CA02 US-55 | sem Lead fora e sem outro tipo | não executado | **bloqueado** |
+| 8 | CA01 US-55 | MC1: 3 membros / 2 Participou / 1 SQL | MC1: 3 / 2 (L1, L2) / 1 (L3) | passou |
+| 9 | SQL convertido continua (`CampaignLeadLifetime`) | MC1 segue 3 membros e 1 SQL | antes e depois da conversão de L3: 3 e 1 | passou |
+| 10 | B11: 1 matrícula só na edição do CampaignId | 1 em MC3, 0 em MC2 | MC3 = 1 (`ZR3_ Opp L4`); MC2 fora; Opp do L3 (sem matrícula) fora | passou |
+| 11 | CA02 US-55 | sem Lead fora e sem outro tipo | L5 (sem associação) e `ZR3_ Evento outro tipo` (L6) ausentes; só MC1, MC2 e MC3 | passou |
 | 12 | Painel com refresh e 4 filtros | sem `errorCode` | 8 componentes com DATA, `errorCode` null nas 5 execuções | passou |
 
 Execução sem filtro de prefixo (pelo painel): nenhum erro. O quórum mostrou 5 turmas Abertas na org (4 `ZR3_` e 1 preexistente).
 
-**Bloqueio da Masterclass (8 a 11) e prova do `CampaignLeadLifetime`.** Há duas causas:
-- **Campanha:** o usuário do CLI não é Marketing User. "Field is not writeable: Campaign.Name" impede criar Campanha. A org não tem nenhuma Campanha nem Lead convertido membro de campanha para usar como prova.
-- **Conversão:** o tipo de Oportunidade padrão do usuário do CLI é Master, e `Database.LeadConvert.setOpportunityRecord` falha com UNKNOWN_EXCEPTION. A conversão criaria uma Opp fora do RT ESG, que a VR da L4 recusa.
-
-A decisão está com o usuário: ligar temporariamente o Marketing User no usuário do CLI (é uma alteração de configuração do usuário) ou levar 8 a 11 para o roteiro humano (H5). O relatório 5 já está implantado com `CampaignLeadLifetime`; a prova de que o Lead convertido continua membro segue pendente.
+**Masterclass (8 a 11) e prova do `CampaignLeadLifetime`.** Executados em 13/12 depois que o usuário autorizou o Marketing User temporário no usuário do CLI. O flag foi desligado no fim (`UserPermissionsMarketingUser = false`, confirmado por query).
+- **Massa:** MC1 (hoje: L1 e L2 Participou, L3 SQL Inscrito), MC2 (hoje − 7: L4 SQL Inscrito), MC3 (hoje − 1: L4 Participou), `ZR3_ Evento outro tipo` (Event: L6) e L5 sem associação.
+- **Conversão:** para cada Lead SQL criei antes uma Opp RT ESG `ZR3_` (Negociação, PF, curso) e converti com `setOpportunityId` + `setAccountId` + status `Convertido`.
+- **Prova do `CampaignLeadLifetime`:** depois da conversão, o `CampaignMember` do L3 continua com o mesmo `LeadId` e ganhou o `ContactId` do contato convertido. A matriz da MC1 continua com 3 membros e 1 SQL. O L4 convertido também continua em MC2 e MC3.
+- **Campanha principal (B11):** ao converter na Opp existente, a plataforma preencheu `CampaignId` sozinha: MC1 na Opp do L3 e MC3, a associação mais recente, na Opp do L4. Não precisei preencher à mão. Com a Opp do L4 em "Paga — Aguardando Turma", `ESG_Data_Matricula__c` foi preenchida e a matrícula aparece só em MC3.
+- **Leitura da matriz:** o SQL é contado por associação. O L4 conta 1 em MC2 e 1 em MC3, então o total geral do recorte é 3 SQL para 2 Leads. Isso segue o desenho (SQL por edição). No total geral, use os números por edição.
+- **Rótulos do status:** pela API (usuário do CLI em en_US), as colunas aparecem como "Attended"/"Registered", que são as traduções do picklist de status do membro. Em pt_BR elas aparecem como Participou/Inscrito. Fica para conferir no H5.
+- **Achados da org, fora do escopo e sem alteração:** (1) a conversão PF renomeia a Conta para "Pessoa <nome do Lead>". A conta `ZR3_ Conta PF` virou "Pessoa ZR3_ L3" e depois "Pessoa ZR3_ L4". (2) O produto da Opp é criado automaticamente a partir de `ESG_Curso__c`. Um insert manual de `OpportunityLineItem` é recusado pela VR de curso único.
 
 ## 5. Massa, PSA e limpeza
 
@@ -78,7 +81,9 @@ A decisão está com o usuário: ligar temporariamente o Marketing User no usuá
   - 14 vendas `ZR3_ Venda *`.
   - CONF confirmada com o padrão `semQuorum` (quórum mínimo 0).
 - **Limpeza:** apaguei as Opps, as turmas pelos Ids impressos, o contato, a conta, as PricebookEntry e o Product2. Contagem final 0 em Opp, Turma, Contact, Account, Lead, Campaign, Product2 e PricebookEntry com o marcador.
+- **Massa Masterclass (13/12):** curso `ZR3_A` com PBEs, conta e participante, 1 turma (a0Dbe000006GTQnEAO), 4 campanhas, 6 Leads e 2 Opps. Limpeza: Opps, turma, membros, campanhas, Leads, contatos, conta (pelo Id, por causa do novo nome), PBEs e Product2. Contagem final 0 em todos, inclusive a conta 001be00000iZyeHAAS.
 - **PSA:**
+  - Masterclass: criei 0Pabe00000JtKsoCAF (PS_ESG_Comercial) e 0Pabe00000JtLorCAF (PS_Cargo_Gestor) e removi as duas pelo Id. Contagem final: 0.
   - As atribuições 0Pabe00000Js9zRCAR e 0Pabe00000Js9zSCAR, de outra fatia, existiam no início e foram removidas pela R1 no meio do E2E. Não mexi nelas.
   - Criei 0Pabe00000JsF5aCAF (PS_ESG_Comercial) e 0Pabe00000JsFbpCAF (PS_Cargo_Gestor) e removi as duas pelo Id. Contagem final: 0.
 
@@ -107,7 +112,7 @@ Smoke visual: pendente para o humano (sem navegador nesta execução).
 
 ## 8. Pendências e riscos
 
-- Cenários 8 a 11 e a prova do `CampaignLeadLifetime`, conforme a seção 4.
+- Masterclass: confirmar no H5 os rótulos de status em pt_BR e a leitura do total geral (SQL contado por associação).
 - **Período das Opps:** o handoff não define a data. Usei `CloseDate`. Na massa, `CloseDate` = hoje + 30, então "Este mês" zera os indicadores de Opp. O arquiteto deve confirmar a data (ex.: `ESG_Data_Matricula__c`).
 - O `runningUser` `l.leme@grupoarnone.com` foi aceito na sandbox. O deploy resolve o sufixo da sandbox.
 
