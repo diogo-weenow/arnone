@@ -764,6 +764,8 @@ private class ESGOportunidadeMatriculaTest {
     Opportunity emNegociacao = oppPf('T07b negociação');
     Opportunity perdido = novaOpp('ESG', 'Perdido', 'T07b perdido', contaPj());
     perdido.ESG_Tipo_Cliente__c = 'PF';
+    // T4 (CLICKUP-12767): toda entrada em Perdido exige o motivo.
+    perdido.ESG_Motivo_Perda__c = 'Desistência';
 
     Test.startTest();
     List<Database.SaveResult> rs = Database.insert(new List<Opportunity>{ direto, emNegociacao, perdido }, false, AccessLevel.SYSTEM_MODE);

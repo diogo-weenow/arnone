@@ -614,15 +614,23 @@ private class ESGOportunidadeCatalogoTest {
     Opportunity fora = novaOpp('ESG', 'Qualificação', 'T14 fora');
     Opportunity valida = novaOpp('ESG', 'Reprogramação Pendente', 'T14 válida');
     Opportunity perdida = novaOpp('ESG', 'Perdido', 'T14 perdida');
+    // T4 (CLICKUP-12767): toda entrada em Perdido exige o motivo.
+    perdida.ESG_Motivo_Perda__c = 'Desistência';
     Opportunity sol = novaOpp('SOL', 'Diagnóstico', 'T14');
 
     Test.startTest();
-    insert as system new List<Opportunity>{ fora, valida, perdida, sol };
+    insert as system new List<Opportunity>{ fora, perdida, sol };
+    // T4 (CLICKUP-12765): criar já em Reprogramação pendente é recusado (ESG_Reprog_So_Turma_Nao_Confirmada).
+    Database.SaveResult rValida = Database.insert(valida, false, AccessLevel.SYSTEM_MODE);
     Test.stopTest();
 
     Assert.areEqual('Negociação', ler(fora.Id).StageName, 'T14: etapa fora do Funil_ESG vira Negociação.');
-    Assert.areEqual('Reprogramação Pendente', ler(valida.Id).StageName, 'T14: etapa válida do Funil_ESG é preservada.');
-    Assert.areEqual('Perdido', ler(perdida.Id).StageName, 'T14: etapa fechada do Funil_ESG é preservada.');
+    Assert.isFalse(rValida.isSuccess(), 'T14: criar em Reprogramação pendente é recusado (T4).');
+    Assert.isTrue(
+      String.valueOf(rValida.getErrors()).contains('Só matrícula (paga ou formalizada) de turma não confirmada vai para Reprogramação pendente.'),
+      'T14: recusa pela VR de reprogramação. Erros: ' + rValida.getErrors()
+    );
+    Assert.areEqual('Perdido', ler(perdida.Id).StageName, 'T14: etapa válida (fechada) do Funil_ESG é preservada.');
     Assert.areEqual('Diagnóstico', ler(sol.Id).StageName, 'T14: Opp SOL não é afetada.');
   }
 }

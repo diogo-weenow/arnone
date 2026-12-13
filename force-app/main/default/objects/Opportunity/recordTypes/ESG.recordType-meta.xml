@@ -160,6 +160,28 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>ESG_Opcao_Reprogramacao__c</picklist>
+        <values>
+            <fullName>Devolucao</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Transferencia</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>ESG_Situacao_Devolucao__c</picklist>
+        <values>
+            <fullName>Realizada</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Solicitada</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>ESG_Situacao_Pagamento__c</picklist>
         <values>
             <fullName>Aguardando_Pagamento</fullName>

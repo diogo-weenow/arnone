@@ -451,7 +451,11 @@ private class ESGTurmaQuorumTest {
 
   // ============================================================ T06 transferência
 
-  /** T06. Trocar a turma de A para B tira a vaga de A e põe em B, numa só gravação (US-37 CA02). */
+  /**
+   * T06. Trocar a turma de A para B tira a vaga de A e põe em B, numa só gravação (US-37 CA02).
+   * Desde a T4 (CLICKUP-12766) a troca de turma de venda paga só acontece por transferência: A decidida Não confirmada,
+   * venda em Reprogramação pendente e, na gravação da vendedora, a opção Transferência com a turma B.
+   */
   @IsTest
   static void t06Transferencia() {
     Id a = turma('A', 5);
@@ -459,9 +463,17 @@ private class ESGTurmaQuorumTest {
     Venda v = pf(a, 1, null);
     vendasElegiveis(new List<Venda>{ v });
     Assert.areEqual(1, vagasTurma(a), 'T06: antes, A soma 1.');
+    assertAceita(decidir(a, 'Não confirmada'), 'T06 massa: A decidida Não confirmada');
+    assertAceita(
+      Database.update(new Opportunity(Id = v.opp.Id, StageName = 'Reprogramação Pendente'), false, AccessLevel.SYSTEM_MODE),
+      'T06 massa: venda em Reprogramação pendente'
+    );
     Test.startTest();
     System.runAs(usuario('vend')) {
-      assertAceita(Database.update(new Opportunity(Id = v.opp.Id, ESG_Turma__c = b), false, AccessLevel.USER_MODE), 'T06 transferência');
+      assertAceita(
+        Database.update(new Opportunity(Id = v.opp.Id, ESG_Opcao_Reprogramacao__c = 'Transferencia', ESG_Turma__c = b), false, AccessLevel.USER_MODE),
+        'T06 transferência'
+      );
     }
     Test.stopTest();
     Assert.areEqual(0, vagasTurma(a), 'T06: A perde a venda.');

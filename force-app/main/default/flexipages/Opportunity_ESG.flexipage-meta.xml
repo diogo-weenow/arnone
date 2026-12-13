@@ -678,6 +678,16 @@
                 <identifier>RecordESGDiasMatriculaAteGanhocField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Situacao_Reprogramacao__c</fieldItem>
+                <identifier>RecordESGSituacaoReprogramacaocField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-esg-indicadores-col2</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -787,6 +797,118 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-esg-turma-cols</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Opcao_Reprogramacao__c</fieldItem>
+                <identifier>RecordESGOpcaoReprogramacaocField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Turma_Original__c</fieldItem>
+                <identifier>RecordESGTurmaOriginalcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Qtd_Transferencias__c</fieldItem>
+                <identifier>RecordESGQtdTransferenciascField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Data_Ultima_Transferencia__c</fieldItem>
+                <identifier>RecordESGDataUltimaTransferenciacField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-esg-reprogramacao-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Situacao_Devolucao__c</fieldItem>
+                <identifier>RecordESGSituacaoDevolucaocField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Data_Devolucao__c</fieldItem>
+                <identifier>RecordESGDataDevolucaocField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Valor_Devolvido__c</fieldItem>
+                <identifier>RecordESGValorDevolvidocField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Comprovante_Devolucao__c</fieldItem>
+                <identifier>RecordESGComprovanteDevolucaocField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-esg-reprogramacao-col2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-esg-reprogramacao-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>esg_secao_reprogramacao_coluna1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-esg-reprogramacao-col2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>esg_secao_reprogramacao_coluna2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-esg-reprogramacao-cols</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -957,6 +1079,42 @@
                         <leftValue>{!Record.ESG_Tipo_Cliente__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>PJ</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-esg-reprogramacao-cols</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Reprogramação e Devolução — ESG Academy</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>esg_secao_reprogramacao</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.StageName}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Reprogramação Pendente</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.ESG_Qtd_Transferencias__c}</leftValue>
+                        <operator>GT</operator>
+                        <rightValue>0</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.ESG_Opcao_Reprogramacao__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Devolucao</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

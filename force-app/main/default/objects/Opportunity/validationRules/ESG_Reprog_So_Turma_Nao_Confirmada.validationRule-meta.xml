@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Reprog_So_Turma_Nao_Confirmada</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12765): só entra em Reprogramação pendente a matrícula (Paga ou Matrícula Realizada) cuja turma foi decidida Não confirmada; criar já nessa etapa é recusado.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  ISPICKVAL(StageName, &quot;Reprogramação Pendente&quot;),
+  OR(ISNEW(), ISCHANGED(StageName)),
+  OR(
+    ISNEW(),
+    NOT(OR(ISPICKVAL(PRIORVALUE(StageName), &quot;Paga — Aguardando Turma&quot;), ISPICKVAL(PRIORVALUE(StageName), &quot;Matrícula Realizada — Aguardando Turma&quot;))),
+    ESG_Situacao_Turma__c &lt;&gt; &quot;Não confirmada&quot;
+  )
+)</errorConditionFormula>
+    <errorMessage>Só matrícula (paga ou formalizada) de turma não confirmada vai para Reprogramação pendente.</errorMessage>
+</ValidationRule>
