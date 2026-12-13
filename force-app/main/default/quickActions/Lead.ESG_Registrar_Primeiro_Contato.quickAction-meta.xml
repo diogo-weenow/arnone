@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>CLICKUP-12725 (US-15, N11). ESG Academy: registra o 1º contato com o SQL (canal e resumo), cria a Task concluída e encerra o ciclo de atendimento como Atendido. Roda o flow ESG_Registrar_Primeiro_Contato.</description>
+    <flowDefinition>ESG_Registrar_Primeiro_Contato</flowDefinition>
+    <label>Registrar 1º contato</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>

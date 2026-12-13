@@ -452,6 +452,35 @@ private class ESGOportunidadeMatriculaTest {
     );
   }
 
+  /**
+   * Massa L4 (CLICKUP-12728): converter Lead ESG exige SQL com curso, sinal e tipo e
+   * o curso com preço no Catálogo. Dá preço ao curso da massa, põe os Leads em SQL
+   * (a distribuição da L3 troca o dono) e devolve o dono original. Tipo PJ: a Opp
+   * nasce como antes (sem participante); o teste define PF/PJ depois.
+   */
+  private static void prepararConversaoL4(List<Lead> leads) {
+    Product2 cursoMassa = [SELECT Id FROM Product2 WHERE ProductCode = :(PREFIXO + '-CURSO') WITH SYSTEM_MODE LIMIT 1];
+    Id catalogoId = [SELECT Id FROM Pricebook2 WHERE Name = :CATALOGO_ESG WITH SYSTEM_MODE LIMIT 1].Id;
+    insert as system new PricebookEntry(Pricebook2Id = Test.getStandardPricebookId(), Product2Id = cursoMassa.Id, UnitPrice = 1000, IsActive = true);
+    insert as system new PricebookEntry(Pricebook2Id = catalogoId, Product2Id = cursoMassa.Id, UnitPrice = 1000, IsActive = true);
+    List<Lead> sql = new List<Lead>();
+    List<Lead> dono = new List<Lead>();
+    for (Lead l : leads) {
+      sql.add(
+        new Lead(
+          Id = l.Id,
+          Status = 'Qualificado_SQL',
+          ESG_Curso_Interesse__c = cursoMassa.Id,
+          ESG_Sinal_Intencao__c = 'Pediu_Especialista',
+          ESG_Tipo_Cliente__c = 'PJ'
+        )
+      );
+      dono.add(new Lead(Id = l.Id, OwnerId = l.OwnerId));
+    }
+    update as system sql;
+    update as system dono;
+  }
+
   /** Converte pelo vendedor ESG (desenho do T8b de SCOConversaoLeadTest). */
   private static Database.LeadConvertResult converterLeadEsg(Id leadId) {
     User vend = usuario('vend');
@@ -486,6 +515,7 @@ private class ESGOportunidadeMatriculaTest {
     Test.startTest();
     insert as system ls;
     Test.stopTest();
+    prepararConversaoL4(ls);
 
     Database.LeadConvertResult rPf = converterLeadEsg(ls[0].Id);
     Database.LeadConvertResult rPj = converterLeadEsg(ls[1].Id);
@@ -764,6 +794,8 @@ private class ESGOportunidadeMatriculaTest {
     Opportunity emNegociacao = oppPf('T07b negociação');
     Opportunity perdido = novaOpp('ESG', 'Perdido', 'T07b perdido', contaPj());
     perdido.ESG_Tipo_Cliente__c = 'PF';
+    // T4 (CLICKUP-12767): toda entrada em Perdido exige o motivo.
+    perdido.ESG_Motivo_Perda__c = 'Desistência';
 
     Test.startTest();
     List<Database.SaveResult> rs = Database.insert(new List<Opportunity>{ direto, emNegociacao, perdido }, false, AccessLevel.SYSTEM_MODE);

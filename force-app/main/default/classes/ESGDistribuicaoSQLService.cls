@@ -48,6 +48,12 @@ public without sharing class ESGDistribuicaoSQLService {
   public static final String EVENTO_PRESERVADA = 'Atribuicao_Preservada';
   public static final String EVENTO_RODIZIO = 'Atribuicao_Rodizio';
   public static final String SITUACAO_EM_ATENDIMENTO = 'Em_Atendimento';
+  // CLICKUP-12727 (US-17): redistribuição por prazo do 1º contato vencido.
+  public static final String DIST_REDISTRIBUIDO = 'Redistribuido';
+  public static final String EVENTO_REDISTRIBUICAO = 'Redistribuicao_Prazo';
+  public static final String SITUACAO_ATENDIDO = 'Atendido';
+  public static final String SITUACAO_PRAZO_VENCIDO = 'Prazo_Vencido';
+  public static final String SITUACAO_ENCERRADO = 'Encerrado';
 
   @TestVisible
   private static final String ASSUNTO_CONTINGENCIA = 'ESG Academy — SQL sem vendedor disponível no rodízio';
@@ -307,20 +313,11 @@ public without sharing class ESGDistribuicaoSQLService {
       return eventos;
     }
     Datetime agora = System.now();
-    String horario = String.isNotBlank(horarioOverride) ? horarioOverride : HORARIO;
-    List<SCOPrazoHorasUteisInvocable.Entrada> entradas = new List<SCOPrazoHorasUteisInvocable.Entrada>();
-    for (Integer i = 0; i < atribuidos.size(); i++) {
-      SCOPrazoHorasUteisInvocable.Entrada e = new SCOPrazoHorasUteisInvocable.Entrada();
-      e.origem = agora;
-      e.horas = HORAS_PRAZO;
-      e.nomeHorarioComercial = horario;
-      entradas.add(e);
-    }
-    List<SCOPrazoHorasUteisInvocable.Saida> saidas = SCOPrazoHorasUteisInvocable.calcular(entradas);
+    List<Datetime> prazos = calcularPrazos(agora, atribuidos.size());
     for (Integer i = 0; i < atribuidos.size(); i++) {
       Lead l = atribuidos[i];
       l.ESG_Data_Atribuicao_SQL__c = agora;
-      l.ESG_Prazo_Primeiro_Contato__c = saidas[i].prazo;
+      l.ESG_Prazo_Primeiro_Contato__c = prazos[i];
       eventos.add(
         new ESG_Evento_Jornada__c(
           OwnerId = l.OwnerId,
@@ -328,7 +325,7 @@ public without sharing class ESGDistribuicaoSQLService {
           ESG_Tipo_Evento__c = l.ESG_Distribuicao__c == DIST_PRESERVADO ? EVENTO_PRESERVADA : EVENTO_RODIZIO,
           ESG_Situacao__c = SITUACAO_EM_ATENDIMENTO,
           ESG_Data_Atribuicao__c = agora,
-          ESG_Prazo__c = saidas[i].prazo,
+          ESG_Prazo__c = prazos[i],
           ESG_Chave_Idempotencia__c = chaveIdempotencia(l.Id, agora)
         )
       );
@@ -336,10 +333,274 @@ public without sharing class ESGDistribuicaoSQLService {
     return eventos;
   }
 
+  /**
+   * Prazo do 1º contato para `quantidade` atribuições feitas em `agora`:
+   * agora + 10 horas úteis do horário ESG, por uma chamada ao
+   * SCOPrazoHorasUteisInvocable. Comum à distribuição e à redistribuição.
+   */
+  private static List<Datetime> calcularPrazos(Datetime agora, Integer quantidade) {
+    String horario = String.isNotBlank(horarioOverride) ? horarioOverride : HORARIO;
+    List<SCOPrazoHorasUteisInvocable.Entrada> entradas = new List<SCOPrazoHorasUteisInvocable.Entrada>();
+    for (Integer i = 0; i < quantidade; i++) {
+      SCOPrazoHorasUteisInvocable.Entrada e = new SCOPrazoHorasUteisInvocable.Entrada();
+      e.origem = agora;
+      e.horas = HORAS_PRAZO;
+      e.nomeHorarioComercial = horario;
+      entradas.add(e);
+    }
+    List<Datetime> prazos = new List<Datetime>();
+    for (SCOPrazoHorasUteisInvocable.Saida saida : SCOPrazoHorasUteisInvocable.calcular(entradas)) {
+      prazos.add(saida.prazo);
+    }
+    return prazos;
+  }
+
   /** Id de 18 do Lead + "|" + instante da atribuição em milissegundos. */
   @TestVisible
   private static String chaveIdempotencia(Id leadId, Datetime atribuicao) {
     return String.valueOf(leadId) + '|' + atribuicao.getTime();
+  }
+
+  // ==================================================================
+  //  Redistribuição por prazo vencido (CLICKUP-12727, US-17, B15a)
+  // ==================================================================
+
+  /**
+   * Revalida, sob lock, os ciclos cujo prazo chegou e redistribui o SQL ao
+   * próximo vendedor ativo do rodízio, excluindo o dono atual. Chamada pelo
+   * caminho agendado do Flow ESG_Evento_Jornada_Prazo.
+   *
+   * Regras (decisão 2 do handoff da L4):
+   * - ciclo fora de Em_Atendimento: nada (idempotente; no máximo uma
+   *   redistribuição por ciclo);
+   * - Lead apagado, fora do RT ESG, fora de SQL, convertido ou com dono
+   *   diferente do dono do ciclo: ciclo Encerrado, dono não muda;
+   * - 1º contato registrado: ciclo Atendido, dono não muda;
+   * - prazo ainda não chegou: nada;
+   * - senão: ciclo Prazo_Vencido; Lead ao próximo vendedor (o dono atual é
+   *   pulado uma vez; se vier de novo, é tratado como sem vendedor), novo
+   *   prazo, contador + 1 e novo ciclo Redistribuicao_Prazo;
+   * - sem vendedor: Lead na fila, Contingência, ciclo Prazo_Vencido, sem ciclo
+   *   novo e aviso à Diretoria.
+   *
+   * O rodízio é consumido na mesma sequência de chamadas proximos(1)
+   * sucessivas, mas em lotes: cada lote pede no máximo o número de SQLs
+   * ainda sem vendedor, que é o mínimo que eles vão consumir. O ponteiro
+   * avança exatamente o que foi usado. Bulk-safe.
+   *
+   * Erro: savepoint desfaz tudo (Leads, ciclos e ponteiro); o ciclo continua
+   * Em_Atendimento e o erro vai para o debug log. Nunca relança.
+   *
+   * @param eventoIds Ids de ESG_Evento_Jornada__c.
+   */
+  public static void redistribuir(List<Id> eventoIds) {
+    if (eventoIds == null || eventoIds.isEmpty()) {
+      return;
+    }
+    Set<Id> ids = new Set<Id>(eventoIds);
+    ids.remove(null);
+    if (ids.isEmpty()) {
+      return;
+    }
+    Savepoint sp = Database.setSavepoint();
+    try {
+      List<ESG_Evento_Jornada__c> ciclos = [
+        SELECT Id, OwnerId, ESG_Lead__c, ESG_Situacao__c, ESG_Prazo__c
+        FROM ESG_Evento_Jornada__c
+        WHERE Id IN :ids
+        WITH SYSTEM_MODE
+        FOR UPDATE
+      ];
+      Set<Id> leadIds = new Set<Id>();
+      for (ESG_Evento_Jornada__c c : ciclos) {
+        if (c.ESG_Situacao__c == SITUACAO_EM_ATENDIMENTO && c.ESG_Lead__c != null) {
+          leadIds.add(c.ESG_Lead__c);
+        }
+      }
+      Map<Id, Lead> leads = new Map<Id, Lead>(
+        [
+          SELECT
+            Id,
+            FirstName,
+            LastName,
+            OwnerId,
+            Status,
+            IsConverted,
+            RecordTypeId,
+            CreatedDate,
+            ESG_Data_Primeiro_Contato__c,
+            ESG_Redistribuicoes__c,
+            ESG_Curso_Interesse__r.Name
+          FROM Lead
+          WHERE Id IN :leadIds
+          WITH SYSTEM_MODE
+          FOR UPDATE
+        ]
+      );
+      Id rtEsg = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get(RT_ESG).getRecordTypeId();
+      Datetime agora = System.now();
+
+      List<ESG_Evento_Jornada__c> encerrar = new List<ESG_Evento_Jornada__c>();
+      List<ESG_Evento_Jornada__c> vencidos = new List<ESG_Evento_Jornada__c>();
+      Set<Id> leadsNoLote = new Set<Id>();
+      for (ESG_Evento_Jornada__c c : ordenarCiclos(ciclos)) {
+        if (c.ESG_Situacao__c != SITUACAO_EM_ATENDIMENTO) {
+          continue;
+        }
+        Lead l = leads.get(c.ESG_Lead__c);
+        if (l == null || l.RecordTypeId != rtEsg || l.IsConverted || l.Status != STATUS_SQL || l.OwnerId != c.OwnerId) {
+          encerrar.add(new ESG_Evento_Jornada__c(Id = c.Id, ESG_Situacao__c = SITUACAO_ENCERRADO, ESG_Data_Encerramento__c = agora));
+        } else if (l.ESG_Data_Primeiro_Contato__c != null) {
+          encerrar.add(new ESG_Evento_Jornada__c(Id = c.Id, ESG_Situacao__c = SITUACAO_ATENDIDO, ESG_Data_Encerramento__c = agora));
+        } else if (c.ESG_Prazo__c == null || agora < c.ESG_Prazo__c || leadsNoLote.contains(l.Id)) {
+          continue;
+        } else {
+          vencidos.add(c);
+          leadsNoLote.add(l.Id);
+        }
+      }
+
+      List<Lead> atualizarLeads = new List<Lead>();
+      List<ESG_Evento_Jornada__c> novos = new List<ESG_Evento_Jornada__c>();
+      List<Lead> semVendedor = new List<Lead>();
+      if (!vencidos.isEmpty()) {
+        List<Id> novosDonos = proximosExcluindoDono(vencidos);
+        List<Integer> comVendedor = new List<Integer>();
+        for (Integer i = 0; i < vencidos.size(); i++) {
+          if (novosDonos[i] != null) {
+            comVendedor.add(i);
+          }
+        }
+        List<Datetime> prazos = comVendedor.isEmpty() ? new List<Datetime>() : calcularPrazos(agora, comVendedor.size());
+        Id filaId = null;
+        Integer k = 0;
+        for (Integer i = 0; i < vencidos.size(); i++) {
+          ESG_Evento_Jornada__c c = vencidos[i];
+          Lead l = leads.get(c.ESG_Lead__c);
+          encerrar.add(new ESG_Evento_Jornada__c(Id = c.Id, ESG_Situacao__c = SITUACAO_PRAZO_VENCIDO, ESG_Data_Encerramento__c = agora));
+          if (novosDonos[i] == null) {
+            if (filaId == null) {
+              filaId = filaContingencia();
+            }
+            atualizarLeads.add(new Lead(Id = l.Id, OwnerId = filaId, ESG_Distribuicao__c = DIST_CONTINGENCIA));
+            semVendedor.add(l);
+            continue;
+          }
+          Datetime prazo = prazos[k++];
+          Decimal contador = (l.ESG_Redistribuicoes__c == null ? 0 : l.ESG_Redistribuicoes__c) + 1;
+          atualizarLeads.add(
+            new Lead(
+              Id = l.Id,
+              OwnerId = novosDonos[i],
+              ESG_Distribuicao__c = DIST_REDISTRIBUIDO,
+              ESG_Data_Atribuicao_SQL__c = agora,
+              ESG_Prazo_Primeiro_Contato__c = prazo,
+              ESG_Redistribuicoes__c = contador
+            )
+          );
+          novos.add(
+            new ESG_Evento_Jornada__c(
+              OwnerId = novosDonos[i],
+              ESG_Lead__c = l.Id,
+              ESG_Tipo_Evento__c = EVENTO_REDISTRIBUICAO,
+              ESG_Situacao__c = SITUACAO_EM_ATENDIMENTO,
+              ESG_Data_Atribuicao__c = agora,
+              ESG_Prazo__c = prazo,
+              ESG_Vendedor_Anterior__c = l.OwnerId,
+              ESG_Chave_Idempotencia__c = chaveIdempotencia(l.Id, agora)
+            )
+          );
+        }
+      }
+
+      if (!encerrar.isEmpty()) {
+        Database.update(encerrar, true, AccessLevel.SYSTEM_MODE);
+      }
+      if (!atualizarLeads.isEmpty()) {
+        Database.update(atualizarLeads, opcoesDml(true), AccessLevel.SYSTEM_MODE);
+      }
+      if (!novos.isEmpty()) {
+        Database.upsert(novos, ESG_Evento_Jornada__c.ESG_Chave_Idempotencia__c, true, AccessLevel.SYSTEM_MODE);
+      }
+      if (!semVendedor.isEmpty()) {
+        avisarDiretoria(semVendedor);
+      }
+    } catch (Exception e) {
+      Database.rollback(sp);
+      System.debug(
+        LoggingLevel.ERROR,
+        'ESGDistribuicaoSQLService.redistribuir: ' + e.getTypeName() + ': ' + e.getMessage() + '\n' + e.getStackTraceString()
+      );
+    }
+  }
+
+  /**
+   * Para cada ciclo vencido, na ordem, o próximo vendedor do rodízio que não
+   * seja o dono atual do Lead (o dono atual é pulado uma vez). Null = sem
+   * vendedor. Mesma sequência de proximos(1) sucessivos, pedida em lotes.
+   */
+  private static List<Id> proximosExcluindoDono(List<ESG_Evento_Jornada__c> vencidos) {
+    List<Id> sequencia = new List<Id>();
+    Integer pos = 0;
+    Boolean rodizioVazio = false;
+    List<Id> resultado = new List<Id>();
+    for (Integer i = 0; i < vencidos.size(); i++) {
+      Id dono = vencidos[i].OwnerId;
+      Id escolhido = null;
+      for (Integer tentativa = 0; tentativa < 2 && !rodizioVazio; tentativa++) {
+        if (pos >= sequencia.size()) {
+          // Cada SQL restante consome ao menos uma vez da sequência: pedir
+          // esse número nunca avança o ponteiro além do usado.
+          List<Id> mais = SCORodizioService.proximos(CHAVE_ESTADO, GRUPO_RODIZIO, vencidos.size() - i);
+          if (mais.isEmpty()) {
+            rodizioVazio = true;
+            break;
+          }
+          sequencia.addAll(mais);
+        }
+        Id candidato = sequencia[pos++];
+        if (candidato != dono) {
+          escolhido = candidato;
+          break;
+        }
+      }
+      resultado.add(escolhido);
+    }
+    return resultado;
+  }
+
+  /** Ciclos em ordem de prazo e Id (ordem estável do rodízio). */
+  private static List<ESG_Evento_Jornada__c> ordenarCiclos(List<ESG_Evento_Jornada__c> ciclos) {
+    List<CicloOrdenado> ordem = new List<CicloOrdenado>();
+    for (ESG_Evento_Jornada__c c : ciclos) {
+      ordem.add(new CicloOrdenado(c));
+    }
+    ordem.sort();
+    List<ESG_Evento_Jornada__c> saida = new List<ESG_Evento_Jornada__c>();
+    for (CicloOrdenado o : ordem) {
+      saida.add(o.ciclo);
+    }
+    return saida;
+  }
+
+  private class CicloOrdenado implements Comparable {
+    final ESG_Evento_Jornada__c ciclo;
+    CicloOrdenado(ESG_Evento_Jornada__c c) {
+      this.ciclo = c;
+    }
+    public Integer compareTo(Object outro) {
+      ESG_Evento_Jornada__c b = ((CicloOrdenado) outro).ciclo;
+      if (ciclo.ESG_Prazo__c != b.ESG_Prazo__c) {
+        if (ciclo.ESG_Prazo__c == null) {
+          return 1;
+        }
+        if (b.ESG_Prazo__c == null) {
+          return -1;
+        }
+        return ciclo.ESG_Prazo__c < b.ESG_Prazo__c ? -1 : 1;
+      }
+      return String.valueOf(ciclo.Id).left(15).compareTo(String.valueOf(b.Id).left(15));
+    }
   }
 
   // ==================================================================

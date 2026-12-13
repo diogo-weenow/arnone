@@ -211,7 +211,17 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Lead.ESG_Dias_SQL_Ate_Conversao__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Lead.ESG_Distribuicao__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Lead.ESG_Horas_Ate_Primeiro_Contato__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -236,6 +246,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Lead.ESG_Redistribuicoes__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Lead.ESG_SLA_Vencido__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -247,6 +262,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Lead.ESG_Sinal_Intencao__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.ESG_Tipo_Cliente__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Lead.ESG_Vendedor_Primeiro_Contato__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -335,6 +360,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Opportunity.ESG_Dias_Matricula_Ate_Ganho__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.ESG_Forma_Pagamento__c</field>
         <readable>true</readable>
@@ -342,6 +372,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.ESG_Motivo_Perda__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Opportunity.ESG_Originada_Lead__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

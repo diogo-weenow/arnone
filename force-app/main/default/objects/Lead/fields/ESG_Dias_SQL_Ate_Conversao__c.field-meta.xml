@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Dias_SQL_Ate_Conversao__c</fullName>
+    <description>CLICKUP-12728 (US-18). ESG Academy: dias corridos entre a primeira entrada em SQL e a conversão. Vazio antes da conversão.</description>
+    <externalId>false</externalId>
+    <formula>IF(OR(NOT(IsConverted), ISBLANK(ESG_Data_SQL__c)), NULL, ConvertedDate - DATEVALUE(ESG_Data_SQL__c))</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <inlineHelpText>Dias corridos do SQL até a conversão.</inlineHelpText>
+    <label>Dias do SQL até a conversão</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

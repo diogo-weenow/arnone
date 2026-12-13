@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Times the SQL was reassigned because the first-contact deadline passed.</help>
+    <label>Reassignments</label>
+    <name>ESG_Redistribuicoes__c</name>
+</CustomFieldTranslation>

@@ -564,6 +564,8 @@ private class ESGDistribuicaoSQLTest {
   static void t8SlaVencido() {
     SCORodizioService.grupoOverride = GRUPO_TESTE;
     Lead l = novoSql('T8', 't8@exemplo.invalid', curso('ESGA-T01'));
+    // Massa L4 (CLICKUP-12728): converter Lead ESG exige o tipo de cliente.
+    l.ESG_Tipo_Cliente__c = 'PF';
     insert as system l;
     Assert.isFalse(ler(l.Id).ESG_SLA_Vencido__c, 'T8: prazo no futuro não está vencido.');
 
@@ -577,9 +579,13 @@ private class ESGDistribuicaoSQLTest {
     Test.startTest();
     Database.LeadConvert lc = new Database.LeadConvert();
     lc.setLeadId(l.Id);
-    lc.setDoNotCreateOpportunity(true);
     lc.setConvertedStatus('Convertido');
-    Database.LeadConvertResult r = Database.convertLead(lc, false, AccessLevel.SYSTEM_MODE);
+    // Massa L4 (CLICKUP-12728): a conversão ESG cria a Oportunidade e exige a
+    // permissão ESG_Converter_Lead (PS de cargo): converte a Diretoria ESG.
+    Database.LeadConvertResult r;
+    System.runAs(usuario('gestor')) {
+      r = Database.convertLead(lc, false, AccessLevel.SYSTEM_MODE);
+    }
     Test.stopTest();
     Assert.isTrue(r.isSuccess(), 'T8: massa — conversão: ' + r.getErrors());
     Lead convertido = ler(l.Id);

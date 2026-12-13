@@ -23,6 +23,16 @@
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Lead.ESG_Registrar_Primeiro_Contato</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Qualificado_SQL</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -243,6 +253,16 @@
                 <identifier>RecordESG_Sinal_Intencao_Detalhe_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Tipo_Cliente__c</fieldItem>
+                <identifier>RecordESG_Tipo_Cliente_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-esg-interesse-col2</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -351,6 +371,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.ESG_Data_Primeiro_Contato__c</fieldItem>
                 <identifier>RecordESG_Data_Primeiro_Contato_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Vendedor_Primeiro_Contato__c</fieldItem>
+                <identifier>RecordESG_Vendedor_Primeiro_Contato_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-esg-atendimento-col1</name>
@@ -524,6 +554,36 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.ESG_Dias_Ate_SQL__c</fieldItem>
                 <identifier>RecordESG_Dias_Ate_SQL_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Horas_Ate_Primeiro_Contato__c</fieldItem>
+                <identifier>RecordESG_Horas_Ate_Primeiro_Contato_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Redistribuicoes__c</fieldItem>
+                <identifier>RecordESG_Redistribuicoes_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Dias_SQL_Ate_Conversao__c</fieldItem>
+                <identifier>RecordESG_Dias_SQL_Ate_Conversao_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-esg-indicadores-col1</name>

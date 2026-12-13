@@ -122,6 +122,24 @@ private class ESGEntradasCampanhasTest {
     return [SELECT Id FROM Product2 WHERE ProductCode = :codigo WITH SYSTEM_MODE LIMIT 1].Id;
   }
 
+  /**
+   * Massa L4 (CLICKUP-12728): converter Lead ESG exige SQL com curso, sinal e tipo,
+   * a Oportunidade ESG com o curso no Catálogo Instituto Global ESG e a permissão
+   * ESG_Converter_Lead (PS de cargo). Dá preço ao curso e põe o Lead em SQL.
+   */
+  private static void prepararConversaoL4(Lead l) {
+    Id cursoId = l.ESG_Curso_Interesse__c;
+    if ([SELECT COUNT() FROM PricebookEntry WHERE Product2Id = :cursoId WITH SYSTEM_MODE] == 0) {
+      Pricebook2 catalogo = new Pricebook2(Name = 'Catálogo Instituto Global ESG', IsActive = true);
+      insert as system catalogo;
+      insert as system new PricebookEntry(Pricebook2Id = Test.getStandardPricebookId(), Product2Id = cursoId, UnitPrice = 1000, IsActive = true);
+      insert as system new PricebookEntry(Pricebook2Id = catalogo.Id, Product2Id = cursoId, UnitPrice = 1000, IsActive = true);
+    }
+    l.Status = 'Qualificado_SQL';
+    l.ESG_Sinal_Intencao__c = 'Pediu_Especialista';
+    l.ESG_Tipo_Cliente__c = 'PF';
+  }
+
   private static Lead novoLead(String nome, String email, Id curso) {
     return new Lead(
       RecordTypeId = RT_ESG,
@@ -303,13 +321,19 @@ private class ESGEntradasCampanhasTest {
     desq.ESG_Motivo_Desqualificacao__c = 'Sem_Interesse';
     inserir(desq);
     Lead conv = novoLead('T5 Conv', 't5c@exemplo.invalid', cursoA);
+    prepararConversaoL4(conv);
     inserir(conv);
+    // Massa L4: a distribuição da L3 troca o dono ao entrar em SQL; o vendedor que converte volta a ser o dono.
+    update as system new Lead(Id = conv.Id, OwnerId = usuario('vesg').Id);
 
     Database.LeadConvert lc = new Database.LeadConvert();
     lc.setLeadId(conv.Id);
-    lc.setDoNotCreateOpportunity(true);
     lc.setConvertedStatus([SELECT ApiName FROM LeadStatus WHERE IsConverted = TRUE AND ApiName = 'Convertido' WITH SYSTEM_MODE LIMIT 1].ApiName);
-    Database.LeadConvertResult r = Database.convertLead(lc);
+    // Massa L4: converte o vendedor ESG (PS de cargo), com a Oportunidade.
+    Database.LeadConvertResult r;
+    System.runAs(usuario('vesg')) {
+      r = Database.convertLead(lc, true, AccessLevel.SYSTEM_MODE);
+    }
     Assert.isTrue(r.isSuccess(), 'T5: massa — conversão do Lead ESG: ' + r.getErrors());
 
     Lead n1 = novoLead('T5 N1', 't5d@exemplo.invalid', cursoA);
@@ -328,16 +352,22 @@ private class ESGEntradasCampanhasTest {
   @IsTest
   static void t5bCriadoEConvertidoNaMesmaTransacao() {
     Lead l = novoLead('T5b Conv', 't5b@exemplo.invalid', produto(COD_A));
+    prepararConversaoL4(l);
     inserir(l);
+    // Massa L4: a distribuição da L3 troca o dono ao entrar em SQL; o vendedor que converte volta a ser o dono.
+    update as system new Lead(Id = l.Id, OwnerId = usuario('vesg').Id);
     Assert.isTrue(
       [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'Queueable' AND ApexClass.Name = 'ESGDeduplicacaoLeadService' WITH SYSTEM_MODE] >= 1,
       'T5b: o Flow enfileira a unificação.'
     );
     Database.LeadConvert lc = new Database.LeadConvert();
     lc.setLeadId(l.Id);
-    lc.setDoNotCreateOpportunity(true);
     lc.setConvertedStatus('Convertido');
-    Database.LeadConvertResult r = Database.convertLead(lc, false, AccessLevel.SYSTEM_MODE);
+    // Massa L4: converte o vendedor ESG (PS de cargo), com a Oportunidade.
+    Database.LeadConvertResult r;
+    System.runAs(usuario('vesg')) {
+      r = Database.convertLead(lc, false, AccessLevel.SYSTEM_MODE);
+    }
     Assert.isTrue(r.isSuccess(), 'T5b: conversão na mesma transação da criação: ' + r.getErrors());
   }
 
