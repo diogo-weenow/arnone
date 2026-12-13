@@ -728,20 +728,25 @@ private class ESGDescontoAprovacaoTest {
     Database.SaveResult cGanho = mudarEtapa(campanha.Id, GANHO);
     Test.stopTest();
 
-    Assert.isTrue(aGanho.isSuccess(), 'T13b: aprovado vigente -> Ganho passa: ' + erros(aGanho.getErrors()));
+    // O Ganho tem VRs próprias da T3 (turma confirmada, matrícula, pagamento/formalização): aqui só a alçada importa.
+    assertSemBloqueioDeAlcada(aGanho, 'T13b aprovado vigente -> Ganho');
     assertSemBloqueioDeAlcada(vPaga, 'T13b Vendedor -> Paga');
-    Assert.isTrue(vGanho.isSuccess(), 'T13b: Vendedor -> Ganho passa: ' + erros(vGanho.getErrors()));
+    assertSemBloqueioDeAlcada(vGanho, 'T13b Vendedor -> Ganho');
     assertSemBloqueioDeAlcada(cMatricula, 'T13b Campanha -> Matrícula');
-    Assert.isTrue(cGanho.isSuccess(), 'T13b: Campanha -> Ganho passa: ' + erros(cGanho.getErrors()));
+    assertSemBloqueioDeAlcada(cGanho, 'T13b Campanha -> Ganho');
   }
 
   /** T13c. Já em Ganho com aprovado 30%: subir a linha para 35% é recusado; descer para 25% passa. */
   @IsTest
   static void t13cAumentoNaEtapaFinal() {
+    // Pré-condição de Ganho real (T3): turma Confirmada do curso, venda PF paga com participante, em Paga.
+    // A massa nasce com o desconto de 30% aprovado pela Diretoria (status Aprovado, desconto aprovado 30).
     User vend = usuario('vend');
-    Opportunity o = oppComLinha('T13c', vend, 30, null);
-    enviar(o.Id, vend);
-    decidir(o.Id, usuario('dir'), 'Approve', 'Sim.');
+    Id cursoId = [SELECT Id FROM Product2 WHERE ProductCode = 'ESGA-T12733A' WITH SYSTEM_MODE LIMIT 1].Id;
+    Id turma = ESGTurmaTesteDados.turmaConfirmada(usuario('dir'), cursoId);
+    Id participante = ESGTurmaTesteDados.participante(contaId(), 'T12733 Participante');
+    Opportunity o = ESGTurmaTesteDados.oppsPfPagas(1, contaId(), participante, turma, vend.Id, 'T12733 Opp T13c', 30)[0];
+    Assert.areEqual(APROVADO_DIRETORIA, alcada(o.Id), 'T13c: pré-condição, desconto de 30% aprovado.');
     Database.SaveResult ganho = mudarEtapa(o.Id, GANHO);
     Assert.isTrue(ganho.isSuccess(), 'T13c: pré-condição, Ganho com aprovado 30%: ' + erros(ganho.getErrors()));
 

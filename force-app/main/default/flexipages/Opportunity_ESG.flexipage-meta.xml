@@ -668,6 +668,16 @@
                 <identifier>RecordESGDiasAteMatriculacField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ESG_Dias_Matricula_Ate_Ganho__c</fieldItem>
+                <identifier>RecordESGDiasMatriculaAteGanhocField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-esg-indicadores-col2</name>
         <type>Facet</type>
     </flexiPageRegions>

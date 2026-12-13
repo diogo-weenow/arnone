@@ -34,6 +34,12 @@
         <picklistValueName>Reprogramação Pendente</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
+        <fieldNames>ESG_Turma__c</fieldNames>
+        <fieldNames>ESG_Situacao_Pagamento__c</fieldNames>
+        <fieldNames>ESG_Compromisso_Formalizado__c</fieldNames>
+        <picklistValueName>Ganho</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
         <fieldNames>ESG_Motivo_Perda__c</fieldNames>
         <fieldNames>ESG_Detalhe_Perda__c</fieldNames>
         <picklistValueName>Perdido</picklistValueName>
