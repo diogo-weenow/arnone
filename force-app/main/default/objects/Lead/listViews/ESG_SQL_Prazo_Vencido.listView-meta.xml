@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_SQL_Prazo_Vencido</fullName>
+    <columns>FULL_NAME</columns>
+    <columns>ESG_Curso_Interesse__c</columns>
+    <columns>CORE.USERS.ALIAS</columns>
+    <columns>ESG_Data_Atribuicao_SQL__c</columns>
+    <columns>ESG_Prazo_Primeiro_Contato__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>LEAD.RECORDTYPE</field>
+        <operation>equals</operation>
+        <value>Lead.ESG</value>
+    </filters>
+    <filters>
+        <field>LEAD.STATUS</field>
+        <operation>equals</operation>
+        <value>Qualificado_SQL</value>
+    </filters>
+    <filters>
+        <field>ESG_SLA_Vencido__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>ESG — SQLs com 1º contato vencido</label>
+    <sharedTo>
+        <roleAndSubordinatesInternal>Diretoria_ESG</roleAndSubordinatesInternal>
+    </sharedTo>
+</ListView>
