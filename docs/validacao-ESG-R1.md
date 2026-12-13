@@ -13,7 +13,7 @@ Org: ArnoneDev (00Dbe000004grIXEAY). Branch `feature/CLICKUP-12772-esg-r1-captac
 | Report | `Gerencial_ESG/ESG_Atendimento_Conversao_Vendedor` | ESG — Conversão de SQL por vendedor | `LeadList`, por `OWNER` | `ESG_Data_SQL__c` |
 | Dashboard | `Gerencial_ESG/ESG_Academy_Captacao_Atendimento` | ESG Academy — Captação e Atendimento | `SpecifiedUser`, running user `l.leme@grupoarnone.com` (premissa da dev; produção com o PO) | Filtro "Período" |
 
-- Todos os relatórios têm o filtro travado de RT `Lead.ESG` e `timeFrameFilter` explícito (padrão: ano fiscal corrente).
+- Todos os relatórios têm o filtro travado de RT `Lead.ESG` e `timeFrameFilter` explícito (padrão: ano fiscal corrente e anterior, `INTERVAL_PREVCURFY`, decisão do PO em 13/12/2026).
 - No relatório 3, o RT é filtrado pelo Lead do ciclo (`FK_LEAD_RECORDTYPE`).
 - Filtro "Período" do painel: `THIS_MONTH`, `LAST_MONTH`, `LAST_N_DAYS:90`, `THIS_FISCAL_YEAR`. Cada componente aponta a data do seu relatório: criação, 1º contato, prazo do ciclo e entrada em SQL.
 - Os 4 componentes do painel:

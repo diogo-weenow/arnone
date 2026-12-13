@@ -70,11 +70,16 @@ As fatias foram desenvolvidas em paralelo e se cruzam por merges entre si. Por i
 
 Nos docs de cada fatia (seção 1). Inclui H5 (Masterclass): conferir em português os status "Inscrito" e "Participou" no relatório de inscritos.
 
-## 8. Decisões em aberto (não bloqueiam o PR)
+## 8. Decisões
 
-- Data do filtro de período dos indicadores de reprogramação e devolução (R3): hoje data de fechamento; proposta: data da matrícula.
-- Período padrão dos relatórios: hoje ano fiscal corrente; proposta: corrente + anterior (`INTERVAL_CURPREV1`).
-- Janela de 2 minutos da Conta criada na conversão (`ESG_Lead_Conversao_Ajustes`): reproduzido em R1 e R3 que uma conta criada pouco antes é renomeada para "Pessoa <nome>"; proposta: poucos segundos.
+### 8.1 Decididas pelo PO em 13/12/2026 (aplicadas neste PR)
+
+- Data do filtro de período dos indicadores de reprogramação e devolução (R3, CLICKUP-12774): **data da matrícula** (`Opportunity$ESG_Data_Matricula__c`) no `timeFrameFilter` de `ESG_Reprogramacoes_Pendentes`, `ESG_Devolucoes`, `ESG_Matriculas_Transferidas` e `ESG_Turmas_Nao_Confirmadas_Detalhe` e nos filtros desses 4 componentes do painel `ESG_Academy_Turmas_Masterclass`. Antes: data de fechamento.
+- Período padrão dos relatórios ESG (R1, R2, R4): **ano fiscal corrente + anterior** (`INTERVAL_PREVCURFY`) nos 17 relatórios que usavam `INTERVAL_CURFY`. Relatórios com `INTERVAL_CUSTOM` e as opções do filtro "Período" dos painéis não mudam. Atenção: a proposta original citava `INTERVAL_CURPREV1`, que é trimestre fiscal corrente + anterior (a Analytics API devolve `LAST_AND_THIS_FISCAL_QUARTER`); o valor que corresponde a ano fiscal corrente + anterior é `INTERVAL_PREVCURFY` (a API devolve `THIS_AND_LAST_FISCAL_YEAR`, de 01/01/2025 a 31/12/2026 em 13/12/2026).
+- Janela da Conta criada na conversão (`ESG_Lead_Conversao_Ajustes`, CLICKUP-12725): **10 segundos** (antes 2 minutos). Corrige o caso reproduzido em R1 e R3: Conta existente criada pelo mesmo usuário pouco antes era renomeada para "Pessoa <nome>".
+
+### 8.2 Em aberto (não bloqueiam o PR)
+
 - Total do relatório de inscritos conta SQL por campanha (um Lead em duas Masterclass conta duas vezes).
 - Leads pela API REST com `Sforce-Auto-Assign: TRUE` perdem o RT ESG pela regra `Atribuicao_Leads` (preexistente).
 - Boleto antes da NF não é bloqueado (T5).

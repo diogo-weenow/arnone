@@ -127,7 +127,7 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
-                    <column>Opportunity$CloseDate</column>
+                    <column>Opportunity$ESG_Data_Matricula__c</column>
                 </dashboardFilterColumns>
                 <decimalPrecision>0</decimalPrecision>
                 <displayUnits>Integer</displayUnits>
@@ -150,7 +150,7 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
-                    <column>Opportunity$CloseDate</column>
+                    <column>Opportunity$ESG_Data_Matricula__c</column>
                 </dashboardFilterColumns>
                 <decimalPrecision>0</decimalPrecision>
                 <displayUnits>Integer</displayUnits>
@@ -173,7 +173,7 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
-                    <column>Opportunity$CloseDate</column>
+                    <column>Opportunity$ESG_Data_Matricula__c</column>
                 </dashboardFilterColumns>
                 <decimalPrecision>0</decimalPrecision>
                 <displayUnits>Integer</displayUnits>
@@ -196,7 +196,7 @@
                 <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
                 <componentType>FlexTable</componentType>
                 <dashboardFilterColumns>
-                    <column>Opportunity$CloseDate</column>
+                    <column>Opportunity$ESG_Data_Matricula__c</column>
                 </dashboardFilterColumns>
                 <flexComponentProperties>
                     <decimalPrecision>-1</decimalPrecision>

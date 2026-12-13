@@ -69,7 +69,7 @@ Nas fontes oficiais:
 | Primeiro real | `0Afbe00000CLWIvCAP` |
 | Real com a correção da média | `0Afbe00000CLVYACA5` |
 
-Relatórios: formato Summary, agrupados pelo tipo de registro, período `CREATED_DATE` no ano fiscal corrente.
+Relatórios: formato Summary, agrupados pelo tipo de registro, período `CREATED_DATE` no ano fiscal corrente e anterior (`INTERVAL_PREVCURFY`, decisão do PO em 13/12/2026).
 
 | Relatório | Tipo | Filtros fixos | "Avançou" (linha) |
 |---|---|---|---|

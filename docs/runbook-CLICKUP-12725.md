@@ -66,7 +66,7 @@ Achado da L3, ainda válido: Lead ESG criado por REST com `Sforce-Auto-Assign` p
 
 ### 4.5 Conta Pessoa Física
 - A conversão de um SQL PF que **cria** a Conta grava RT `Pessoa_Fisica` e o nome da pessoa. Conta escolhida no diálogo de conversão não é alterada.
-- "Criada pela conversão" = `CreatedDate >= LastModifiedDate - 2 min` e mesmo criador e último modificador.
+- "Criada pela conversão" = `CreatedDate >= LastModifiedDate - 10 s` (antes 2 min; decisão do PO em 13/12/2026) e mesmo criador e último modificador.
 
 ## 5. Rollback
 

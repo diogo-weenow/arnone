@@ -21,14 +21,14 @@ Antes de cada deploy e de cada execução de Apex anônimo, a fila (`DeployReque
 
 | # | API name | Formato | Período padrão |
 |---|---|---|---|
-| 1 | `ESG_Vendas_Canal_Tipo` | Matrix: canal > venda assistida × tipo de cliente; quantidade, soma de Amount e soma de vagas; gráfico de barras empilhadas | `CLOSE_DATE`, ano fiscal corrente |
-| 2 | `ESG_Descontos_Alcada` | Summary por alçada; quantidade (ordem decrescente) e média do desconto | `CREATED_DATE`, ano fiscal corrente |
-| 3 | `ESG_Descontos_Vendedor_Curso` | Matrix dono × curso; média do desconto | `CREATED_DATE`, ano fiscal corrente |
+| 1 | `ESG_Vendas_Canal_Tipo` | Matrix: canal > venda assistida × tipo de cliente; quantidade, soma de Amount e soma de vagas; gráfico de barras empilhadas | `CLOSE_DATE`, ano fiscal corrente e anterior |
+| 2 | `ESG_Descontos_Alcada` | Summary por alçada; quantidade (ordem decrescente) e média do desconto | `CREATED_DATE`, ano fiscal corrente e anterior |
+| 3 | `ESG_Descontos_Vendedor_Curso` | Matrix dono × curso; média do desconto | `CREATED_DATE`, ano fiscal corrente e anterior |
 | 4 | `ESG_Vendas_PJ_A_Receber` | Summary por Conta, ordenado pelo valor em aberto | `CLOSE_DATE`, sem limite |
-| 5 | `ESG_Receita_Curso_Mes_Ganho` | Matrix mês de `CLOSE_DATE` × curso; gráfico de linha | `CLOSE_DATE`, ano fiscal corrente |
-| 6 | `ESG_Receita_Curso_Mes_Compra` | Matrix mês de `ESG_Data_Matricula__c` × curso; gráfico de linha | `ESG_Data_Matricula__c`, ano fiscal corrente |
-| 7 | `ESG_Motivos_Perda` | Summary por motivo da perda, quantidade decrescente | `CLOSE_DATE`, ano fiscal corrente |
-| 8 | `ESG_Motivos_Desqualificacao` | `LeadList`, `Lead.ESG`, Status Desqualificado, Summary por motivo | `ESG_Data_Desqualificacao__c`, ano fiscal corrente |
+| 5 | `ESG_Receita_Curso_Mes_Ganho` | Matrix mês de `CLOSE_DATE` × curso; gráfico de linha | `CLOSE_DATE`, ano fiscal corrente e anterior |
+| 6 | `ESG_Receita_Curso_Mes_Compra` | Matrix mês de `ESG_Data_Matricula__c` × curso; gráfico de linha | `ESG_Data_Matricula__c`, ano fiscal corrente e anterior |
+| 7 | `ESG_Motivos_Perda` | Summary por motivo da perda, quantidade decrescente | `CLOSE_DATE`, ano fiscal corrente e anterior |
+| 8 | `ESG_Motivos_Desqualificacao` | `LeadList`, `Lead.ESG`, Status Desqualificado, Summary por motivo | `ESG_Data_Desqualificacao__c`, ano fiscal corrente e anterior |
 | 9 | Painel `ESG_Academy_Vendas_Descontos` | `SpecifiedUser`, `runningUser` `l.leme@grupoarnone.com`, 9 componentes; filtro "Período" (este mês, mês passado, últimos 90 dias, ano fiscal) ligado à data de cada relatório | — |
 
 Filtros aplicados conforme o handoff:
@@ -149,10 +149,10 @@ O usuário do CLI tem `PS_ESG_Comercial` (`0Pabe00000JsF5aCAF`) e `PS_Cargo_Gest
 
 - **Smoke visual:** pendente para o humano (H1, H2), porque não havia navegador nesta sessão.
 - **Filtro Período × padrão do relatório:**
-  - o filtro do painel soma-se ao período padrão do relatório (ano fiscal corrente);
-  - em janeiro, "mês passado" e parte de "últimos 90 dias" caem no ano fiscal anterior e voltam vazios;
+  - o filtro do painel soma-se ao período padrão do relatório (ano fiscal corrente e anterior desde 13/12/2026);
+  - em janeiro, "mês passado" e parte de "últimos 90 dias" passaram a ser cobertos pelo padrão `INTERVAL_PREVCURFY`;
   - vale também para as outras fatias com o mesmo padrão;
-  - se o PO quiser, troque o padrão para `INTERVAL_CURPREV1`.
+  - resolvido: o PO decidiu em 13/12/2026 pelo padrão `INTERVAL_PREVCURFY`.
 - **Totais de subtotal:** a quantidade (`FORMULA1`) só aparece no nível do agrupamento. O total geral usa a contagem de registros do próprio relatório.
 - **CA01 US-57:** validado com o retrato do teto gravado direto (desvio 4), não pelo Flow a partir de uma Campanha real. O Flow tem cobertura na O3/O4.
 

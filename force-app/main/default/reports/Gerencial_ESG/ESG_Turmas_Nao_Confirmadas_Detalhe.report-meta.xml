@@ -83,7 +83,7 @@
     <sortColumn>CDF1</sortColumn>
     <sortOrder>Desc</sortOrder>
     <timeFrameFilter>
-        <dateColumn>Opportunity$CloseDate</dateColumn>
+        <dateColumn>Opportunity$ESG_Data_Matricula__c</dateColumn>
         <interval>INTERVAL_CUSTOM</interval>
     </timeFrameFilter>
 </Report>

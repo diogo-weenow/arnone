@@ -95,7 +95,7 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Decisão 4 da L4: Lead PF cuja Conta foi criada pela própria conversão (criada pelo mesmo usuário, até 2 minutos antes da gravação da conversão) ganha o RT Pessoa_Fisica e o nome da pessoa. Conta reaproveitada nunca muda.</description>
+        <description>Decisão 4 da L4: Lead PF cuja Conta foi criada pela própria conversão (criada pelo mesmo usuário, até 10 segundos antes da gravação da conversão) ganha o RT Pessoa_Fisica e o nome da pessoa. Conta reaproveitada nunca muda.</description>
         <name>Decidir_Conta_PF_Nova</name>
         <label>Conta PF criada pela conversão?</label>
         <locationX>0</locationX>
@@ -151,10 +151,10 @@
     <description>CLICKUP-12728 (US-18, B11a) e CLICKUP-12729 (US-19, B14a). ESG Academy: depois da conversão de um Lead ESG com Oportunidade, (1) recusa Oportunidade de outro tipo; (2) cria a linha do curso do Lead com o preço ativo do Catálogo Instituto Global ESG (quantidade 1) e recusa curso sem preço; (3) marca a Oportunidade como originada de Lead; (4) Lead PF com Conta criada pela conversão: RT Pessoa_Fisica e nome da pessoa; (5) encerra o ciclo de atendimento Em_Atendimento do Lead. After-save, ordem 1400, só caminho imediato (entrevista pendente trava a conversão).</description>
     <environments>Default</environments>
     <formulas>
-        <description>Início da janela que define "Conta criada pela conversão": 2 minutos antes da gravação da conversão.</description>
+        <description>Início da janela que define "Conta criada pela conversão": 10 segundos antes da gravação da conversão.</description>
         <name>Limite_Criacao_Conta</name>
         <dataType>DateTime</dataType>
-        <expression>{!$Record.LastModifiedDate} - (2/1440)</expression>
+        <expression>{!$Record.LastModifiedDate} - (10/86400)</expression>
     </formulas>
     <formulas>
         <description>Nome da pessoa (TRIM de nome e sobrenome do Lead).</description>
