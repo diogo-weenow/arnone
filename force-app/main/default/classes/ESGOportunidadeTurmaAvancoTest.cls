@@ -465,12 +465,21 @@ private class ESGOportunidadeTurmaAvancoTest {
   static void c06bFormulaDiasAteMatricula() {
     Opportunity o = novaOpp('C06b', 'PF');
     insert as system o;
-    // DATEVALUE(CreatedDate) na fórmula usa a data em GMT.
-    Date criacao = ler(o.Id).CreatedDate.dateGmt();
+    Datetime criadaEm = ler(o.Id).CreatedDate;
 
     Test.startTest();
     Opportunity vazia = ler(o.Id);
     // Ajuste do admin no teste (campo somente leitura para os usuários).
+    // A base da fórmula é DATEVALUE(CreatedDate), que segue o fuso do usuário em contexto: entre 21h e 24h
+    // de Brasília ela difere de CreatedDate.dateGmt(). Por isso a base é lida da própria fórmula, com uma
+    // matrícula distante (sempre positiva), e o teste passa em qualquer horário.
+    Date referencia = criadaEm.dateGmt().addDays(30);
+    update as system new Opportunity(Id = o.Id, ESG_Data_Matricula__c = referencia);
+    Date criacao = referencia.addDays(-Integer.valueOf(ler(o.Id).ESG_Dias_Ate_Matricula__c));
+    Assert.isTrue(
+      criacao == criadaEm.date() || criacao == criadaEm.dateGmt(),
+      'C06b: a base da fórmula é o dia da criação (' + criacao + ', criada em ' + criadaEm + ').'
+    );
     update as system new Opportunity(Id = o.Id, ESG_Data_Matricula__c = criacao.addDays(7));
     Opportunity sete = ler(o.Id);
     update as system new Opportunity(Id = o.Id, ESG_Data_Matricula__c = criacao.addDays(-3));
