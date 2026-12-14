@@ -38,7 +38,7 @@
         <label>Decisão da turma de origem</label>
         <scale>0</scale>
     </customDetailFormulas>
-    <description>CLICKUP-12779 (US-59): uma linha por matrícula com ocorrência de reprogramação. Origem = turma original, senão a atual; destino = turma atual. Ordenado pela decisão da turma de origem, da mais recente.</description>
+    <description>Uma linha por matrícula com ocorrência de reprogramação. Origem = turma original, senão a atual; destino = turma atual. Ordenado pela decisão da turma de origem, da mais recente. Período pela data da matrícula.</description>
     <filter>
         <criteriaItems>
             <column>Opportunity$ESG_Situacao_Reprogramacao__c</column>
@@ -68,6 +68,7 @@
             <operator>notEqual</operator>
             <value></value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Tabular</format>
     <name>ESG — Turmas não confirmadas (detalhe)</name>

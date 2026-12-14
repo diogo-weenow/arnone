@@ -62,7 +62,7 @@
     <columns>
         <field>AMOUNT</field>
     </columns>
-    <description>CLICKUP-12776/12777/12778/12780: US-60: Opps perdidas (IsClosed e não IsWon) por motivo da perda ESG. Período pela data de fechamento. Não soma com os motivos de desqualificação de Lead.</description>
+    <description>Oportunidades perdidas (fechadas e não ganhas) por motivo da perda ESG. Período pela data de fechamento. Não soma com os motivos de desqualificação do Lead.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -76,15 +76,16 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>True</value>
+            <value>1</value>
         </criteriaItems>
         <criteriaItems>
             <column>WON</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>False</value>
+            <value>0</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
@@ -95,6 +96,14 @@
         <sortType>CustomSummaryFormula</sortType>
     </groupingsDown>
     <name>ESG — Motivos de perda</name>
+    <params>
+        <name>open</name>
+        <value>all</value>
+    </params>
+    <params>
+        <name>probability</name>
+        <value>&gt;0</value>
+    </params>
     <params>
         <name>co</name>
         <value>1</value>

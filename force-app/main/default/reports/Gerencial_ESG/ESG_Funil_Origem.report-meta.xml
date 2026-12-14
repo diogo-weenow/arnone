@@ -92,7 +92,7 @@
         <label>SQL</label>
         <scale>0</scale>
     </customDetailFormulas>
-    <description>CLICKUP-12772 (US-52): Leads ESG captados, SQL (ESG_Passou_SQL__c, inclui convertidos) e taxa por origem (LeadSource = origem inicial, N26). Período pela data de criação; marcos do go-live em diante (N25).</description>
+    <description>Leads ESG captados, SQL (Passou por SQL, inclui convertidos) e taxa por origem (Origem do lead = origem inicial). Período pela data de criação; marcos do go-live em diante.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -101,6 +101,7 @@
             <operator>equals</operator>
             <value>Lead.ESG</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

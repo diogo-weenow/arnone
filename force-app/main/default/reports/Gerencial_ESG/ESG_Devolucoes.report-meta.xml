@@ -19,7 +19,7 @@
         <aggregateTypes>Sum</aggregateTypes>
         <field>Opportunity$ESG_Valor_Devolvido__c</field>
     </columns>
-    <description>CLICKUP-12779: matrículas com devolução solicitada ou devolvida (indicador).</description>
+    <description>Matrículas com devolução solicitada ou devolvida (indicador). Período pela data da matrícula.</description>
     <filter>
         <criteriaItems>
             <column>Opportunity$ESG_Situacao_Reprogramacao__c</column>
@@ -35,6 +35,7 @@
             <operator>equals</operator>
             <value>Opportunity.ESG</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

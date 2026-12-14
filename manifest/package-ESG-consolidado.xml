@@ -229,6 +229,7 @@
     </types>
     <types>
         <members>Campaign-Campaign Layout</members>
+        <members>ESG_Turma__c-Turma Layout</members>
         <name>Layout</name>
     </types>
     <types>
@@ -242,10 +243,15 @@
         <members>ESG_Turma__c.ESG_Turmas_Abertas</members>
         <members>Lead.ESG_SQL_Prazo_Vencido</members>
         <members>Opportunity.ESG_Entregas_A_Registrar</members>
+        <members>Opportunity.ESG_Entregas_A_Registrar_Equipe</members>
         <members>Opportunity.ESG_Matriculas_A_Reprogramar</members>
+        <members>Opportunity.ESG_Matriculas_A_Reprogramar_Equipe</members>
+        <members>Opportunity.ESG_Matriculas_Turma_Conf_Equipe</members>
         <members>Opportunity.ESG_Matriculas_Turma_Confirmada</members>
+        <members>Opportunity.ESG_Matriculas_Turma_Equipe</members>
         <members>Opportunity.ESG_Minhas_Matriculas_Situacao_Turma</members>
         <members>Opportunity.ESG_PJ_A_Receber</members>
+        <members>Opportunity.ESG_PJ_A_Receber_Equipe</members>
         <members>Opportunity.ESG_Vendas_Ecommerce</members>
         <name>ListView</name>
     </types>

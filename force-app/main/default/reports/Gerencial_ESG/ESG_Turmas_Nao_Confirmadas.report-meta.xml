@@ -15,7 +15,7 @@
     <columns>
         <field>ESG_Turma__c.ESG_Vagas_Validas__c</field>
     </columns>
-    <description>CLICKUP-12779: turmas com situação Não confirmada (indicador).</description>
+    <description>Turmas com situação Não confirmada (indicador).</description>
     <filter>
         <criteriaItems>
             <column>ESG_Turma__c.ESG_Status__c</column>
@@ -24,6 +24,7 @@
             <operator>equals</operator>
             <value>Não confirmada</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

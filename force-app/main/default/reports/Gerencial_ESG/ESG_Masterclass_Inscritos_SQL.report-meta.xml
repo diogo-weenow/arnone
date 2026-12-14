@@ -18,7 +18,7 @@
         <label>SQL</label>
         <scale>0</scale>
     </customDetailFormulas>
-    <description>CLICKUP-12775 (US-55): por edição de Masterclass, inscritos (membros) por status do membro e SQLs (Lead que passou a SQL, inclusive convertido).</description>
+    <description>Por edição de Masterclass, inscritos (membros) por status do membro e SQLs (Lead que passou a SQL, inclusive convertido).</description>
     <filter>
         <criteriaItems>
             <column>CAMPAIGN_TYPE</column>
@@ -34,6 +34,7 @@
             <operator>equals</operator>
             <value>Lead.ESG</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Matrix</format>
     <groupingsAcross>
@@ -52,6 +53,10 @@
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>ESG — Masterclass: inscritos e SQL</name>
+    <params>
+        <name>scopeid</name>
+        <value></value>
+    </params>
     <params>
         <name>co</name>
         <value>1</value>

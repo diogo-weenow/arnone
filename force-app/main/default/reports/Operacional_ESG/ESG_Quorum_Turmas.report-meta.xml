@@ -27,7 +27,7 @@
     <columns>
         <field>ESG_Turma__c.ESG_Status__c</field>
     </columns>
-    <description>CLICKUP-12774 (US-54): vagas válidas × quórum por turma, lidas da consolidação da T2. Quórum mínimo em ESG_Quorum_Minimo__c. Filtro de situação padrão Aberta, editável.</description>
+    <description>Vagas válidas × quórum por turma, lidas do cálculo de vagas da turma. Quórum mínimo no campo Quórum mínimo da turma. Filtro de situação padrão Aberta, editável.</description>
     <filter>
         <criteriaItems>
             <column>ESG_Turma__c.ESG_Status__c</column>
@@ -43,6 +43,7 @@
             <operator>notEqual</operator>
             <value></value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Tabular</format>
     <name>ESG — Quórum das Turmas</name>

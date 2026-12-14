@@ -18,7 +18,7 @@
     <columns>
         <field>Opportunity$ESG_Qtd_Transferencias__c</field>
     </columns>
-    <description>CLICKUP-12779: matrículas com ao menos uma transferência (ESG_Qtd_Transferencias__c &gt; 0), uma linha por matrícula (indicador).</description>
+    <description>Matrículas com ao menos uma transferência (Transferências maior que zero), uma linha por matrícula (indicador). Período pela data da matrícula.</description>
     <filter>
         <criteriaItems>
             <column>Opportunity$ESG_Qtd_Transferencias__c</column>
@@ -34,6 +34,7 @@
             <operator>equals</operator>
             <value>Opportunity.ESG</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

@@ -50,7 +50,7 @@
         <aggregateTypes>Sum</aggregateTypes>
         <field>AMOUNT</field>
     </columns>
-    <description>CLICKUP-12776/12777/12778/12780: US-60 (B10 c): Opps com data da matrícula e não perdidas (abertas ou ganhas), por mês da data da matrícula × curso. Período pela data da matrícula.</description>
+    <description>Oportunidades com data da matrícula e não perdidas (abertas ou ganhas), por mês da data da matrícula × curso. Período pela data da matrícula.</description>
     <filter>
         <booleanFilter>1 AND 2 AND (3 OR 4)</booleanFilter>
         <criteriaItems>
@@ -72,15 +72,16 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>False</value>
+            <value>0</value>
         </criteriaItems>
         <criteriaItems>
             <column>WON</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>True</value>
+            <value>1</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Matrix</format>
     <groupingsAcross>
@@ -94,6 +95,14 @@
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>ESG — Receita por curso (mês da compra)</name>
+    <params>
+        <name>open</name>
+        <value>all</value>
+    </params>
+    <params>
+        <name>probability</name>
+        <value>&gt;0</value>
+    </params>
     <params>
         <name>co</name>
         <value>1</value>

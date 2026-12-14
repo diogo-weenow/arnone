@@ -39,7 +39,7 @@
         <aggregateTypes>Average</aggregateTypes>
         <field>Lead.ESG_Horas_Ate_Primeiro_Contato__c</field>
     </columns>
-    <description>CLICKUP-12781 (US-61): média de horas corridas até o 1º contato (B12 a), por quem fez o contato (ESG_Vendedor_Primeiro_Contato__c), não pelo dono atual. Período pela data do 1º contato.</description>
+    <description>Média de horas corridas até o 1º contato, por quem fez o contato (Vendedor do 1º contato), não pelo dono atual. Período pela data do 1º contato.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -62,6 +62,7 @@
             <operator>notEqual</operator>
             <value></value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

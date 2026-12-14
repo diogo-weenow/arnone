@@ -165,7 +165,6 @@
                 <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
                 <report>Gerencial_ESG/ESG_Vendas_PJ_A_Receber</report>
                 <showRange>false</showRange>
-                <title>Valor em aberto (PJ)</title>
             </dashboardComponent>
             <rowIndex>6</rowIndex>
             <rowSpan>6</rowSpan>
@@ -365,8 +364,9 @@
         <rowHeight>60</rowHeight>
     </dashboardGridLayout>
     <dashboardType>SpecifiedUser</dashboardType>
-    <description>CLICKUP-12776 (US-56), 12777 (US-57), 12778 (US-58) e 12780 (US-60): vendas por canal, descontos por alçada, PJ a receber, receita por curso e motivos de perda/desqualificação. Filtro Período na data de cada relatório.</description>
+    <description>Vendas por canal, descontos por alçada, empresas a receber, receita por curso e motivos de perda e desqualificação. Filtro Período: data de cada relatório.</description>
     <isGridLayout>true</isGridLayout>
+    <owner>omar.faruk@weenow.devarnone</owner>
     <runningUser>l.leme@grupoarnone.com</runningUser>
     <textColor>#000000</textColor>
     <title>ESG Academy — Vendas e Descontos</title>

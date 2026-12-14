@@ -22,7 +22,7 @@
     <columns>
         <field>Opportunity.ESG_Alcada_Desconto__c</field>
     </columns>
-    <description>CLICKUP-12776/12777/12778/12780: US-57: desconto médio concedido por vendedor (dono da Opp) × curso, mesma população do relatório por alçada. Período pela data de criação.</description>
+    <description>Desconto médio concedido por vendedor (dono da Oportunidade) × curso, mesma população do relatório por alçada. Período pela data de criação.</description>
     <filter>
         <booleanFilter>1 AND 2 AND 3 AND (4 OR 5)</booleanFilter>
         <criteriaItems>
@@ -37,7 +37,7 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>greaterThan</operator>
-            <value>0</value>
+            <value>0.0</value>
         </criteriaItems>
         <criteriaItems>
             <column>Opportunity.ESG_Alcada_Desconto__c</column>
@@ -51,15 +51,16 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>False</value>
+            <value>0</value>
         </criteriaItems>
         <criteriaItems>
             <column>WON</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>True</value>
+            <value>1</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Matrix</format>
     <groupingsAcross>
@@ -73,6 +74,14 @@
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>ESG — Desconto médio vendedor × curso</name>
+    <params>
+        <name>open</name>
+        <value>all</value>
+    </params>
+    <params>
+        <name>probability</name>
+        <value>&gt;0</value>
+    </params>
     <params>
         <name>co</name>
         <value>1</value>

@@ -86,12 +86,12 @@
     <customDetailFormulas>
         <calculatedFormula>IF(ISBLANK(Opportunity.ESG_Dias_Ate_Matricula__c), 0, 1)</calculatedFormula>
         <dataType>Double</dataType>
-        <developerName>TEMTEMPO</developerName>
         <description>1 quando a duração está preenchida: denominador do tempo médio (a média do relatório conta vazio como zero).</description>
+        <developerName>TEMTEMPO</developerName>
         <label>Tem duração</label>
         <scale>0</scale>
     </customDetailFormulas>
-    <description>CLICKUP-12773. Caminho direto: Oportunidades ESG sem Lead de origem, fora do denominador de Leads. Período pela criação da Oportunidade; dias corridos (São Paulo). Oportunidade → matrícula.</description>
+    <description>Caminho direto: Oportunidades ESG sem Lead de origem, fora do denominador de Leads. Período pela criação da Oportunidade; dias corridos (São Paulo). Oportunidade → matrícula.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -107,6 +107,7 @@
             <operator>equals</operator>
             <value>0</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
@@ -115,6 +116,14 @@
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>ESG — Direto: Oportunidade → Matrícula</name>
+    <params>
+        <name>open</name>
+        <value>all</value>
+    </params>
+    <params>
+        <name>probability</name>
+        <value>&gt;0</value>
+    </params>
     <params>
         <name>co</name>
         <value>1</value>

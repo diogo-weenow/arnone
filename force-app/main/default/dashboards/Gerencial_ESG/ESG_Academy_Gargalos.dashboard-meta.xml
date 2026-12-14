@@ -399,8 +399,9 @@
         <rowHeight>60</rowHeight>
     </dashboardGridLayout>
     <dashboardType>SpecifiedUser</dashboardType>
-    <description>CLICKUP-12773: onde o funil trava. Linha 1: 4 transições do Lead (origem, avançaram, taxa, dias médios em São Paulo). Linha 2: caminho direto. Período: criação do Lead (1–4) e da Oportunidade (direto).</description>
+    <description>Onde o funil trava: 4 passagens do Lead até o Ganho (quantos avançaram, taxa e dias médios) e o caminho da compra direta. Período: criação do Lead (1 a 4) e da Oportunidade (direto).</description>
     <isGridLayout>true</isGridLayout>
+    <owner>omar.faruk@weenow.devarnone</owner>
     <runningUser>l.leme@grupoarnone.com</runningUser>
     <textColor>#000000</textColor>
     <title>ESG Academy — Gargalos</title>

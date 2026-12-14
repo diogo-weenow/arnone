@@ -174,8 +174,9 @@
         <rowHeight>60</rowHeight>
     </dashboardGridLayout>
     <dashboardType>SpecifiedUser</dashboardType>
-    <description>CLICKUP-12772 (US-52) e 12781 (US-61): captação (Leads × SQL por origem) e atendimento dos SQLs (1º contato, redistribuições por prazo, conversão por vendedor). Filtro Período na data de cada relatório.</description>
+    <description>Captação (Leads × SQL por origem) e atendimento dos SQLs (tempo até o 1º contato, redistribuições por prazo e conversão por vendedor). Filtro Período: data de cada relatório.</description>
     <isGridLayout>true</isGridLayout>
+    <owner>omar.faruk@weenow.devarnone</owner>
     <runningUser>l.leme@grupoarnone.com</runningUser>
     <textColor>#000000</textColor>
     <title>ESG Academy — Captação e Atendimento</title>

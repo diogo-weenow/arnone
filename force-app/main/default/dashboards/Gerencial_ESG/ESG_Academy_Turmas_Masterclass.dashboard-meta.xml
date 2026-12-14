@@ -337,6 +337,7 @@
                 <legendPosition>Bottom</legendPosition>
                 <report>Gerencial_ESG/ESG_Masterclass_Matriculas</report>
                 <showPercentage>false</showPercentage>
+                <showPicturesOnCharts>false</showPicturesOnCharts>
                 <showValues>true</showValues>
                 <sortBy>RowLabelAscending</sortBy>
                 <sortLegendValues>false</sortLegendValues>
@@ -350,8 +351,9 @@
         <rowHeight>60</rowHeight>
     </dashboardGridLayout>
     <dashboardType>SpecifiedUser</dashboardType>
-    <description>CLICKUP-12774/12779/12775 — quórum das turmas, turmas não confirmadas (indicadores e detalhe) e resultado por Masterclass. Período mapeado por componente: início da turma, data de fechamento da Oportunidade e data de início da campanha.</description>
+    <description>Quórum das turmas abertas, turmas não confirmadas e resultado por Masterclass. Período: início da turma no quórum; data da matrícula em reprogramações, devoluções, transferidas e turmas não confirmadas; início da campanha na Masterclass.</description>
     <isGridLayout>true</isGridLayout>
+    <owner>omar.faruk@weenow.devarnone</owner>
     <runningUser>l.leme@grupoarnone.com</runningUser>
     <textColor>#000000</textColor>
     <title>ESG Academy — Turmas e Masterclass</title>

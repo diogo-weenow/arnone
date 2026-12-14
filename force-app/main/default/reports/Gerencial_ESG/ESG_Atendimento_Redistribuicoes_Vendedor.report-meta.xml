@@ -31,7 +31,7 @@
     <columns>
         <field>FK_LEAD_OWNER_NAME</field>
     </columns>
-    <description>CLICKUP-12781 (US-61): ciclos de atendimento com Situação = Prazo vencido, pelo dono do ciclo (quem perdeu o SQL). Cada ciclo vencido conta uma vez, mesmo indo para a fila. Período pelo prazo.</description>
+    <description>Ciclos de atendimento com Situação = Prazo vencido, pelo dono do ciclo (quem perdeu o SQL). Cada ciclo vencido conta uma vez, mesmo indo para a fila. Período pelo prazo do 1º contato.</description>
     <filter>
         <criteriaItems>
             <column>FK_LEAD_RECORDTYPE</column>
@@ -54,6 +54,7 @@
             <operator>notEqual</operator>
             <value></value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

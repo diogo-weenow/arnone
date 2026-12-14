@@ -59,7 +59,7 @@
         <label>Convertido</label>
         <scale>0</scale>
     </customDetailFormulas>
-    <description>CLICKUP-12781 (US-61): Leads ESG que chegaram a SQL, pelo dono do Lead (N32). Convertido = status Convertido (único status de conversão da ESG). Taxa = convertidos / SQLs. Período pela entrada em SQL.</description>
+    <description>Leads ESG que chegaram a SQL, pelo dono do Lead. Convertido = status Convertido (único status de conversão da ESG). Taxa = convertidos / SQLs. Período pela data de entrada em SQL.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -82,6 +82,7 @@
             <operator>notEqual</operator>
             <value></value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

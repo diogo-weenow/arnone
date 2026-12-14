@@ -47,7 +47,7 @@
         <aggregateTypes>Sum</aggregateTypes>
         <field>AMOUNT</field>
     </columns>
-    <description>CLICKUP-12776/12777/12778/12780: US-60: receita vendida (IsWon, Amount) por mês da data de fechamento × curso. Período pela data de fechamento.</description>
+    <description>Receita vendida (ganhas, campo Valor) por mês da data de fechamento × curso. Período pela data de fechamento.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -61,8 +61,9 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>True</value>
+            <value>1</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Matrix</format>
     <groupingsAcross>
@@ -76,6 +77,14 @@
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>ESG — Receita por curso (mês do ganho)</name>
+    <params>
+        <name>open</name>
+        <value>all</value>
+    </params>
+    <params>
+        <name>probability</name>
+        <value>&gt;0</value>
+    </params>
     <params>
         <name>co</name>
         <value>1</value>

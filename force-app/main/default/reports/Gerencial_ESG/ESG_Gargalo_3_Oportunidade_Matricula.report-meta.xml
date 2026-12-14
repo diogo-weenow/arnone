@@ -92,12 +92,12 @@
     <customDetailFormulas>
         <calculatedFormula>IF(ISBLANK(Opportunity.ESG_Dias_Ate_Matricula__c), 0, 1)</calculatedFormula>
         <dataType>Double</dataType>
-        <developerName>TEMTEMPO</developerName>
         <description>1 quando a duração está preenchida: denominador do tempo médio (a média do relatório conta vazio como zero).</description>
+        <developerName>TEMTEMPO</developerName>
         <label>Tem duração</label>
         <scale>0</scale>
     </customDetailFormulas>
-    <description>CLICKUP-12773. Coorte de Leads ESG pela criação do Lead; conta Lead, não vaga; dias corridos (calendário de São Paulo). Transição 3: Lead convertido → Oportunidade com data da matrícula.</description>
+    <description>Coorte de Leads ESG pela criação do Lead; conta Lead, não vaga; dias corridos (calendário de São Paulo). Passagem 3: Lead convertido → Oportunidade com data da matrícula.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -113,6 +113,7 @@
             <operator>equals</operator>
             <value>1</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

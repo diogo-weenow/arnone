@@ -89,12 +89,12 @@
     <customDetailFormulas>
         <calculatedFormula>IF(ISBLANK(Lead.ESG_Dias_Ate_SQL__c), 0, 1)</calculatedFormula>
         <dataType>Double</dataType>
-        <developerName>TEMTEMPO</developerName>
         <description>1 quando a duração está preenchida: denominador do tempo médio (a média do relatório conta vazio como zero).</description>
+        <developerName>TEMTEMPO</developerName>
         <label>Tem duração</label>
         <scale>0</scale>
     </customDetailFormulas>
-    <description>CLICKUP-12773. Coorte de Leads ESG pela criação do Lead; conta Lead, não vaga; dias corridos (calendário de São Paulo). Transição 1: Leads da coorte → SQL (ESG_Passou_SQL__c).</description>
+    <description>Coorte de Leads ESG pela criação do Lead; conta Lead, não vaga; dias corridos (calendário de São Paulo). Passagem 1: Leads da coorte → SQL (Passou por SQL).</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -103,6 +103,7 @@
             <operator>equals</operator>
             <value>Lead.ESG</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

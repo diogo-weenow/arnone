@@ -56,7 +56,7 @@
     <columns>
         <field>Lead.ESG_Observacao_Desqualificacao__c</field>
     </columns>
-    <description>CLICKUP-12776/12777/12778/12780: US-60: Leads ESG desqualificados por motivo. Período pela data da desqualificação. Não soma com os motivos de perda de Opp.</description>
+    <description>Leads ESG desqualificados por motivo. Período pela data da desqualificação. Não soma com os motivos de perda da Oportunidade.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -72,6 +72,7 @@
             <operator>equals</operator>
             <value>Desqualificado</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

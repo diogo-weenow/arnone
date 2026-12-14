@@ -15,7 +15,7 @@
     <columns>
         <field>Opportunity$ESG_Situacao_Reprogramacao__c</field>
     </columns>
-    <description>CLICKUP-12779: matrículas com situação da reprogramação Pendente (indicador).</description>
+    <description>Matrículas com situação da reprogramação Pendente (indicador). Período pela data da matrícula.</description>
     <filter>
         <criteriaItems>
             <column>Opportunity$ESG_Situacao_Reprogramacao__c</column>
@@ -31,6 +31,7 @@
             <operator>equals</operator>
             <value>Opportunity.ESG</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>

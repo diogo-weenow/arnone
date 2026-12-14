@@ -57,7 +57,7 @@
         <aggregateTypes>Sum</aggregateTypes>
         <field>Opportunity.ESG_Quantidade_Vagas__c</field>
     </columns>
-    <description>CLICKUP-12776 (US-56): vendas ganhas por canal/assistida × PF/PJ. Matrículas = quantidade; vagas = soma de Quantidade de vagas; receita = Amount. Assistida no site = E-commerce, 1 Opp. Período: fechamento.</description>
+    <description>Vendas ganhas por canal e venda assistida × PF/PJ. Matrículas = quantidade; vagas = soma de Quantidade de vagas; receita = Valor. Assistida no site = E-commerce, 1 Oportunidade. Período pela data de fechamento.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -71,8 +71,9 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>True</value>
+            <value>1</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Matrix</format>
     <groupingsAcross>
@@ -91,6 +92,14 @@
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>ESG — Vendas por canal e tipo de cliente</name>
+    <params>
+        <name>open</name>
+        <value>all</value>
+    </params>
+    <params>
+        <name>probability</name>
+        <value>&gt;0</value>
+    </params>
     <params>
         <name>co</name>
         <value>1</value>

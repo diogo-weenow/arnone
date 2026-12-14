@@ -26,7 +26,7 @@
     <columns>
         <field>CLOSE_DATE</field>
     </columns>
-    <description>CLICKUP-12778 (US-58): PJ ganhas com valor em aberto &gt; 0 (Ganho, pagamento não Pago/Estornado). Não é saldo contábil. Por empresa, ordem: valor em aberto. Período: fechamento, sem limite.</description>
+    <description>Empresas (PJ) ganhas com valor em aberto maior que zero (Ganho, pagamento não Pago nem Estornado). Não é saldo contábil. Por empresa, ordem: valor em aberto. Período pela data de fechamento, sem limite.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -49,6 +49,7 @@
             <operator>greaterThan</operator>
             <value>0</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
@@ -60,6 +61,14 @@
         <sortType>Aggregate</sortType>
     </groupingsDown>
     <name>ESG — Empresas (PJ) a receber</name>
+    <params>
+        <name>open</name>
+        <value>all</value>
+    </params>
+    <params>
+        <name>probability</name>
+        <value>&gt;0</value>
+    </params>
     <params>
         <name>co</name>
         <value>1</value>

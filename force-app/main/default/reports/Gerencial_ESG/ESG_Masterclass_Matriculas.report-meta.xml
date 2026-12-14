@@ -12,7 +12,7 @@
     <columns>
         <field>Opportunity.ESG_Data_Matricula__c</field>
     </columns>
-    <description>CLICKUP-12775 (US-55): matrículas ESG (Data da matrícula preenchida) por edição de Masterclass, pela Campanha principal da Oportunidade (CampaignId). Nenhuma matrícula conta em duas edições.</description>
+    <description>Matrículas ESG (Data da matrícula preenchida) por edição de Masterclass, pela campanha principal da Oportunidade. Nenhuma matrícula conta em duas edições.</description>
     <filter>
         <criteriaItems>
             <column>CAMPAIGN_TYPE</column>
@@ -35,6 +35,7 @@
             <operator>notEqual</operator>
             <value></value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
@@ -43,6 +44,14 @@
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>ESG — Masterclass: matrículas</name>
+    <params>
+        <name>open</name>
+        <value>all</value>
+    </params>
+    <params>
+        <name>probability</name>
+        <value>&gt;0</value>
+    </params>
     <params>
         <name>co</name>
         <value>1</value>
