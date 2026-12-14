@@ -478,16 +478,17 @@ private class SCOFunilLeadTest {
   }
 
   // T9. Isolamento: Lead RT SOL com Executivo trocado/apagado por usuário sem Diretoria_SCO não é bloqueado.
-  // Roda como o usuário do teste (sem papel Diretoria_SCO); no RT SCO a mesma troca seria recusada.
+  // Roda com System.runAs de um usuário criado no teste, sem papel (portanto sem Diretoria_SCO), para não
+  // depender do papel de quem executa a suíte. No RT SCO a mesma troca seria recusada.
   @IsTest
   static void t9LeadSolTrocaExecutivoSemErro() {
-    User eu = [SELECT UserRole.DeveloperName FROM User WHERE Id = :UserInfo.getUserId()];
+    List<User> us = usuarios(3);
+    User semDiretoria = [SELECT Id, UserRole.DeveloperName FROM User WHERE Id = :us[0].Id];
     Assert.areNotEqual(
       'Diretoria_SCO',
-      eu.UserRole?.DeveloperName,
+      semDiretoria.UserRole?.DeveloperName,
       'Pré-condição: o usuário do teste não pode ter o papel Diretoria_SCO.'
     );
-    List<User> execs = usuarios(2);
     Lead l = new Lead(
       RecordTypeId = rt('SOL'),
       LastName = 'Lead 12117 T9',
@@ -495,12 +496,17 @@ private class SCOFunilLeadTest {
       LeadSource = 'Lista_Outbound',
       CNPJ__c = '11222333000181',
       Status = 'Novo',
-      SCO_Executivo_Responsavel__c = execs[0].Id
+      SCO_Executivo_Responsavel__c = us[1].Id,
+      OwnerId = semDiretoria.Id
     );
     insert l;
+    String erroTroca;
+    String erroApaga;
     Test.startTest();
-    String erroTroca = erroAoAtualizar(new Lead(Id = l.Id, SCO_Executivo_Responsavel__c = execs[1].Id));
-    String erroApaga = erroAoAtualizar(new Lead(Id = l.Id, SCO_Executivo_Responsavel__c = null));
+    System.runAs(semDiretoria) {
+      erroTroca = erroAoAtualizar(new Lead(Id = l.Id, SCO_Executivo_Responsavel__c = us[2].Id));
+      erroApaga = erroAoAtualizar(new Lead(Id = l.Id, SCO_Executivo_Responsavel__c = null));
+    }
     Test.stopTest();
     Assert.isNull(erroTroca, 'A VR SCO não pode disparar no RT SOL (troca). Obtido: ' + erroTroca);
     Assert.isNull(erroApaga, 'A VR SCO não pode disparar no RT SOL (apagar). Obtido: ' + erroApaga);
