@@ -1,6 +1,9 @@
 /**
  * Importação de leads — funções puras de documento (CNPJ e CPF) usadas pelo
  * controller, pelo batch e pelo backfill. Substitui o SOLEnriquecimentoUtil.
+ * (CLICKUP-12716) Chave EMAIL da planilha ESG: e-mail sem espaços nas pontas e
+ * em minúsculas; inválido quando vazio, fora do formato ou com mais de 80
+ * caracteres.
  *
  * Sem SOQL, sem DML, sem estado.
  *
@@ -18,6 +21,11 @@
 public with sharing class ImportacaoLeadsDocumento {
   public static final String CHAVE_CNPJ = 'CNPJ';
   public static final String CHAVE_CPF = 'CPF';
+  /** CLICKUP-12716: chave da planilha ESG (e-mail; a unificação é do ESGDeduplicacaoLeadService). */
+  public static final String CHAVE_EMAIL = 'EMAIL';
+
+  /** Tamanho máximo do e-mail aceito como chave (campo Lead.Email). */
+  public static final Integer EMAIL_MAX = 80;
 
   public static final String MOTIVO_NOTACAO = 'NOTACAO_CIENTIFICA';
   public static final String MOTIVO_DV = 'DV_INVALIDO';
@@ -29,6 +37,9 @@ public with sharing class ImportacaoLeadsDocumento {
   );
   private static final Pattern CNPJ_FORMATO = Pattern.compile(
     '^[0-9A-Z]{12}[0-9]{2}$'
+  );
+  private static final Pattern EMAIL_FORMATO = Pattern.compile(
+    '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'
   );
 
   // ================================================================== CNPJ
@@ -172,8 +183,18 @@ public with sharing class ImportacaoLeadsDocumento {
       NOTACAO_CIENTIFICA.matcher(valor.trim()).matches();
   }
 
-  /** Normaliza conforme o tipo de chave do perfil (CNPJ ou CPF). */
+  // ================================================================== E-mail
+
+  /** E-mail sem espaços nas pontas e em minúsculas (CLICKUP-12716). */
+  public static String normalizarEmail(String bruto) {
+    return String.isBlank(bruto) ? '' : bruto.trim().toLowerCase();
+  }
+
+  /** Normaliza conforme o tipo de chave do perfil (CNPJ, CPF ou EMAIL). */
   public static String normalizar(String bruto, String tipoChave) {
+    if (tipoChave == CHAVE_EMAIL) {
+      return normalizarEmail(bruto);
+    }
     return tipoChave == CHAVE_CPF ? normalizarCpf(bruto) : normalizarCnpj(bruto);
   }
 
@@ -184,6 +205,13 @@ public with sharing class ImportacaoLeadsDocumento {
   public static String motivoInvalido(String original, String tipoChave) {
     if (String.isBlank(original)) {
       return MOTIVO_AUSENTE;
+    }
+    if (tipoChave == CHAVE_EMAIL) {
+      String email = normalizarEmail(original);
+      return (email.length() > EMAIL_MAX ||
+        !EMAIL_FORMATO.matcher(email).matches())
+        ? MOTIVO_TAMANHO
+        : null;
     }
     if (ehNotacaoCientifica(original)) {
       return MOTIVO_NOTACAO;

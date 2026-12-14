@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Conversao_Exige_Oportunidade</fullName>
+    <active>true</active>
+    <description>CLICKUP-12728 (US-18, B11a, RC-09). A conversão sem Oportunidade ("Não criar oportunidade") é recusada.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;ESG&apos;,
+  IsConverted,
+  ISBLANK(ConvertedOpportunityId)
+)</errorConditionFormula>
+    <errorMessage>A conversão de um interessado da ESG Academy precisa criar a Oportunidade.</errorMessage>
+</ValidationRule>

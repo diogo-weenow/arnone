@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Ganho_Exige_Matricula</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12764): na entrada em Ganho, a matrícula precisa estar registrada (data da matrícula e tipo de cliente preenchidos).</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, ISPICKVAL(StageName, &quot;Ganho&quot;), OR(ISNEW(), ISCHANGED(StageName)), OR(ISBLANK(ESG_Data_Matricula__c), ISBLANK(TEXT(ESG_Tipo_Cliente__c))))</errorConditionFormula>
+    <errorMessage>Registre a matrícula antes do Ganho: passe pela etapa Paga (pessoa física) ou Matrícula Realizada (empresa).</errorMessage>
+</ValidationRule>

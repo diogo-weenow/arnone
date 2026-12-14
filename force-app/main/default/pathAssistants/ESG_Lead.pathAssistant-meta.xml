@@ -32,7 +32,8 @@
         <fieldNames>ESG_Sinal_Intencao__c</fieldNames>
         <fieldNames>ESG_Sinal_Intencao_Detalhe__c</fieldNames>
         <fieldNames>Rating</fieldNames>
-        <info>&lt;p&gt;Para qualificar (SQL), informe o &lt;b&gt;curso do catálogo&lt;/b&gt; e o &lt;b&gt;sinal de intenção de compra&lt;/b&gt;. Com o sinal &lt;b&gt;Outro&lt;/b&gt;, descreva no detalhe.&lt;/p&gt;&lt;p&gt;Nesta fase a ação Converter fica disponível.&lt;/p&gt;</info>
+        <fieldNames>ESG_Tipo_Cliente__c</fieldNames>
+        <info>&lt;p&gt;Faça o 1º contato dentro do &lt;b&gt;Prazo do 1º contato&lt;/b&gt; (1 dia útil após a atribuição) e registre pela ação &lt;b&gt;Registrar 1º contato&lt;/b&gt; (menu ▼ no topo da página). Sem contato no prazo, o Lead passa para o próximo vendedor do rodízio.&lt;/p&gt;&lt;p&gt;Quando o cliente quiser seguir, use o botão &lt;b&gt;Converter&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Nesta fase, não clique em &lt;b&gt;Marcar Status como concluído(a)&lt;/b&gt;: ele leva a Desqualificado. Para desistir, clique na etapa Desqualificado do caminho, depois em “Marcar como Status atual”, e informe o motivo.&lt;/p&gt;</info>
         <picklistValueName>Qualificado_SQL</picklistValueName>
     </pathAssistantSteps>
     <recordTypeName>ESG</recordTypeName>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Chama o ESGDistribuicaoSQLService.redistribuir (modo sistema): revalida o ciclo e o Lead sob lock e redistribui o SQL sem 1º contato ao próximo vendedor do rodízio, ou encerra o ciclo.</description>
+        <name>Redistribuir_SQL_Vencido</name>
+        <label>Redistribuir SQL vencido</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>ESGRedistribuicaoSQLInvocable</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>eventoIds</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>ESGRedistribuicaoSQLInvocable</nameSegment>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>CLICKUP-12727 (US-17, B15a). ESG Academy: cada ciclo de atendimento Em_Atendimento com prazo agenda o caminho "No prazo" para o próprio ESG_Prazo__c. No prazo, o Apex revalida e redistribui o SQL sem 1º contato. Entrada "somente quando o registro passa a atender": o ciclo encerrado cancela o agendamento; prazo alterado reagenda. Caminho imediato vazio. Nenhum caminho agendado em Lead (não trava a conversão).</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Evento_Jornada_Prazo {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Evento_Jornada_Prazo</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>AND(ISPICKVAL({!$Record.ESG_Situacao__c}, &apos;Em_Atendimento&apos;), NOT(ISBLANK({!$Record.ESG_Prazo__c})))</filterFormula>
+        <object>ESG_Evento_Jornada__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>No_Prazo</name>
+            <connector>
+                <targetReference>Redistribuir_SQL_Vencido</targetReference>
+            </connector>
+            <label>No prazo</label>
+            <offsetNumber>0</offsetNumber>
+            <offsetUnit>Minutes</offsetUnit>
+            <recordField>ESG_Prazo__c</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

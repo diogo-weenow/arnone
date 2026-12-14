@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Tipo_Cliente__c</fullName>
+    <description>ESG Academy: indica se a venda é para pessoa física (PF) ou pessoa jurídica (PJ). Define o caminho da espera da turma (PF paga / PJ matriculada). CLICKUP-12730.</description>
+    <inlineHelpText>Escolha Pessoa física (PF) para inscrição individual ou Pessoa jurídica (PJ) para matrícula feita por empresa.</inlineHelpText>
+    <label>Tipo de cliente</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>PF</fullName>
+                <default>false</default>
+                <label>Pessoa física (PF)</label>
+            </value>
+            <value>
+                <fullName>PJ</fullName>
+                <default>false</default>
+                <label>Pessoa jurídica (PJ)</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

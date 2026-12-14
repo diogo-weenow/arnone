@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <name>ESG_Situacao_NF__c</name>
+    <picklistValues>
+        <masterLabel>Emitida</masterLabel>
+        <translation>Issued</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Pendente</masterLabel>
+        <translation>Pending</translation>
+    </picklistValues>
+</CustomFieldTranslation>

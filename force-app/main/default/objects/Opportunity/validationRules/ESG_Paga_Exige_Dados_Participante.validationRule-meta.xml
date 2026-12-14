@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Paga_Exige_Dados_Participante</fullName>
+    <active>true</active>
+    <description>US-27 (B7 a): para entrar em Paga — Aguardando Turma, ou trocar o participante estando nela, o participante precisa ter nome, sobrenome, CPF, e-mail e celular no Contato (sobrenome é obrigatório no Contato). CLICKUP-12737 / CLICKUP-12736.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, ISPICKVAL(StageName, &quot;Paga — Aguardando Turma&quot;), OR(ISNEW(), ISCHANGED(StageName), ISCHANGED(ESG_Participante__c)), OR(ISBLANK(ESG_Participante__c), ISBLANK(ESG_Participante__r.FirstName), ISBLANK(ESG_Participante__r.CPF__c), ISBLANK(ESG_Participante__r.Email), ISBLANK(ESG_Participante__r.MobilePhone)))</errorConditionFormula>
+    <errorDisplayField>ESG_Participante__c</errorDisplayField>
+    <errorMessage>Para registrar a venda como paga, informe o participante e complete no cadastro dele nome, sobrenome, CPF, e-mail e celular.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Reprog_Sai_Transferencia_Ou_Perda</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12766): a saída da Reprogramação pendente é só por transferência (o flow soma a contagem) ou por Perdido.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  NOT(ISNEW()),
+  ISCHANGED(StageName),
+  ISPICKVAL(PRIORVALUE(StageName), &quot;Reprogramação Pendente&quot;),
+  NOT(ISPICKVAL(StageName, &quot;Perdido&quot;)),
+  NOT(ISCHANGED(ESG_Qtd_Transferencias__c))
+)</errorConditionFormula>
+    <errorMessage>Para sair da reprogramação, transfira para outra turma (opção Transferência) ou encerre como perdida.</errorMessage>
+</ValidationRule>

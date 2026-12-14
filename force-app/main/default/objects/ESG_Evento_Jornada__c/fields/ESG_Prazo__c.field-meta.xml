@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Prazo__c</fullName>
+    <description>CLICKUP-12724/12726. Prazo do primeiro contato neste ciclo (igual ao do Lead).</description>
+    <inlineHelpText>Até quando o vendedor deve fazer o primeiro contato neste ciclo.</inlineHelpText>
+    <label>Prazo do 1º contato</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

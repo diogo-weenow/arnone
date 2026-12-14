@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Turma_Trava_Apos_Decisao</fullName>
+    <active>true</active>
+    <description>CLICKUP-12760: depois de decidida, datas e justificativa ficam travadas.</description>
+    <errorConditionFormula>AND(NOT(ISNEW()), NOT(ISPICKVAL(PRIORVALUE(ESG_Status__c), &quot;Aberta&quot;)), OR(ISCHANGED(ESG_Data_Inicio__c), ISCHANGED(ESG_Data_Decisao__c), ISCHANGED(ESG_Justificativa_Excecao__c)))</errorConditionFormula>
+    <errorMessage>Depois da decisão, as datas e a justificativa da turma não mudam.</errorMessage>
+</ValidationRule>

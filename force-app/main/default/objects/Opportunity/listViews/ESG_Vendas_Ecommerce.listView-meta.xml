@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Vendas_Ecommerce</fullName>
+    <columns>OPPORTUNITY.NAME</columns>
+    <columns>ACCOUNT.NAME</columns>
+    <columns>ESG_Participante__c</columns>
+    <columns>ESG_Curso__c</columns>
+    <columns>ESG_Data_Compra__c</columns>
+    <columns>OPPORTUNITY.AMOUNT</columns>
+    <columns>ESG_Venda_Assistida__c</columns>
+    <columns>OPPORTUNITY.STAGE_NAME</columns>
+    <columns>CORE.USERS.FULL_NAME</columns>
+    <columns>OPPORTUNITY.CREATED_DATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>OPPORTUNITY.RECORDTYPE</field>
+        <operation>equals</operation>
+        <value>Opportunity.ESG</value>
+    </filters>
+    <filters>
+        <field>ESG_Canal_Venda__c</field>
+        <operation>equals</operation>
+        <value>E_commerce</value>
+    </filters>
+    <filters>
+        <field>OPPORTUNITY.CREATED_DATE</field>
+        <operation>equals</operation>
+        <value>LAST_N_DAYS:30</value>
+    </filters>
+    <label>ESG — Vendas do site</label>
+    <sharedTo>
+        <roleAndSubordinates>Diretoria_ESG</roleAndSubordinates>
+    </sharedTo>
+</ListView>

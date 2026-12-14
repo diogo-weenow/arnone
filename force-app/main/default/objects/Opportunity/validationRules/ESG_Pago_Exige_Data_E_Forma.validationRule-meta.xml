@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Pago_Exige_Data_E_Forma</fullName>
+    <active>true</active>
+    <description>US-30: situação Pago ou Estornado exige a data do pagamento e a forma de pagamento. CLICKUP-12740 / CLICKUP-12736.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, OR(ISPICKVAL(ESG_Situacao_Pagamento__c, &quot;Pago&quot;), ISPICKVAL(ESG_Situacao_Pagamento__c, &quot;Estornado&quot;)), OR(ISBLANK(ESG_Data_Pagamento__c), ISBLANK(TEXT(ESG_Forma_Pagamento__c))))</errorConditionFormula>
+    <errorDisplayField>ESG_Data_Pagamento__c</errorDisplayField>
+    <errorMessage>Para registrar o pagamento como Pago ou Estornado, informe a data do pagamento e a forma de pagamento.</errorMessage>
+</ValidationRule>

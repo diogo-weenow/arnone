@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-    <label>Instituto Global ESG — Planilha (CNPJ)</label>
+    <label>Instituto Global ESG — Planilha (e-mail)</label>
     <protected>false</protected>
     <values>
         <field>BU__c</field>
@@ -16,7 +16,7 @@
     </values>
     <values>
         <field>Chave_Casamento__c</field>
-        <value xsi:type="xsd:string">CNPJ</value>
+        <value xsi:type="xsd:string">EMAIL</value>
     </values>
     <values>
         <field>Layout_Arquivo__c</field>
@@ -36,15 +36,15 @@
     </values>
     <values>
         <field>Coluna_Chave__c</field>
-        <value xsi:type="xsd:string">CNPJ</value>
+        <value xsi:type="xsd:string">E-mail</value>
     </values>
     <values>
         <field>Coluna_Company__c</field>
-        <value xsi:type="xsd:string">Razão Social</value>
+        <value xsi:type="xsd:string">Empresa</value>
     </values>
     <values>
         <field>Coluna_LastName__c</field>
-        <value xsi:type="xsd:string">Razão Social</value>
+        <value xsi:type="xsd:string">Sobrenome</value>
     </values>
     <values>
         <field>Max_Linhas__c</field>
@@ -56,10 +56,14 @@
     </values>
     <values>
         <field>Ativo__c</field>
-        <value xsi:type="xsd:boolean">false</value>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
         <field>Descricao__c</field>
-        <value xsi:nil="true"/>
+        <value xsi:type="xsd:string">Planilha de interessados da ESG Academy. Linha sem e-mail é rejeitada; duplicados com Lead existente (mesmo e-mail + curso) são unificados automaticamente após a criação.</value>
+    </values>
+    <values>
+        <field>Origem_Padrao__c</field>
+        <value xsi:type="xsd:string">Lista_Outbound</value>
     </values>
 </CustomMetadata>

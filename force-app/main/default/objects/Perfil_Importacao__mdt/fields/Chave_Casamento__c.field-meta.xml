@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Chave_Casamento__c</fullName>
-    <description>Documento usado para casar a linha do arquivo com o lead. CNPJ: Lead.CNPJ_Normalizado__c. CPF: Lead.CPF__c, buscando os formatos com e sem máscara.</description>
+    <description>Documento usado para casar a linha do arquivo com o lead. CNPJ: Lead.CNPJ_Normalizado__c. CPF: Lead.CPF__c, buscando os formatos com e sem máscara. EMAIL: e-mail em minúsculas sem espaços; não casa com leads existentes; a unificação é feita pelo ESGDeduplicacaoLeadService.</description>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Chave de casamento</label>
@@ -19,6 +19,11 @@
                 <fullName>CPF</fullName>
                 <default>false</default>
                 <label>CPF</label>
+            </value>
+            <value>
+                <fullName>EMAIL</fullName>
+                <default>false</default>
+                <label>E-mail + curso</label>
             </value>
         </valueSetDefinition>
     </valueSet>

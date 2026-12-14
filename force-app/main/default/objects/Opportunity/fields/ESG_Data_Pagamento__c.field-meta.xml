@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Data_Pagamento__c</fullName>
+    <description>ESG Academy (US-30): data do recebimento do pagamento, informada pela vendedora. Só existe com a situação Pago ou Estornado e não pode ser futura (VRs ESG_Pago_Exige_Data_E_Forma e ESG_Data_Pagamento_Coerente). CLICKUP-12740 / CLICKUP-12736.</description>
+    <inlineHelpText>Data em que o pagamento foi recebido.</inlineHelpText>
+    <label>Data do pagamento</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

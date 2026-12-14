@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!-- CLICKUP-12772 / 12781 — ESG Academy R1: relatórios de captação e atendimento -->
+    <types>
+        <members>Gerencial_ESG/ESG_Academy_Captacao_Atendimento</members>
+        <name>Dashboard</name>
+    </types>
+    <types>
+        <members>Gerencial_ESG/ESG_Atendimento_Conversao_Vendedor</members>
+        <members>Gerencial_ESG/ESG_Atendimento_Redistribuicoes_Vendedor</members>
+        <members>Gerencial_ESG/ESG_Atendimento_Tempo_Primeiro_Contato</members>
+        <members>Gerencial_ESG/ESG_Funil_Origem</members>
+        <name>Report</name>
+    </types>
+    <version>67.0</version>
+</Package>

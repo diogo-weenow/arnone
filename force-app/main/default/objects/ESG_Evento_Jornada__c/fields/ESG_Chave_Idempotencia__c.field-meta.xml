@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Chave_Idempotencia__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>CLICKUP-12724/12726. Chave técnica de idempotência: Id de 18 do Lead + "|" + ESG_Data_Atribuicao__c.getTime(). Impede dois eventos para a mesma atribuição.</description>
+    <externalId>true</externalId>
+    <inlineHelpText>Uso técnico; impede eventos duplicados.</inlineHelpText>
+    <label>Chave de idempotência</label>
+    <length>60</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

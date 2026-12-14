@@ -519,6 +519,23 @@ private class SCOConversaoLeadTest {
         NumberOfEmployees = 40
       )
     );
+    // Massa L4 (CLICKUP-12728, ESG): converter Lead ESG exige SQL com curso (com preço no
+    // Catálogo Instituto Global ESG), sinal e tipo. A distribuição da L3 troca o dono ao
+    // entrar em SQL; o dono original volta antes da conversão.
+    Product2 cursoEsg = new Product2(Name = 'T12122 Curso ESG', ProductCode = 'T12122-ESG', Unidade__c = 'ESG', IsActive = true);
+    insert as system cursoEsg;
+    Pricebook2 catalogoEsg = new Pricebook2(Name = 'Catálogo Instituto Global ESG', IsActive = true);
+    insert as system catalogoEsg;
+    insert as system new PricebookEntry(Pricebook2Id = Test.getStandardPricebookId(), Product2Id = cursoEsg.Id, UnitPrice = 1000, IsActive = true);
+    insert as system new PricebookEntry(Pricebook2Id = catalogoEsg.Id, Product2Id = cursoEsg.Id, UnitPrice = 1000, IsActive = true);
+    update as system new Lead(
+      Id = l.Id,
+      Status = 'Qualificado_SQL',
+      ESG_Curso_Interesse__c = cursoEsg.Id,
+      ESG_Sinal_Intencao__c = 'Pediu_Especialista',
+      ESG_Tipo_Cliente__c = 'PJ'
+    );
+    update as system new Lead(Id = l.Id, OwnerId = esg.Id);
 
     Test.startTest();
     Database.LeadConvert lc = conversao(l.Id, esg.Id, null);

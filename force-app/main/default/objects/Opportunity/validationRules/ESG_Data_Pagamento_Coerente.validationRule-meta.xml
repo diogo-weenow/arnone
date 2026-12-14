@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Data_Pagamento_Coerente</fullName>
+    <active>true</active>
+    <description>US-30: a data do pagamento só existe com Pago ou Estornado e não é futura. CLICKUP-12740 / CLICKUP-12736.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, NOT(ISBLANK(ESG_Data_Pagamento__c)), OR(ESG_Data_Pagamento__c &gt; TODAY(), AND(NOT(ISPICKVAL(ESG_Situacao_Pagamento__c, &quot;Pago&quot;)), NOT(ISPICKVAL(ESG_Situacao_Pagamento__c, &quot;Estornado&quot;)))))</errorConditionFormula>
+    <errorDisplayField>ESG_Data_Pagamento__c</errorDisplayField>
+    <errorMessage>A data do pagamento só é informada com a situação Pago ou Estornado e não pode ser futura.</errorMessage>
+</ValidationRule>

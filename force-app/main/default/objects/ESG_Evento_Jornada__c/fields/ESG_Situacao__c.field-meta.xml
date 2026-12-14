@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Situacao__c</fullName>
+    <description>CLICKUP-12724/12726. Situação do ciclo de atendimento. Esta fatia só grava Em atendimento; os demais valores são da L4.</description>
+    <inlineHelpText>Situação atual do ciclo de atendimento.</inlineHelpText>
+    <label>Situação</label>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Em_Atendimento</fullName>
+                <default>false</default>
+                <label>Em atendimento</label>
+            </value>
+            <value>
+                <fullName>Atendido</fullName>
+                <default>false</default>
+                <label>Atendido</label>
+            </value>
+            <value>
+                <fullName>Prazo_Vencido</fullName>
+                <default>false</default>
+                <label>Prazo vencido</label>
+            </value>
+            <value>
+                <fullName>Encerrado</fullName>
+                <default>false</default>
+                <label>Encerrado sem atendimento</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+</CustomField>

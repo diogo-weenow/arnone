@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <name>ESG_Tipo_Vaga__c</name>
+    <picklistValues>
+        <masterLabel>Cortesia</masterLabel>
+        <translation>Complimentary</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Regular</masterLabel>
+        <translation>Regular</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Reserva</masterLabel>
+        <translation>Reserved</translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Campanha vigente: copia o teto da campanha para a venda (retrato na data em que o desconto ou a campanha foram informados).</description>
+        <name>Aplicar_Teto</name>
+        <label>Aplicar o teto da campanha</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Teto_Campanha_Aplicado__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.ESG_Campanha_Desconto__r.ESG_Teto_Desconto__c</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Sem campanha ou campanha não vigente: a venda fica sem teto de campanha.</description>
+        <name>Limpar_Teto</name>
+        <label>Limpar o teto da campanha</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ESG_Teto_Campanha_Aplicado__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varTetoVazio</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>A campanha está preenchida e vigente hoje (ativa, início até hoje e fim a partir de hoje)?</description>
+        <name>Decidir_Campanha_Vigente</name>
+        <label>Campanha vigente?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Limpar_Teto</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não — sem teto</defaultConnectorLabel>
+        <rules>
+            <name>Campanha_Vigente</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.ESG_Campanha_Desconto__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Campanha_Desconto__r.IsActive</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Campanha_Desconto__r.StartDate</leftValueReference>
+                <operator>LessThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Flow.CurrentDate</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ESG_Campanha_Desconto__r.EndDate</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Flow.CurrentDate</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Aplicar_Teto</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12733. ESG Academy: retrato do teto da campanha de desconto na venda. Quando a Oportunidade ESG é criada ou o desconto (roll-up ESG_Desconto__c) ou a campanha de desconto mudam: campanha preenchida e vigente hoje -&gt; ESG_Teto_Campanha_Aplicado__c = teto da campanha; senão, vazio. Se a campanha vencer depois, a venda mantém o teto (o flow só roda quando desconto ou campanha mudam). BEFORE-SAVE, criação e atualização, triggerOrder 310, sem DML nem consulta (lê a campanha pela relação).</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Oportunidade_Teto_Campanha {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Oportunidade_Teto_Campanha</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decidir_Campanha_Vigente</targetReference>
+        </connector>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;ESG&apos;, OR(ISNEW(), ISCHANGED({!$Record.ESG_Desconto__c}), ISCHANGED({!$Record.ESG_Campanha_Desconto__c})))</filterFormula>
+        <object>Opportunity</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>310</triggerOrder>
+    <variables>
+        <description>Número vazio, para limpar o teto aplicado.</description>
+        <name>varTetoVazio</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>2</scale>
+    </variables>
+</Flow>

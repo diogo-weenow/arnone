@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Turma atual: entra na coleção com o carimbo do recálculo.</description>
+        <name>Atribuir_Turma_Atual</name>
+        <label>Incluir a turma atual</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vTurmaAtual.Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.ESG_Turma__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>vTurmaAtual.ESG_Vagas_Recalculadas_Em__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>vTurmas</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>vTurmaAtual</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Decidir_Turma_Anterior</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Transferência: a turma anterior também é tocada, para perder a venda.</description>
+        <name>Atribuir_Turma_Anterior</name>
+        <label>Incluir a turma anterior</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vTurmaAnterior.Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record__Prior.ESG_Turma__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>vTurmaAnterior.ESG_Vagas_Recalculadas_Em__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>vTurmas</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>vTurmaAnterior</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Tocar_Turmas</targetReference>
+        </connector>
+    </assignments>
+    <customErrors>
+        <description>Falha ao tocar a turma: a gravação da venda é desfeita com a causa, para não deixar o quórum desatualizado.</description>
+        <name>Erro_Tocar_Turma</name>
+        <label>Erro ao recalcular as vagas da turma</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Não foi possível recalcular as vagas da turma desta venda: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <description>Turma atual preenchida?</description>
+        <name>Decidir_Turma_Atual</name>
+        <label>Turma atual preenchida?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Decidir_Turma_Anterior</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Turma_Atual</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.ESG_Turma__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Turma_Atual</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Turma anterior preenchida e diferente da atual (transferência ou desvínculo)?</description>
+        <name>Decidir_Turma_Anterior</name>
+        <label>Turma anterior diferente?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Tocar_Turmas</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Turma_Anterior_Diferente</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.ESG_Turma__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.ESG_Turma__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record.ESG_Turma__c</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Atribuir_Turma_Anterior</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12757 (US-37). ESG Academy, AFTER-SAVE em Oportunidade ESG (criação e atualização, triggerOrder 330): toca a turma atual e, na transferência, a anterior (ESG_Vagas_Recalculadas_Em__c = agora), num único Update de coleção e sem Get. O before-save da turma (ESG_Turma_Antes_Salvar) recalcula as vagas válidas do zero. Entrada por fórmula: RT ESG com turma atual ou anterior.</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Oportunidade_Tocar_Turma {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Oportunidade_Tocar_Turma</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <description>Um único Update da coleção de turmas (atual e, se houver, anterior).</description>
+        <name>Tocar_Turmas</name>
+        <label>Tocar as turmas</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Erro_Tocar_Turma</targetReference>
+        </faultConnector>
+        <inputReference>vTurmas</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decidir_Turma_Atual</targetReference>
+        </connector>
+        <filterFormula>{!$Record.RecordType.DeveloperName} = &quot;ESG&quot; &amp;&amp; (NOT(ISBLANK({!$Record.ESG_Turma__c})) || NOT(ISBLANK({!$Record__Prior.ESG_Turma__c})))</filterFormula>
+        <object>Opportunity</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>330</triggerOrder>
+    <variables>
+        <description>Turmas a tocar.</description>
+        <name>vTurmas</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>ESG_Turma__c</objectType>
+    </variables>
+    <variables>
+        <description>Turma anterior (transferência).</description>
+        <name>vTurmaAnterior</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>ESG_Turma__c</objectType>
+    </variables>
+    <variables>
+        <description>Turma atual.</description>
+        <name>vTurmaAtual</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>ESG_Turma__c</objectType>
+    </variables>
+</Flow>

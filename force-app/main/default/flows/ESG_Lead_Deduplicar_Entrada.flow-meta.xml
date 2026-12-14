@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Enfileira o ESGDeduplicacaoLeadService (Queueable, modo sistema), que unifica o Lead novo no Lead ESG mais antigo com o mesmo e-mail e curso. Falha não interrompe: o serviço cria a Task "Unificar interessado duplicado — ESG Academy".</description>
+        <name>Unificar_Interessado_Duplicado</name>
+        <label>Unificar interessado duplicado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>ESGDeduplicacaoLeadInvocable</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>leadIds</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>ESGDeduplicacaoLeadInvocable</nameSegment>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>CLICKUP-12718 (US-08). BU ESG Academy: todo Lead ESG criado com e-mail, em qualquer canal (formulário, planilha, Driva, API, tela), passa pela unificação automática de interessado duplicado (chave e-mail + curso do catálogo; decisões 2 a 8 do handoff). Caminho imediato: a ação só enfileira um Queueable (um por transação), que roda depois do commit, com o Lead novo já gravado e vinculado à campanha pelo Lead_Vincular_Campanha_Por_UTM. Sem caminho assíncrono do Flow: entrevista pendente deixa o Lead &quot;in use by workflow&quot; e impede a conversão na mesma transação. A regra fica no Apex ESGDeduplicacaoLeadService.</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Lead_Deduplicar_Entrada {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Lead_Deduplicar_Entrada</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Unificar_Interessado_Duplicado</targetReference>
+        </connector>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;ESG&apos;, NOT({!$Record.IsConverted}), NOT(ISBLANK({!$Record.Email})))</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1200</triggerOrder>
+</Flow>

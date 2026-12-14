@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>CLICKUP-12757 / CLICKUP-12759. ESG Academy: todo dia às 05:00 (America/Sao_Paulo) recalcula as vagas válidas das turmas Abertas e Confirmadas, chamando o subflow ESG_Turma_Recalcular_Vagas. Cobre mudanças que não gravam a Oportunidade (ex.: desconto alterado só na linha de produto).</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Turma_Recalculo_Diario {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Turma_Recalculo_Diario</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Recalcular_Vagas</targetReference>
+        </connector>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>ESG_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Aberta</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>ESG_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Confirmada</stringValue>
+            </value>
+        </filters>
+        <object>ESG_Turma__c</object>
+        <schedule>
+            <frequency>Daily</frequency>
+            <startDate>2026-12-13</startDate>
+            <startTime>05:00:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <description>Recalcula as vagas válidas da turma.</description>
+        <name>Recalcular_Vagas</name>
+        <label>Recalcular as vagas da turma</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>ESG_Turma_Recalcular_Vagas</flowName>
+        <inputAssignments>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+</Flow>

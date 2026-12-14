@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Data_Conversao__c</fullName>
+    <description>ESG Academy (CLICKUP-12773): data e hora da conversão do Lead, gravada uma vez pelo flow ESG_Lead_BeforeSave_Marcos. Base de ESG_Dias_SQL_Ate_Conversao__c. Só leitura.</description>
+    <inlineHelpText>Preenchido automaticamente quando o interessado vira oportunidade.</inlineHelpText>
+    <label>Data da conversão</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

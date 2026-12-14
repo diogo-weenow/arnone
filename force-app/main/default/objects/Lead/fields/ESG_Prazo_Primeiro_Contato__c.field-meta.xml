@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Prazo_Primeiro_Contato__c</fullName>
+    <description>CLICKUP-12726 (US-16). Prazo do primeiro contato do vendedor com o SQL da ESG Academy: atribuição + 10 horas úteis (1 dia útil) do horário "ESG Academy - Horário Comercial". Vazio em contingência. Gravado só pelo ESGDistribuicaoSQLService.</description>
+    <inlineHelpText>Até quando o vendedor deve fazer o primeiro contato (1 dia útil após a atribuição).</inlineHelpText>
+    <label>Prazo do 1º contato</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

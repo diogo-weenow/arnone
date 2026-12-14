@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Troca_Turma_Exige_Transferencia</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12766): a partir da espera (Paga ou Matrícula Realizada), Reprogramação, Ganho ou Perdido, a turma só muda por transferência (N18). Em Negociação a troca é livre.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  NOT(ISNEW()),
+  ISCHANGED(ESG_Turma__c),
+  NOT(ISBLANK(PRIORVALUE(ESG_Turma__c))),
+  OR(
+    ISPICKVAL(PRIORVALUE(StageName), &quot;Paga — Aguardando Turma&quot;),
+    ISPICKVAL(PRIORVALUE(StageName), &quot;Matrícula Realizada — Aguardando Turma&quot;),
+    ISPICKVAL(PRIORVALUE(StageName), &quot;Reprogramação Pendente&quot;),
+    ISPICKVAL(PRIORVALUE(StageName), &quot;Ganho&quot;),
+    ISPICKVAL(PRIORVALUE(StageName), &quot;Perdido&quot;)
+  ),
+  NOT(ISCHANGED(ESG_Qtd_Transferencias__c))
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Turma__c</errorDisplayField>
+    <errorMessage>A turma só muda por transferência: com a turma não confirmada, mova para Reprogramação pendente e escolha Transferência.</errorMessage>
+</ValidationRule>

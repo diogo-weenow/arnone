@@ -36,4 +36,8 @@
         <masterLabel>Outros</masterLabel>
         <translation>Other</translation>
     </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Masterclass</masterLabel>
+        <translation>Masterclass</translation>
+    </valueTranslation>
 </StandardValueSetTranslation>

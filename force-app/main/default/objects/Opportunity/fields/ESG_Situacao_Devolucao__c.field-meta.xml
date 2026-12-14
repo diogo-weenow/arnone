@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Situacao_Devolucao__c</fullName>
+    <description>ESG Academy (CLICKUP-12768): situação da devolução ao cliente que escolheu Devolução. Realizada exige data, valor e comprovante (VR ESG_Devolucao_Realizada_Exige_Comprovante). O CRM não estorna.</description>
+    <inlineHelpText>Marque Realizada só depois da confirmação externa do pagamento devolvido.</inlineHelpText>
+    <label>Situação da devolução</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Solicitada</fullName>
+                <default>false</default>
+                <label>Solicitada</label>
+            </value>
+            <value>
+                <fullName>Realizada</fullName>
+                <default>false</default>
+                <label>Realizada</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

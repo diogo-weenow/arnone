@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Valor_Tabela_Linha__c</fullName>
+    <description>ESG Academy: valor de tabela da linha antes do desconto (preço de tabela x quantidade). Base do resumo Opportunity.ESG_Valor_Tabela__c (fallback: o resumo direto do Subtotal gera Internal Salesforce Error no recálculo). CLICKUP-12733.</description>
+    <externalId>false</externalId>
+    <formula>ListPrice * Quantity</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Preço de tabela vezes a quantidade, antes do desconto.</inlineHelpText>
+    <label>Valor de tabela da linha</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

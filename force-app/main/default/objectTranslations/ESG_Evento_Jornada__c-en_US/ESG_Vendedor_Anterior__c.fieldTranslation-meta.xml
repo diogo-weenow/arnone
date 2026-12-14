@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Previous rep when the SQL was redistributed by deadline.</help>
+    <label>Previous Sales Rep</label>
+    <name>ESG_Vendedor_Anterior__c</name>
+</CustomFieldTranslation>

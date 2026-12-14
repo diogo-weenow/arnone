@@ -72,7 +72,24 @@
         <wednesdayEndTime>17:00:00.000Z</wednesdayEndTime>
         <wednesdayStartTime>08:00:00.000Z</wednesdayStartTime>
     </businessHours>
+    <businessHours>
+        <active>true</active>
+        <default>false</default>
+        <fridayEndTime>17:00:00.000Z</fridayEndTime>
+        <fridayStartTime>08:00:00.000Z</fridayStartTime>
+        <mondayEndTime>18:00:00.000Z</mondayEndTime>
+        <mondayStartTime>08:00:00.000Z</mondayStartTime>
+        <name>ESG Academy - Horário Comercial</name>
+        <thursdayEndTime>18:00:00.000Z</thursdayEndTime>
+        <thursdayStartTime>08:00:00.000Z</thursdayStartTime>
+        <timeZoneId>America/Sao_Paulo</timeZoneId>
+        <tuesdayEndTime>18:00:00.000Z</tuesdayEndTime>
+        <tuesdayStartTime>08:00:00.000Z</tuesdayStartTime>
+        <wednesdayEndTime>18:00:00.000Z</wednesdayEndTime>
+        <wednesdayStartTime>08:00:00.000Z</wednesdayStartTime>
+    </businessHours>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>
@@ -83,6 +100,7 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>
@@ -93,6 +111,7 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>
@@ -104,12 +123,14 @@
     </holidays>
     <holidays>
         <activityDate>2027-05-27</activityDate>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado móvel; cadastrar a data de cada ano (CLICKUP-12115).</description>
         <isRecurring>false</isRecurring>
         <name>Corpus Christi 2027</name>
     </holidays>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>
@@ -120,6 +141,7 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>
@@ -130,6 +152,7 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>
@@ -140,6 +163,7 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>
@@ -150,6 +174,7 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>
@@ -160,6 +185,7 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>
@@ -170,6 +196,7 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>
@@ -181,12 +208,14 @@
     </holidays>
     <holidays>
         <activityDate>2027-03-26</activityDate>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado móvel; cadastrar a data de cada ano (CLICKUP-12115).</description>
         <isRecurring>false</isRecurring>
         <name>Sexta-feira Santa 2027</name>
     </holidays>
     <holidays>
+        <businessHours>ESG Academy - Horário Comercial</businessHours>
         <businessHours>S Company - Horário Comercial</businessHours>
         <description>Feriado recorrente anual (CLICKUP-12115).</description>
         <isRecurring>true</isRecurring>

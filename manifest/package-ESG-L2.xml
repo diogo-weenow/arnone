@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CLICKUP-12715/12716/12717/12718 — ESG Academy L2 (entradas e campanhas).
+  Lead.matchingRule e CustomObject Campaign entram só pelos filhos: deploy por
+  metadata-dir com os .object reduzidos aos campos do pacote (armadilha do CLAUDE.md).
+  Compartilhados (retrieve da org imediatamente antes do deploy, acrescentar só as
+  entradas L2): PS_ESG_Comercial, CustomApplication ESG, StandardValueSet CampaignType
+  e CampaignMemberStatus, MatchingRules Lead, Layout Campaign-Campaign Layout,
+  ImportacaoLeadsBatch/Controller/Documento, Perfil_Importacao__mdt.Chave_Casamento__c,
+  Importacao_Linha__c.Chave_Original__c e Chave_Normalizada__c.
+  BLOQUEADOS (G.1/G.2): a plataforma recusou ESG_Curso_Interesse__c (lookup Product2)
+  na matching rule; regra ESG de duplicidade fora até decisão do arquiteto.
+  Fora do pacote de propósito: Lead.Standard_Lead_Duplicate_Rule e
+  Lead.Standard_Rule_for_Leads_with_Duplicate_Contacts (passo manual do runbook).
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>ESGDeduplicacaoLeadInvocable</members>
+        <members>ESGDeduplicacaoLeadService</members>
+        <members>ESGEntradasCampanhasTest</members>
+        <members>ImportacaoLeadsBatch</members>
+        <members>ImportacaoLeadsBatchTest</members>
+        <members>ImportacaoLeadsController</members>
+        <members>ImportacaoLeadsControllerTest</members>
+        <members>ImportacaoLeadsDocumento</members>
+        <members>ImportacaoLeadsDocumentoTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>ESG</members>
+        <name>CustomApplication</name>
+    </types>
+    <types>
+        <members>Campaign.Unidade__c</members>
+        <members>Importacao_Linha__c.Chave_Normalizada__c</members>
+        <members>Importacao_Linha__c.Chave_Original__c</members>
+        <members>Perfil_Importacao__mdt.Chave_Casamento__c</members>
+        <members>Perfil_Importacao__mdt.Origem_Padrao__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Perfil_Importacao.ESG_Generico</members>
+        <members>Perfil_Importacao_Campo.ESG_Generico_Campanha</members>
+        <members>Perfil_Importacao_Campo.ESG_Generico_Curso</members>
+        <members>Perfil_Importacao_Campo.ESG_Generico_Nome</members>
+        <members>Perfil_Importacao_Campo.ESG_Generico_Origem</members>
+        <name>CustomMetadata</name>
+    </types>
+    <types>
+        <members>Campaign-en_US</members>
+        <name>CustomObjectTranslation</name>
+    </types>
+    <types>
+        <members>ESG_Campanha_Status_Membro</members>
+        <members>ESG_Lead_Deduplicar_Entrada</members>
+        <members>ESG_Lead_Resolver_Curso</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Campaign-Campaign Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>PS_ESG_Comercial</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>CampaignMemberStatus</members>
+        <members>CampaignType</members>
+        <name>StandardValueSet</name>
+    </types>
+    <types>
+        <members>CampaignMemberStatus-en_US</members>
+        <members>CampaignType-en_US</members>
+        <name>StandardValueSetTranslation</name>
+    </types>
+    <version>67.0</version>
+</Package>

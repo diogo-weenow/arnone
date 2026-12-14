@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>ESG Academy — Resultado do desconto</customNotifTypeName>
+    <description>ESG Academy: notificação no sino ao dono atual da Oportunidade com o resultado (aprovado ou rejeitado) da aprovação de desconto. Enviada pelo flow ESG_Oportunidade_Resultado_Desconto. CLICKUP-12786.</description>
+    <desktop>true</desktop>
+    <masterLabel>ESG Academy — Resultado do desconto</masterLabel>
+    <mobile>true</mobile>
+    <slack>false</slack>
+</CustomNotificationType>
