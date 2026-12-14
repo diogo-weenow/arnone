@@ -28,6 +28,11 @@
         <name>Flow</name>
     </types>
     <types>
+        <members>SCO_Lead_Agendar_Retomada</members>
+        <members>SCO_Lead_Criar_Tarefa_Retomada</members>
+        <name>FlowDefinition</name>
+    </types>
+    <types>
         <members>SCO_Lead</members>
         <name>PathAssistant</name>
     </types>
