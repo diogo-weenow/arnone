@@ -351,7 +351,7 @@
         <rowHeight>60</rowHeight>
     </dashboardGridLayout>
     <dashboardType>SpecifiedUser</dashboardType>
-    <description>Quórum das turmas abertas, turmas não confirmadas e resultado por Masterclass. Período: início da turma no quórum; data da matrícula em reprogramações, devoluções, transferidas e turmas não confirmadas; início da campanha na Masterclass.</description>
+    <description>Quórum das turmas abertas, turmas não confirmadas e resultado por Masterclass. Período: início da turma no quórum e nas turmas não confirmadas; data da matrícula em reprogramações, devoluções, transferidas e no detalhe; início da campanha.</description>
     <isGridLayout>true</isGridLayout>
     <owner>omar.faruk@weenow.devarnone</owner>
     <runningUser>l.leme@grupoarnone.com</runningUser>
