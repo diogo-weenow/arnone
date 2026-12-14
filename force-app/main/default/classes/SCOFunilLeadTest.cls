@@ -194,12 +194,13 @@ private class SCOFunilLeadTest {
     System.assertEquals(Date.today(), depois.SCO_Data_Reuniao_Realizada__c);
   }
 
-  // 5. Isolamento: ADV e ESG seguem no Captacao_Padrao; VRs e flow SCO não disparam.
+  // 5. Isolamento: ADV segue no Captacao_Padrao; VRs e flow SCO não disparam.
+  // (A ESG saiu do Captacao_Padrao no CLICKUP-12709 e tem o isolamento no ESGLeadBaseTest.)
   @IsTest
   static void outrasUnidadesNaoSaoAfetadas() {
     User u = usuarios(1)[0];
     List<Lead> leads = new List<Lead>();
-    for (String bu : new List<String>{ 'ADV', 'ESG' }) {
+    for (String bu : new List<String>{ 'ADV' }) {
       leads.add(
         new Lead(RecordTypeId = rt(bu), LastName = 'Lead ' + bu, Company = 'Empresa ' + bu, Status = 'Novo', OwnerId = u.Id)
       );
