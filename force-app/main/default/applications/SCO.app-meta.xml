@@ -10,7 +10,7 @@
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
-        <content>Account_Record_Page</content>
+        <content>Account_SCO</content>
         <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
@@ -18,7 +18,7 @@
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
-        <content>Account_Record_Page</content>
+        <content>Account_SCO</content>
         <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
