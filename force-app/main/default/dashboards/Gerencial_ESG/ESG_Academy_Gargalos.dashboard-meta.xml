@@ -401,7 +401,6 @@
     <dashboardType>SpecifiedUser</dashboardType>
     <description>Onde o funil trava: 4 passagens do Lead até o Ganho (quantos avançaram, taxa e dias médios) e o caminho da compra direta. Período: criação do Lead (1 a 4) e da Oportunidade (direto).</description>
     <isGridLayout>true</isGridLayout>
-    <owner>omar.faruk@weenow.devarnone</owner>
     <runningUser>l.leme@grupoarnone.com</runningUser>
     <textColor>#000000</textColor>
     <title>ESG Academy — Gargalos</title>

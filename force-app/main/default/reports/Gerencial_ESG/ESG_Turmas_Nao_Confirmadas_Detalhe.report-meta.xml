@@ -68,7 +68,6 @@
             <operator>notEqual</operator>
             <value></value>
         </criteriaItems>
-        <language>en_US</language>
     </filter>
     <format>Tabular</format>
     <name>ESG — Turmas não confirmadas (detalhe)</name>
