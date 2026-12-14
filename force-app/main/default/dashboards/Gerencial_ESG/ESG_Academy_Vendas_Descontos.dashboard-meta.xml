@@ -366,7 +366,6 @@
     <dashboardType>SpecifiedUser</dashboardType>
     <description>Vendas por canal, descontos por alçada, empresas a receber, receita por curso e motivos de perda e desqualificação. Filtro Período: data de cada relatório.</description>
     <isGridLayout>true</isGridLayout>
-    <owner>omar.faruk@weenow.devarnone</owner>
     <runningUser>l.leme@grupoarnone.com</runningUser>
     <textColor>#000000</textColor>
     <title>ESG Academy — Vendas e Descontos</title>

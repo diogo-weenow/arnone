@@ -353,7 +353,6 @@
     <dashboardType>SpecifiedUser</dashboardType>
     <description>Quórum das turmas abertas, turmas não confirmadas e resultado por Masterclass. Período: início da turma no quórum e nas turmas não confirmadas; data da matrícula em reprogramações, devoluções, transferidas e no detalhe; início da campanha.</description>
     <isGridLayout>true</isGridLayout>
-    <owner>omar.faruk@weenow.devarnone</owner>
     <runningUser>l.leme@grupoarnone.com</runningUser>
     <textColor>#000000</textColor>
     <title>ESG Academy — Turmas e Masterclass</title>
