@@ -5,8 +5,10 @@
  * - "Em contato": "Primeiro contato" aberta passa a Completed;
  * - "Reunião agendada": "Agendamento de reunião" e "Reagendamento de reunião" abertas passam a Completed;
  * - "Desqualificado": as abertas desses três tipos passam a Cancelada;
- * - não toca tarefa fechada, "Confirmação de reunião", tarefa sem tipo SCO ("Retomar contato"),
- *   "Em nutrição" nem Lead de outra BU; voltar o Status não reabre nem recria;
+ * - não toca tarefa fechada, "Confirmação de reunião", tarefa sem tipo SCO ("Retomar contato")
+ *   nem Lead de outra BU; voltar o Status não reabre nem recria;
+ * - 14/12/2026: "Em nutrição" saiu do funil SCO; Desqualificado com motivo de agora não (ex-nutrição)
+ *   cancela as abertas dos três tipos, como qualquer Desqualificado (T6);
  * - só o Status da tarefa muda (dono, prazo e Subject ficam);
  * - volume de 200 Leads e regressão do CLICKUP-12162 (tarefa concluída não move o Lead).
  *
@@ -269,29 +271,27 @@ private class SCOConcluirTarefasLeadTest {
     Assert.areEqual(1, doTipo(l.Id, TIPO_AGENDAR).size(), 'T5: voltar o Status não recria a tarefa.');
   }
 
-  // T6. "Em nutrição": nada muda.
+  // T6. Desqualificado com motivo de agora não ("Sem retorno", ex-nutrição) cancela as abertas
+  // de "Primeiro contato", "Agendamento de reunião" e "Reagendamento de reunião".
   @IsTest
-  static void t6EmNutricaoNaoMuda() {
+  static void t6DesqualificadoAgoraNaoCancelaAbertas() {
     Lead l = criar(novoLead('Em contato'));
-    Task p = criarTarefa(l.Id, TIPO_PRIMEIRO, 'Primeiro contato');
-    Task r = criarTarefa(l.Id, TIPO_REAGENDAR, 'Reagendar reunião');
+    criarTarefa(l.Id, TIPO_PRIMEIRO, 'Primeiro contato');
+    criarTarefa(l.Id, TIPO_AGENDAR, 'Agendar reunião');
+    criarTarefa(l.Id, TIPO_REAGENDAR, 'Reagendar reunião');
 
     Test.startTest();
-    mudarComoBdr(
-      new Lead(
-        Id = l.Id,
-        Status = 'Em nutrição',
-        SCO_Motivo_Nutricao__c = 'Sem retorno',
-        SCO_Data_Retomada__c = Date.today().addDays(30)
-      )
-    );
+    mudarComoBdr(new Lead(Id = l.Id, Status = 'Desqualificado', SCO_Motivo_Desqualificacao__c = 'Sem retorno'));
     Test.stopTest();
 
-    Assert.areEqual('Open', ler(p.Id).Status, 'T6: "Primeiro contato" continua aberta.');
-    Assert.areEqual('Open', ler(r.Id).Status, 'T6: "Reagendar reunião" continua aberta.');
-    for (Task a : doTipo(l.Id, TIPO_AGENDAR)) {
-      Assert.areEqual('Open', a.Status, 'T6: "Agendar reunião" continua aberta.');
+    for (String tipo : new List<String>{ TIPO_PRIMEIRO, TIPO_AGENDAR, TIPO_REAGENDAR }) {
+      List<Task> doT = doTipo(l.Id, tipo);
+      Assert.isFalse(doT.isEmpty(), 'T6: existe tarefa do tipo ' + tipo + '.');
+      for (Task t : doT) {
+        Assert.areEqual('Cancelada', t.Status, 'T6: ' + tipo + ' cancelada.');
+      }
     }
+    Assert.areEqual('Desqualificado', statusLead(l.Id), 'T6: Lead continua "Desqualificado".');
   }
 
   // T7. Lead SOL indo para o mesmo status, com tarefa de tipo SCO aberta: nada muda.

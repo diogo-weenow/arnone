@@ -98,13 +98,8 @@ private class SCOFunilLeadTest {
     Test.startTest();
     update new Lead(Id = l.Id, SCO_BDR_Responsavel__c = us[1].Id);
     update new Lead(Id = l.Id, OwnerId = us[2].Id);
-    // CLICKUP-11813: "Em nutrição" exige motivo e data de retomada futura.
-    update new Lead(
-      Id = l.Id,
-      Status = 'Em nutrição',
-      SCO_Motivo_Nutricao__c = 'Sem retorno',
-      SCO_Data_Retomada__c = Date.today().addDays(30)
-    );
+    // 14/12/2026: "Em nutrição" saiu do funil SCO; o "agora não" é Desqualificado com motivo "Sem retorno".
+    update new Lead(Id = l.Id, Status = 'Desqualificado', SCO_Motivo_Desqualificacao__c = 'Sem retorno');
     update new Lead(Id = l.Id, Status = 'Em contato');
     Test.stopTest();
 

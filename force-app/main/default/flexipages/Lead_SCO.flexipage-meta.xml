@@ -171,58 +171,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.SCO_Motivo_Nutricao__c</fieldItem>
-                <identifier>RecordSCO_Motivo_Nutricao_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-sco-nutricao-col1</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SCO_Data_Retomada__c</fieldItem>
-                <identifier>RecordSCO_Data_Retomada_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-sco-nutricao-col2</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-sco-nutricao-col1</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>lsco_secao_nutricao_coluna1</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-sco-nutricao-col2</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>lsco_secao_nutricao_coluna2</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-sco-nutricao</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.SCO_Motivo_Desqualificacao__c</fieldItem>
                 <identifier>RecordSCO_Motivo_Desqualificacao_cField</identifier>
             </fieldInstance>
@@ -336,62 +284,6 @@
                         <leftValue>{!Record.Status}</leftValue>
                         <operator>NE</operator>
                         <rightValue>Novo</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-sco-nutricao</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Nutrição — S Company</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>lsco_secao_nutricao</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.Status}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Em nutrição</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Sem orçamento no momento</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Sem timing</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Sem retorno</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Decisor não identificado</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Já tem fornecedor com contrato vigente</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Não compareceu à reunião</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

@@ -11,7 +11,7 @@
         <chartType>HorizontalBar</chartType>
         <enableHoverLabels>true</enableHoverLabels>
         <expandOthers>true</expandOthers>
-        <groupingColumn>Lead.SCO_Motivo_Nutricao__c</groupingColumn>
+        <groupingColumn>Lead.SCO_Motivo_Desqualificacao__c</groupingColumn>
         <location>CHART_TOP</location>
         <showAxisLabels>true</showAxisLabels>
         <showPercentage>false</showPercentage>
@@ -21,7 +21,7 @@
         <summaryAxisRange>Auto</summaryAxisRange>
         <textColor>#000000</textColor>
         <textSize>12</textSize>
-        <title>Leads em nutrição por motivo</title>
+        <title>Leads desqualificados por motivo</title>
         <titleColor>#000000</titleColor>
         <titleSize>18</titleSize>
     </chart>
@@ -47,9 +47,12 @@
         <field>CREATED_DATE</field>
     </columns>
     <columns>
-        <field>Lead.SCO_Data_Retomada__c</field>
+        <field>Lead.SCO_Observacao_Desqualificacao__c</field>
     </columns>
-    <description>CLICKUP-12168 (US-11) — Leads S Company com Status Em nutrição, agrupados pelo motivo e ordenados pela data de retomada. Abre em Meus leads.</description>
+    <columns>
+        <field>LAST_UPDATE</field>
+    </columns>
+    <description>CLICKUP-12168, revisto em 14/12/2026: Leads S Company em Desqualificado, de todos os donos, por motivo da desqualificação. Os 6 motivos de agora não são os Leads que o Marketing segue trabalhando.</description>
     <filter>
         <criteriaItems>
             <column>RECORDTYPE</column>
@@ -63,27 +66,27 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>Em nutrição</value>
+            <value>Desqualificado</value>
         </criteriaItems>
     </filter>
     <format>Summary</format>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
-        <field>Lead.SCO_Motivo_Nutricao__c</field>
+        <field>Lead.SCO_Motivo_Desqualificacao__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
-    <name>Leads em nutrição</name>
+    <name>Leads desqualificados (Marketing)</name>
     <params>
         <name>co</name>
         <value>1</value>
     </params>
     <reportType>LeadList</reportType>
-    <scope>user</scope>
+    <scope>org</scope>
     <showDetails>true</showDetails>
     <showGrandTotal>true</showGrandTotal>
     <showSubTotals>true</showSubTotals>
-    <sortColumn>Lead.SCO_Data_Retomada__c</sortColumn>
-    <sortOrder>Asc</sortOrder>
+    <sortColumn>LAST_UPDATE</sortColumn>
+    <sortOrder>Desc</sortOrder>
     <timeFrameFilter>
         <dateColumn>CREATED_DATE</dateColumn>
         <interval>INTERVAL_CUSTOM</interval>

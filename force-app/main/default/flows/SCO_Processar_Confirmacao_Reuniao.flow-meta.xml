@@ -226,15 +226,15 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Abaixo de 3 reagendamentos (vazio conta como 0): reagenda. Com 3: nutrição.</description>
+        <description>Abaixo de 3 reagendamentos (vazio conta como 0): reagenda. Com 3: desqualifica com motivo Não compareceu à reunião.</description>
         <name>Decidir_Reagendamentos</name>
         <label>Ainda pode reagendar?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Atualizar_Lead_Nutricao</targetReference>
+            <targetReference>Atualizar_Lead_Desqualificar</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Não — nutrição</defaultConnectorLabel>
+        <defaultConnectorLabel>Não — desqualificar</defaultConnectorLabel>
         <rules>
             <name>Pode_Reagendar</name>
             <conditionLogic>and</conditionLogic>
@@ -315,7 +315,7 @@
             <label>Sim</label>
         </rules>
     </decisions>
-    <description>CLICKUP-12159 (US-14). BU S Company: processa a conclusão da tarefa &quot;Confirmar reunião&quot; (SCO_Tipo_Tarefa__c = &quot;Confirmação de reunião&quot;, Status Completed, com Resultado da reunião e WhoId). Só age se o WhoId é Lead SCO em &quot;Reunião agendada&quot; e não convertido; senão a tarefa conclui sem mudar o Lead. &quot;Realizada&quot;: Data da reunião realizada vazia recebe o dia da reunião agendada em America/Sao_Paulo (SCOPrazoHorasUteisInvocable, saída dataOrigemLocal); já preenchida não muda; Status do Lead não muda. &quot;Não compareceu&quot; com SCO_Reagendamentos__c (vazio = 0) menor que 3: Lead volta para &quot;Em contato&quot;, contador + 1 e tarefa &quot;Reagendar reunião&quot; (tipo &quot;Reagendamento de reunião&quot;) para o BDR responsável ativo, senão o dono do Lead se for usuário ativo, com prazo de 18h úteis a partir da conclusão. Com 3: Lead vai para &quot;Em nutrição&quot;, motivo &quot;Não compareceu à reunião&quot;, retomada = hoje + 60 dias; contador fica em 3 e não há tarefa. Uma única atualização do Lead por ramo. Falha ao atualizar o Lead desfaz a conclusão e mostra a mensagem (sem caminho de falha que engula o erro).</description>
+    <description>CLICKUP-12159 (US-14). BU S Company: processa a conclusão da tarefa &quot;Confirmar reunião&quot; (SCO_Tipo_Tarefa__c = &quot;Confirmação de reunião&quot;, Status Completed, com Resultado da reunião e WhoId). Só age se o WhoId é Lead SCO em &quot;Reunião agendada&quot; e não convertido; senão a tarefa conclui sem mudar o Lead. &quot;Realizada&quot;: Data da reunião realizada vazia recebe o dia da reunião agendada em America/Sao_Paulo (SCOPrazoHorasUteisInvocable, saída dataOrigemLocal); já preenchida não muda; Status do Lead não muda. &quot;Não compareceu&quot; com SCO_Reagendamentos__c (vazio = 0) menor que 3: Lead volta para &quot;Em contato&quot;, contador + 1 e tarefa &quot;Reagendar reunião&quot; (tipo &quot;Reagendamento de reunião&quot;) para o BDR responsável ativo, senão o dono do Lead se for usuário ativo, com prazo de 18h úteis a partir da conclusão. Com 3: Lead vai para &quot;Desqualificado&quot;, motivo da desqualificação &quot;Não compareceu à reunião&quot; (motivo de agora não, o Marketing segue com o Lead), sem data de retomada nem motivo de nutrição; contador fica em 3 e não há tarefa. 14/12/2026: Em nutrição saiu do funil SCO. Uma única atualização do Lead por ramo. Falha ao atualizar o Lead desfaz a conclusão e mostra a mensagem (sem caminho de falha que engula o erro).</description>
     <environments>Default</environments>
     <formulas>
         <description>Description da tarefa Reagendar reunião.</description>
@@ -336,12 +336,6 @@
         <dataType>Number</dataType>
         <expression>BLANKVALUE({!Obter_Lead.SCO_Reagendamentos__c}, 0)</expression>
         <scale>0</scale>
-    </formulas>
-    <formulas>
-        <description>Data de retomada da nutrição por não comparecimento: hoje + 60 dias (o BDR pode ajustar).</description>
-        <name>fxRetomada</name>
-        <dataType>Date</dataType>
-        <expression>{!$Flow.CurrentDate} + 60</expression>
     </formulas>
     <interviewLabel>SCO_Processar_Confirmacao_Reuniao {!$Flow.CurrentDateTime}</interviewLabel>
     <label>SCO_Processar_Confirmacao_Reuniao</label>
@@ -551,9 +545,9 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
-        <description>Terceiro não comparecimento já reagendado: Lead para Em nutrição, motivo Não compareceu à reunião, retomada em 60 dias. O contador fica em 3.</description>
-        <name>Atualizar_Lead_Nutricao</name>
-        <label>Levar o Lead para Em nutrição</label>
+        <description>Terceiro não comparecimento já reagendado: Lead para Desqualificado, motivo da desqualificação Não compareceu à reunião (motivo de agora não: o Marketing segue com o Lead). Não grava data de retomada nem motivo de nutrição. O contador fica em 3. Em nutrição saiu do funil SCO em 14/12/2026.</description>
+        <name>Atualizar_Lead_Desqualificar</name>
+        <label>Levar o Lead para Desqualificado</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <faultConnector>
@@ -568,13 +562,7 @@
             </value>
         </filters>
         <inputAssignments>
-            <field>SCO_Data_Retomada__c</field>
-            <value>
-                <elementReference>fxRetomada</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>SCO_Motivo_Nutricao__c</field>
+            <field>SCO_Motivo_Desqualificacao__c</field>
             <value>
                 <stringValue>Não compareceu à reunião</stringValue>
             </value>
@@ -582,7 +570,7 @@
         <inputAssignments>
             <field>Status</field>
             <value>
-                <stringValue>Em nutrição</stringValue>
+                <stringValue>Desqualificado</stringValue>
             </value>
         </inputAssignments>
         <object>Lead</object>
