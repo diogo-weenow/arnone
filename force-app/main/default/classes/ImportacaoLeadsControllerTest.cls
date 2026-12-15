@@ -123,7 +123,7 @@ private class ImportacaoLeadsControllerTest {
   }
 
   @IsTest
-  static void busPorPersonaEsgEScoNuncaAparecem() {
+  static void busPorPersonaComTodosOsPs() {
     User sol = ImportacaoLeadsTestFactory.persona(
       'sol',
       new List<String>{ ImportacaoLeadsTestFactory.PS_BASE, ImportacaoLeadsTestFactory.PS_SOL }
@@ -151,15 +151,18 @@ private class ImportacaoLeadsControllerTest {
     }
     System.runAs(todos) {
       // CLICKUP-12716: o perfil ESG_Generico passou a ativo (chave EMAIL).
+      // S Company: o SCO_Generico foi ativado na UAT em 03/12 e versionado depois.
       Assert.areEqual(
-        new List<String>{ 'SOL', 'STE', 'ESG' },
+        new List<String>{ 'SOL', 'STE', 'ESG', 'SCO' },
         valores(ImportacaoLeadsController.getBus()),
-        'Com todos os PS: SOL, STE e ESG; SCO é inativo e nunca aparece.'
+        'Com todos os PS: SOL, STE, ESG e SCO.'
       );
       List<ImportacaoLeadsController.PerfilDTO> esg = ImportacaoLeadsController.getPerfis('ESG');
       Assert.areEqual(1, esg.size(), 'ESG ativo (CLICKUP-12716).');
       Assert.areEqual('EMAIL', esg[0].chave, 'ESG com chave EMAIL (CLICKUP-12716).');
-      Assert.areEqual(0, ImportacaoLeadsController.getPerfis('SCO').size(), 'SCO inativo.');
+      List<ImportacaoLeadsController.PerfilDTO> sco = ImportacaoLeadsController.getPerfis('SCO');
+      Assert.areEqual(1, sco.size(), 'SCO ativo.');
+      Assert.areEqual('CNPJ', sco[0].chave, 'SCO com chave CNPJ.');
     }
   }
 
