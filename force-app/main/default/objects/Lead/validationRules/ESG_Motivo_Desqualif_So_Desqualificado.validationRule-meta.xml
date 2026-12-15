@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Motivo_Desqualif_So_Desqualificado</fullName>
+    <active>true</active>
+    <description>CLICKUP-12722 (US-12). Motivo e observação da desqualificação do Lead da ESG Academy só podem estar preenchidos com o Lead em &quot;Desqualificado&quot;. Para reabrir, o usuário limpa os dois; nada limpa automaticamente.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;ESG&apos;,
+  NOT(ISPICKVAL(Status, &apos;Desqualificado&apos;)),
+  OR(
+    NOT(ISBLANK(TEXT(ESG_Motivo_Desqualificacao__c))),
+    NOT(ISBLANK(ESG_Observacao_Desqualificacao__c))
+  )
+)</errorConditionFormula>
+    <errorMessage>Para tirar o Lead de Desqualificado, limpe o motivo e a observação.</errorMessage>
+</ValidationRule>

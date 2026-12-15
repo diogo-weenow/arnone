@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Transferencia_Nao_Fecha_Perdido</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12767): com a opção Transferência a Opp não é encerrada como Perdido.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  ISPICKVAL(StageName, &quot;Perdido&quot;),
+  OR(ISNEW(), ISCHANGED(StageName)),
+  ISPICKVAL(ESG_Opcao_Reprogramacao__c, &quot;Transferencia&quot;)
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Opcao_Reprogramacao__c</errorDisplayField>
+    <errorMessage>Transferência não é perda: troque a turma em vez de encerrar como perdida.</errorMessage>
+</ValidationRule>

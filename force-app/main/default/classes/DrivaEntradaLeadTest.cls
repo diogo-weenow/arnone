@@ -134,6 +134,8 @@ private class DrivaEntradaLeadTest {
     for (String bu : siglaPorBu.keySet()) {
       porBu.put(bu, driva(bu));
     }
+    // ESG_Lead_Exige_Email (CLICKUP-12709): Lead da ESG Academy exige e-mail.
+    porBu.get('ESG Academy').Email = 'driva12673.t02.esg@exemplo.invalid';
 
     Test.startTest();
     insert porBu.values();
@@ -409,6 +411,8 @@ private class DrivaEntradaLeadTest {
     for (String nome : siglaPorLista.keySet()) {
       porLista.put(nome, soLista(nome));
     }
+    // ESG_Lead_Exige_Email (CLICKUP-12709): Lead da ESG Academy exige e-mail.
+    porLista.get('ESG - Z').Email = 'driva12673.t21.esg@exemplo.invalid';
 
     Test.startTest();
     insert porLista.values();

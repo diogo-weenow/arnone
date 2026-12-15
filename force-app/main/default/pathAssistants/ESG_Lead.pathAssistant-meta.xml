@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Lead</entityName>
+    <fieldName>Status</fieldName>
+    <masterLabel>ESG Academy</masterLabel>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Converta pela ação &lt;b&gt;Converter&lt;/b&gt;, que aparece quando o Lead está em Qualificado (SQL). Esta fase não se marca pelo caminho.&lt;/p&gt;</info>
+        <picklistValueName>Convertido</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>ESG_Motivo_Desqualificacao__c</fieldNames>
+        <fieldNames>ESG_Observacao_Desqualificacao__c</fieldNames>
+        <info>&lt;p&gt;Desqualificar exige o motivo. Com o motivo &lt;b&gt;Outro&lt;/b&gt;, a observação é obrigatória.&lt;/p&gt;&lt;p&gt;Não use esta fase para Lead que só está frio: use &lt;b&gt;Em nutrição&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Para reabrir o Lead, limpe o motivo e a observação antes de mudar a fase.&lt;/p&gt;</info>
+        <picklistValueName>Desqualificado</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Rating</fieldNames>
+        <info>&lt;p&gt;Interessado sem intenção de compra agora. Não exige motivo.&lt;/p&gt;&lt;p&gt;Participar de evento não encaminha o Lead ao vendedor: o dono não muda.&lt;/p&gt;</info>
+        <picklistValueName>Em nutrição</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Email</fieldNames>
+        <fieldNames>LeadSource</fieldNames>
+        <fieldNames>ESG_Curso_Interesse__c</fieldNames>
+        <fieldNames>Phone</fieldNames>
+        <info>&lt;p&gt;O &lt;b&gt;e-mail é obrigatório&lt;/b&gt;: Lead da ESG Academy sem e-mail não é salvo. Telefone e CPF são opcionais.&lt;/p&gt;&lt;p&gt;O curso do catálogo pode ficar vazio na entrada.&lt;/p&gt;&lt;p&gt;Pessoa física: informe o nome da própria pessoa em Empresa.&lt;/p&gt;</info>
+        <picklistValueName>Novo</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>ESG_Curso_Interesse__c</fieldNames>
+        <fieldNames>ESG_Sinal_Intencao__c</fieldNames>
+        <fieldNames>ESG_Sinal_Intencao_Detalhe__c</fieldNames>
+        <fieldNames>Rating</fieldNames>
+        <fieldNames>ESG_Tipo_Cliente__c</fieldNames>
+        <info>&lt;p&gt;Faça o 1º contato dentro do &lt;b&gt;Prazo do 1º contato&lt;/b&gt; (1 dia útil após a atribuição) e registre pela ação &lt;b&gt;Registrar 1º contato&lt;/b&gt; (menu ▼ no topo da página). Sem contato no prazo, o Lead passa para o próximo vendedor do rodízio.&lt;/p&gt;&lt;p&gt;Quando o cliente quiser seguir, use o botão &lt;b&gt;Converter&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Nesta fase, não clique em &lt;b&gt;Marcar Status como concluído(a)&lt;/b&gt;: ele leva a Desqualificado. Para desistir, clique na etapa Desqualificado do caminho, depois em “Marcar como Status atual”, e informe o motivo.&lt;/p&gt;</info>
+        <picklistValueName>Qualificado_SQL</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>ESG</recordTypeName>
+</PathAssistant>

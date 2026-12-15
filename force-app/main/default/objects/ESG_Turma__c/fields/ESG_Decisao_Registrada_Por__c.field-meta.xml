@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Decisao_Registrada_Por__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>ESG Academy (CLICKUP-12758): quem registrou Confirmada ou Não confirmada. Carimbado pelo Flow ESG_Turma_Antes_Salvar.</description>
+    <inlineHelpText>Preenchido automaticamente ao registrar a decisão.</inlineHelpText>
+    <label>Decisão registrada por</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>ESG_Turmas_Decididas</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

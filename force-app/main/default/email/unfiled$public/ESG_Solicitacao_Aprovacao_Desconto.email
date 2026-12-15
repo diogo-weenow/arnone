@@ -1,0 +1,16 @@
+Olá, {!ApprovalRequest.Process_Assignee}.
+
+Uma nova solicitação de aprovação de desconto está aguardando sua análise.
+
+Oportunidade: {!Opportunity.Name}
+Cliente: {!Opportunity.Account}
+Curso: {!Opportunity.ESG_Curso__c}
+Valor original: {!Opportunity.ESG_Valor_Tabela__c}
+Desconto solicitado: {!Opportunity.ESG_Desconto__c}
+Valor após desconto: {!Opportunity.Amount}
+Vendedor responsável: {!Opportunity.OwnerFullName}
+
+Acesse a Oportunidade no Salesforce para analisar a solicitação.
+{!Opportunity.Link}
+
+Notificação automática do Salesforce.

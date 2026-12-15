@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Turma_Curso_Ativo</fullName>
+    <active>true</active>
+    <description>CLICKUP-12744: a turma é cadastrada só com curso ativo do catálogo. Cobre também o curso vazio, porque o lookup para Product2 não pode ser obrigatório (Product2 não aceita Restrict/Cascade).</description>
+    <errorConditionFormula>AND(ISNEW(), OR(ISBLANK(ESG_Curso__c), NOT(ESG_Curso__r.IsActive)))</errorConditionFormula>
+    <errorDisplayField>ESG_Curso__c</errorDisplayField>
+    <errorMessage>Escolha um curso ativo do catálogo.</errorMessage>
+</ValidationRule>

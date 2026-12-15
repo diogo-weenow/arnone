@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Valor_Em_Aberto__c</fullName>
+    <description>ESG Academy (D27, CLICKUP-12771): valor da venda ganha ainda não recebido (situação diferente de Pago e Estornado); 0 nos demais casos. Sem parcelas (N15).</description>
+    <externalId>false</externalId>
+    <formula>IF(AND(IsWon, NOT(ISPICKVAL(ESG_Situacao_Pagamento__c,&quot;Pago&quot;)), NOT(ISPICKVAL(ESG_Situacao_Pagamento__c,&quot;Estornado&quot;))), Amount, 0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Valor da venda ganha ainda não recebido.</inlineHelpText>
+    <label>Valor em aberto</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

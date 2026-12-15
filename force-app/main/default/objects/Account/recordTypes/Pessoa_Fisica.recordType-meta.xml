@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Pessoa_Fisica</fullName>
+    <active>true</active>
+    <description>Cliente pessoa física de qualquer BU do Grupo Arnone (B14a, CLICKUP-12729). Sem prefixo: modelo comum ao Grupo, por decisão do arquiteto.</description>
+    <label>Pessoa Física</label>
+</RecordType>

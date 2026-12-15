@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Individual (PF) or company (PJ). Required to convert.</help>
+    <label>Customer type</label>
+    <name>ESG_Tipo_Cliente__c</name>
+</CustomFieldTranslation>

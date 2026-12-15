@@ -98,13 +98,8 @@ private class SCOFunilLeadTest {
     Test.startTest();
     update new Lead(Id = l.Id, SCO_BDR_Responsavel__c = us[1].Id);
     update new Lead(Id = l.Id, OwnerId = us[2].Id);
-    // CLICKUP-11813: "Em nutrição" exige motivo e data de retomada futura.
-    update new Lead(
-      Id = l.Id,
-      Status = 'Em nutrição',
-      SCO_Motivo_Nutricao__c = 'Sem retorno',
-      SCO_Data_Retomada__c = Date.today().addDays(30)
-    );
+    // 14/12/2026: "Em nutrição" saiu do funil SCO; o "agora não" é Desqualificado com motivo "Sem retorno".
+    update new Lead(Id = l.Id, Status = 'Desqualificado', SCO_Motivo_Desqualificacao__c = 'Sem retorno');
     update new Lead(Id = l.Id, Status = 'Em contato');
     Test.stopTest();
 
@@ -199,12 +194,13 @@ private class SCOFunilLeadTest {
     System.assertEquals(Date.today(), depois.SCO_Data_Reuniao_Realizada__c);
   }
 
-  // 5. Isolamento: ADV e ESG seguem no Captacao_Padrao; VRs e flow SCO não disparam.
+  // 5. Isolamento: ADV segue no Captacao_Padrao; VRs e flow SCO não disparam.
+  // (A ESG saiu do Captacao_Padrao no CLICKUP-12709 e tem o isolamento no ESGLeadBaseTest.)
   @IsTest
   static void outrasUnidadesNaoSaoAfetadas() {
     User u = usuarios(1)[0];
     List<Lead> leads = new List<Lead>();
-    for (String bu : new List<String>{ 'ADV', 'ESG' }) {
+    for (String bu : new List<String>{ 'ADV' }) {
       leads.add(
         new Lead(RecordTypeId = rt(bu), LastName = 'Lead ' + bu, Company = 'Empresa ' + bu, Status = 'Novo', OwnerId = u.Id)
       );
@@ -482,16 +478,17 @@ private class SCOFunilLeadTest {
   }
 
   // T9. Isolamento: Lead RT SOL com Executivo trocado/apagado por usuário sem Diretoria_SCO não é bloqueado.
-  // Roda como o usuário do teste (sem papel Diretoria_SCO); no RT SCO a mesma troca seria recusada.
+  // Roda com System.runAs de um usuário criado no teste, sem papel (portanto sem Diretoria_SCO), para não
+  // depender do papel de quem executa a suíte. No RT SCO a mesma troca seria recusada.
   @IsTest
   static void t9LeadSolTrocaExecutivoSemErro() {
-    User eu = [SELECT UserRole.DeveloperName FROM User WHERE Id = :UserInfo.getUserId()];
+    List<User> us = usuarios(3);
+    User semDiretoria = [SELECT Id, UserRole.DeveloperName FROM User WHERE Id = :us[0].Id];
     Assert.areNotEqual(
       'Diretoria_SCO',
-      eu.UserRole?.DeveloperName,
+      semDiretoria.UserRole?.DeveloperName,
       'Pré-condição: o usuário do teste não pode ter o papel Diretoria_SCO.'
     );
-    List<User> execs = usuarios(2);
     Lead l = new Lead(
       RecordTypeId = rt('SOL'),
       LastName = 'Lead 12117 T9',
@@ -499,12 +496,17 @@ private class SCOFunilLeadTest {
       LeadSource = 'Lista_Outbound',
       CNPJ__c = '11222333000181',
       Status = 'Novo',
-      SCO_Executivo_Responsavel__c = execs[0].Id
+      SCO_Executivo_Responsavel__c = us[1].Id,
+      OwnerId = semDiretoria.Id
     );
     insert l;
+    String erroTroca;
+    String erroApaga;
     Test.startTest();
-    String erroTroca = erroAoAtualizar(new Lead(Id = l.Id, SCO_Executivo_Responsavel__c = execs[1].Id));
-    String erroApaga = erroAoAtualizar(new Lead(Id = l.Id, SCO_Executivo_Responsavel__c = null));
+    System.runAs(semDiretoria) {
+      erroTroca = erroAoAtualizar(new Lead(Id = l.Id, SCO_Executivo_Responsavel__c = us[2].Id));
+      erroApaga = erroAoAtualizar(new Lead(Id = l.Id, SCO_Executivo_Responsavel__c = null));
+    }
     Test.stopTest();
     Assert.isNull(erroTroca, 'A VR SCO não pode disparar no RT SOL (troca). Obtido: ' + erroTroca);
     Assert.isNull(erroApaga, 'A VR SCO não pode disparar no RT SOL (apagar). Obtido: ' + erroApaga);

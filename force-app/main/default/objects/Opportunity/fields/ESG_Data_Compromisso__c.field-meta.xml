@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Data_Compromisso__c</fullName>
+    <description>ESG Academy (US-28, B8 b): data do aceite da empresa (PJ). Obrigatória com o compromisso formalizado, recusada sem ele e nunca futura (VR ESG_Compromisso_Exige_Data). CLICKUP-12738 / CLICKUP-12736.</description>
+    <inlineHelpText>Data do aceite da empresa.</inlineHelpText>
+    <label>Data do compromisso</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

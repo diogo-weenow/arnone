@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Gerencial_ESG/ESG_Academy_Turmas_Masterclass</members>
+        <name>Dashboard</name>
+    </types>
+    <types>
+        <members>Gerencial_ESG/ESG_Devolucoes</members>
+        <members>Gerencial_ESG/ESG_Masterclass_Inscritos_SQL</members>
+        <members>Gerencial_ESG/ESG_Masterclass_Matriculas</members>
+        <members>Gerencial_ESG/ESG_Matriculas_Transferidas</members>
+        <members>Gerencial_ESG/ESG_Reprogramacoes_Pendentes</members>
+        <members>Gerencial_ESG/ESG_Turmas_Nao_Confirmadas</members>
+        <members>Gerencial_ESG/ESG_Turmas_Nao_Confirmadas_Detalhe</members>
+        <members>Operacional_ESG/ESG_Quorum_Turmas</members>
+        <name>Report</name>
+    </types>
+    <types>
+        <members>ESG_Oportunidades_com_Turma</members>
+        <name>ReportType</name>
+    </types>
+    <version>67.0</version>
+</Package>

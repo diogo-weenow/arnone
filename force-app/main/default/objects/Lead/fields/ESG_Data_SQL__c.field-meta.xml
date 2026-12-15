@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Data_SQL__c</fullName>
+    <description>CLICKUP-12721 (US-11). Data e hora da PRIMEIRA entrada do Lead da ESG Academy em Qualificado_SQL (criação ou mudança de Status). Gravada uma vez pelo Flow ESG_Lead_BeforeSave_Marcos; nunca limpa nem regravada.</description>
+    <inlineHelpText>Preenchida automaticamente na primeira vez que o Lead entra em SQL.</inlineHelpText>
+    <label>Data de entrada em SQL</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

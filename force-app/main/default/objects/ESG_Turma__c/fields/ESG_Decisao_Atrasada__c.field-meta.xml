@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Decisao_Atrasada__c</fullName>
+    <description>ESG Academy (CLICKUP-12758): turma ainda Aberta depois da data de decisão efetiva.</description>
+    <formula>AND(ISPICKVAL(ESG_Status__c, &quot;Aberta&quot;), TODAY() &gt; ESG_Data_Decisao__c)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Marcado quando a turma continua Aberta depois da data de decisão.</inlineHelpText>
+    <label>Decisão atrasada</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

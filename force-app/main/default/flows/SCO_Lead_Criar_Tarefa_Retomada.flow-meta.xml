@@ -240,7 +240,7 @@
             <label>Sim</label>
         </rules>
     </decisions>
-    <description>CLICKUP-12121. BU S Company: cria a tarefa &quot;Retomar contato&quot; do Lead em nutrição no dia da data de retomada. Chamado pelo scheduled path &quot;Retomada&quot; do SCO_Lead_Agendar_Retomada (sem dataReferencia: usa a data de hoje); dataReferencia existe só para teste. Só cria se o Lead é SCO, está em &quot;Em nutrição&quot; e a data de retomada é a data de referência; não cria se já houver tarefa aberta &quot;Retomar contato&quot; do Lead na mesma data. Dono: BDR responsável se ativo; senão o dono do Lead se for usuário ativo; senão nenhuma tarefa. A BU da tarefa é carimbada pelo Acesso_BU_Tarefa_Carimbar. Sem fault path de propósito (mesmo padrão do ADV_Followup_Assinatura): no caminho agendado não há usuário para ver mensagem; a falha não tratada gera o e-mail de erro de flow da plataforma para o administrador e fica registrada nas entrevistas com falha.</description>
+    <description>CLICKUP-12121. BU S Company: cria a tarefa &quot;Retomar contato&quot; do Lead em nutrição no dia da data de retomada. Chamado pelo scheduled path &quot;Retomada&quot; do SCO_Lead_Agendar_Retomada (sem dataReferencia: usa a data de hoje); dataReferencia existe só para teste. Só cria se o Lead é SCO, está em &quot;Em nutrição&quot; e a data de retomada é a data de referência; não cria se já houver tarefa aberta &quot;Retomar contato&quot; do Lead na mesma data. Dono: BDR responsável se ativo; senão o dono do Lead se for usuário ativo; senão nenhuma tarefa. A BU da tarefa é carimbada pelo Acesso_BU_Tarefa_Carimbar. Sem fault path de propósito (mesmo padrão do ADV_Followup_Assinatura): no caminho agendado não há usuário para ver mensagem; a falha não tratada gera o e-mail de erro de flow da plataforma para o administrador e fica registrada nas entrevistas com falha. Desativado: Em nutrição saiu do funil SCO (14/12/2026).</description>
     <environments>Default</environments>
     <formulas>
         <description>Descrição da tarefa.</description>
@@ -500,7 +500,7 @@
             <targetReference>Decidir_Data_Referencia</targetReference>
         </connector>
     </start>
-    <status>Active</status>
+    <status>Obsolete</status>
     <variables>
         <description>Data de referência opcional (só teste). Vazia: a data de hoje.</description>
         <name>dataReferencia</name>

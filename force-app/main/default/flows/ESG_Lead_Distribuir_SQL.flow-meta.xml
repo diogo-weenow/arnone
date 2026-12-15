@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Chama o ESGDistribuicaoSQLService (modo sistema): preservação do dono da Oportunidade ESG aberta do mesmo curso e cliente, rodízio ESG_Rodizio_SQL ou contingência na fila; grava prazo do 1º contato e o evento do ciclo de atendimento.</description>
+        <name>Distribuir_SQL</name>
+        <label>Distribuir SQL</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>ESGDistribuicaoSQLInvocable</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>leadIds</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>ESGDistribuicaoSQLInvocable</nameSegment>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>CLICKUP-12723/12724/12726 (US-13, US-14, US-16). BU ESG Academy: quando um Lead ESG não convertido, ainda não distribuído, entra em Qualificado_SQL (criação ou mudança de Status), chama a distribuição. Só caminho imediato: sem caminho assíncrono nem agendado, porque entrevista pendente trava a conversão do Lead. A regra fica no Apex ESGDistribuicaoSQLService; reentrada em SQL não distribui de novo (ESG_Distribuicao__c preenchido).</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Lead_Distribuir_SQL {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Lead_Distribuir_SQL</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Distribuir_SQL</targetReference>
+        </connector>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;ESG&apos;, ISPICKVAL({!$Record.Status}, &apos;Qualificado_SQL&apos;), NOT({!$Record.IsConverted}), ISBLANK(TEXT({!$Record.ESG_Distribuicao__c})), OR(ISNEW(), ISCHANGED({!$Record.Status})))</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1300</triggerOrder>
+</Flow>

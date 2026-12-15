@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Quorum_Minimo__c</fullName>
+    <defaultValue>4</defaultValue>
+    <description>ESG Academy (CLICKUP-12759, N17): mínimo de vagas válidas para confirmar a turma; 4 para todas as turmas (o Flow ESG_Turma_Antes_Salvar preenche 4 quando vazio). Ninguém edita.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Mínimo de vagas válidas para confirmar a turma.</inlineHelpText>
+    <label>Quórum mínimo</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

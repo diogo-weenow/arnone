@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Vendedor_Primeiro_Contato__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>CLICKUP-12725 (US-15). ESG Academy: vendedor que registrou o 1º contato com o SQL (dono do Lead no momento do registro). Gravado só pela ação "Registrar 1º contato".</description>
+    <inlineHelpText>Vendedor responsável pelo 1º contato. Preenchido pela ação "Registrar 1º contato".</inlineHelpText>
+    <label>Vendedor do 1º contato</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>ESG_Leads_Primeiro_Contato</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>

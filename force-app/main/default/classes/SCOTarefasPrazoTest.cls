@@ -289,7 +289,7 @@ private class SCOTarefasPrazoTest {
   // ============================================================ Agendar reunião
 
   // T6. "Novo" -> "Em contato": 1 tarefa "Agendar reunião" para o dono, +18h úteis.
-  // T7. "Em contato" -> "Em nutrição" -> "Em contato": continua 1 tarefa.
+  // T7. "Em contato" -> "Desqualificado" (Sem retorno) -> "Em contato": continua 1 tarefa.
   @IsTest
   static void t6t7AgendarReuniao() {
     User a = usuario('bdra');
@@ -302,12 +302,8 @@ private class SCOTarefasPrazoTest {
     }
     Datetime depois = Datetime.now();
     System.runAs(a) {
-      update new Lead(
-        Id = l.Id,
-        Status = 'Em nutrição',
-        SCO_Motivo_Nutricao__c = 'Sem retorno',
-        SCO_Data_Retomada__c = Date.today().addDays(30)
-      );
+      // 14/12/2026: "Em nutrição" saiu do funil SCO; o "agora não" é Desqualificado com motivo "Sem retorno".
+      update new Lead(Id = l.Id, Status = 'Desqualificado', SCO_Motivo_Desqualificacao__c = 'Sem retorno');
       update new Lead(Id = l.Id, Status = 'Em contato');
     }
     Test.stopTest();

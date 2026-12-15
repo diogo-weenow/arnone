@@ -1,14 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <BusinessProcess xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Funil_ESG</fullName>
-    <description>Funil comercial da unidade Instituto Global ESG. Etapas iniciais padrão do grupo; revisar após o discovery comercial (D1).</description>
+    <description>Funil da ESG Academy (US-20, CLICKUP-12730): negociação, espera da turma (PF paga / PJ matriculada), reprogramação, ganho e perda.</description>
     <isActive>true</isActive>
     <values>
-        <fullName>Contratação</fullName>
+        <fullName>Negociação</fullName>
         <default>false</default>
     </values>
     <values>
-        <fullName>Diagnóstico</fullName>
+        <fullName>Paga — Aguardando Turma</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Matrícula Realizada — Aguardando Turma</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Reprogramação Pendente</fullName>
         <default>false</default>
     </values>
     <values>
@@ -16,19 +24,7 @@
         <default>false</default>
     </values>
     <values>
-        <fullName>Negociação</fullName>
-        <default>false</default>
-    </values>
-    <values>
         <fullName>Perdido</fullName>
-        <default>false</default>
-    </values>
-    <values>
-        <fullName>Proposta</fullName>
-        <default>false</default>
-    </values>
-    <values>
-        <fullName>Qualificação</fullName>
         <default>false</default>
     </values>
 </BusinessProcess>

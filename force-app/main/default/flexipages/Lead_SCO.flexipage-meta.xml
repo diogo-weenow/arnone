@@ -56,92 +56,6 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SCO_Distribuicao__c</fieldItem>
-                <identifier>RecordSCO_Distribuicao_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-sco-distribuicao-col1</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-sco-distribuicao-col1</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>lsco_secao_distribuicao_coluna1</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-sco-distribuicao</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SCO_BDR_Responsavel__c</fieldItem>
-                <identifier>RecordSCO_BDR_Responsavel_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SCO_Executivo_Responsavel__c</fieldItem>
-                <identifier>RecordSCO_Executivo_Responsavel_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-sco-resp-reuniao-col1</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SCO_Data_Reuniao_Agendada__c</fieldItem>
-                <identifier>RecordSCO_Data_Reuniao_Agendada_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SCO_Data_Reuniao_Realizada__c</fieldItem>
-                <identifier>RecordSCO_Data_Reuniao_Realizada_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SCO_Motivo_Reuniao_Sem_Avanco__c</fieldItem>
-                <identifier>RecordSCO_Motivo_Reuniao_Sem_Avanco_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-sco-resp-reuniao-col2</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
@@ -162,58 +76,6 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-sco-resp-reuniao</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SCO_Motivo_Nutricao__c</fieldItem>
-                <identifier>RecordSCO_Motivo_Nutricao_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-sco-nutricao-col1</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SCO_Data_Retomada__c</fieldItem>
-                <identifier>RecordSCO_Data_Retomada_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-sco-nutricao-col2</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-sco-nutricao-col1</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>lsco_secao_nutricao_coluna1</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-sco-nutricao-col2</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>lsco_secao_nutricao_coluna2</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-sco-nutricao</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -270,38 +132,10 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.HasOptedOutOfEmail</fieldItem>
-                <identifier>RecordHasOptedOutOfEmailField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-sco-comunicacao-col1</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-sco-comunicacao-col1</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>lsco_secao_comunicacao_coluna1</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-sco-comunicacao</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-sco-distribuicao</value>
+                    <value>Facet-dfsco-lead_dados</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>horizontalAlignment</name>
@@ -309,10 +143,28 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Distribuição — S Company</value>
+                    <value>Dados do Lead</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
-                <identifier>lsco_secao_distribuicao</identifier>
+                <identifier>dfsco_secao_lead_dados</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-dfsco-lead_qualif</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Qualificação — S Company</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>dfsco_secao_lead_qualif</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -327,7 +179,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Responsáveis e Reunião — S Company</value>
+                    <value>Reunião — S Company</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>lsco_secao_resp_reuniao</identifier>
@@ -336,62 +188,6 @@
                         <leftValue>{!Record.Status}</leftValue>
                         <operator>NE</operator>
                         <rightValue>Novo</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-sco-nutricao</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Nutrição — S Company</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>lsco_secao_nutricao</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.Status}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Em nutrição</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Sem orçamento no momento</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Sem timing</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Sem retorno</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Decisor não identificado</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Já tem fornecedor com contrato vigente</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.SCO_Motivo_Nutricao__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Não compareceu à reunião</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -425,7 +221,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-sco-comunicacao</value>
+                    <value>Facet-dfsco-lead_end</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>horizontalAlignment</name>
@@ -433,16 +229,28 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Comunicação — S Company</value>
+                    <value>Endereço</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
-                <identifier>lsco_secao_comunicacao</identifier>
+                <identifier>dfsco_secao_lead_end</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>force:detailPanel</componentName>
-                <identifier>force_detailPanel</identifier>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-dfsco-lead_sis</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Informações do sistema</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>dfsco_secao_lead_sis</identifier>
             </componentInstance>
         </itemInstances>
         <mode>Replace</mode>
@@ -691,6 +499,358 @@
         <mode>Replace</mode>
         <name>sidebar</name>
         <type>Region</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Data_Reuniao_Agendada__c</fieldItem>
+                <identifier>RecordSCO_Data_Reuniao_Agendada_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Data_Reuniao_Realizada__c</fieldItem>
+                <identifier>RecordSCO_Data_Reuniao_Realizada_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-sco-resp-reuniao-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Motivo_Reuniao_Sem_Avanco__c</fieldItem>
+                <identifier>RecordSCO_Motivo_Reuniao_Sem_Avanco_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-sco-resp-reuniao-col2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Company</fieldItem>
+                <identifier>dfsco_Company</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CNPJ__c</fieldItem>
+                <identifier>dfsco_CNPJ__c</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Name</fieldItem>
+                <identifier>dfsco_Name</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Title</fieldItem>
+                <identifier>dfsco_Title</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Website</fieldItem>
+                <identifier>dfsco_Website</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_dados-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Email</fieldItem>
+                <identifier>dfsco_Email</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Phone</fieldItem>
+                <identifier>dfsco_Phone</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.MobilePhone</fieldItem>
+                <identifier>dfsco_MobilePhone</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Industry</fieldItem>
+                <identifier>dfsco_Industry</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.NumberOfEmployees</fieldItem>
+                <identifier>dfsco_NumberOfEmployees</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_dados-col2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-dfsco-lead_dados-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>dfsco_lead_dados_coluna1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-dfsco-lead_dados-col2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>dfsco_lead_dados_coluna2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_dados</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Status</fieldItem>
+                <identifier>dfsco_Status</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LeadSource</fieldItem>
+                <identifier>dfsco_LeadSource</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.OwnerId</fieldItem>
+                <identifier>dfsco_OwnerId</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_qualif-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Distribuicao__c</fieldItem>
+                <identifier>dfsco_SCO_Distribuicao__c</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_BDR_Responsavel__c</fieldItem>
+                <identifier>dfsco_SCO_BDR_Responsavel__c</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SCO_Executivo_Responsavel__c</fieldItem>
+                <identifier>dfsco_SCO_Executivo_Responsavel__c</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.HasOptedOutOfEmail</fieldItem>
+                <identifier>dfsco_HasOptedOutOfEmail</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_qualif-col2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-dfsco-lead_qualif-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>dfsco_lead_qualif_coluna1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-dfsco-lead_qualif-col2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>dfsco_lead_qualif_coluna2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_qualif</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Address</fieldItem>
+                <identifier>dfsco_Address</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_end-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-dfsco-lead_end-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>dfsco_lead_end_coluna1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_end</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CreatedById</fieldItem>
+                <identifier>dfsco_CreatedById</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_sis-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LastModifiedById</fieldItem>
+                <identifier>dfsco_LastModifiedById</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_sis-col2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-dfsco-lead_sis-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>dfsco_lead_sis_coluna1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-dfsco-lead_sis-col2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>dfsco_lead_sis_coluna2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-dfsco-lead_sis</name>
+        <type>Facet</type>
     </flexiPageRegions>
     <masterLabel>Lead — S Company</masterLabel>
     <parentFlexiPage>runtime_sales_lead__Lead_rec_L</parentFlexiPage>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Compromisso_Formalizado__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>ESG Academy (US-28, B8 b): aceite formal da empresa (PJ). Só para PJ; exige a data do compromisso e um arquivo (não nota) em Arquivos da Oportunidade (flow ESG_Oportunidade_Validar_Compromisso). Exigido, com o CNPJ da Conta, para entrar em Matrícula Realizada — Aguardando Turma. Apagar o arquivo depois não desmarca (risco aceito). CLICKUP-12738 / CLICKUP-12736.</description>
+    <inlineHelpText>Marque após receber o aceite da empresa e anexar o documento (pedido de compra ou e-mail de aceite) em Arquivos.</inlineHelpText>
+    <label>Compromisso de compra formalizado</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

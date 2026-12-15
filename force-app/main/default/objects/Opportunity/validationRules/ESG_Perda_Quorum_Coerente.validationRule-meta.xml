@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Perda_Quorum_Coerente</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12767): o motivo Turma cancelada por quórum vale só com a turma Não confirmada.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  ISPICKVAL(ESG_Motivo_Perda__c, &quot;Turma cancelada por quórum&quot;),
+  OR(ISNEW(), ISCHANGED(ESG_Motivo_Perda__c), ISCHANGED(StageName)),
+  ESG_Situacao_Turma__c &lt;&gt; &quot;Não confirmada&quot;
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Motivo_Perda__c</errorDisplayField>
+    <errorMessage>O motivo Turma cancelada por quórum vale só quando a turma não foi confirmada.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Distribuicao__c</fullName>
+    <description>CLICKUP-12723/12724 (US-13/US-14). Como o SQL da ESG Academy foi distribuído: Preservado (dono de Oportunidade ESG aberta do mesmo curso e cliente), Rodízio, Contingência (fila, sem vendedor) ou Redistribuído (gravado só pela L4). Gravado só pelo ESGDistribuicaoSQLService; vazio = ainda não distribuído.</description>
+    <inlineHelpText>Preenchido automaticamente quando o Lead entra em SQL. Somente leitura.</inlineHelpText>
+    <label>Distribuição do SQL</label>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Preservado</fullName>
+                <default>false</default>
+                <label>Preservado</label>
+            </value>
+            <value>
+                <fullName>Rodizio</fullName>
+                <default>false</default>
+                <label>Rodízio</label>
+            </value>
+            <value>
+                <fullName>Contingencia</fullName>
+                <default>false</default>
+                <label>Contingência</label>
+            </value>
+            <value>
+                <fullName>Redistribuido</fullName>
+                <default>false</default>
+                <label>Redistribuído</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+</CustomField>

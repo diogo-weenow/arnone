@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Data_Atribuicao_SQL__c</fullName>
+    <description>CLICKUP-12726 (US-16). Data e hora em que o SQL da ESG Academy foi atribuído a um vendedor (preservação ou rodízio). Vazio em contingência. Gravado só pelo ESGDistribuicaoSQLService.</description>
+    <inlineHelpText>Quando o SQL foi entregue ao vendedor.</inlineHelpText>
+    <label>Data da atribuição do SQL</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

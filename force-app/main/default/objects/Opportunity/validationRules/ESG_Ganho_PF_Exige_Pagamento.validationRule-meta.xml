@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Ganho_PF_Exige_Pagamento</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12764): na entrada em Ganho, venda para pessoa física exige o pagamento com situação Pago.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, ISPICKVAL(StageName, &quot;Ganho&quot;), OR(ISNEW(), ISCHANGED(StageName)), AND(ISPICKVAL(ESG_Tipo_Cliente__c, &quot;PF&quot;), NOT(ISPICKVAL(ESG_Situacao_Pagamento__c, &quot;Pago&quot;))))</errorConditionFormula>
+    <errorDisplayField>ESG_Situacao_Pagamento__c</errorDisplayField>
+    <errorMessage>Venda para pessoa física só é ganha com o pagamento confirmado (Pago).</errorMessage>
+</ValidationRule>

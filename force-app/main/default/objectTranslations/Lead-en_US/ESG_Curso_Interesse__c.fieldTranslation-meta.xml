@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Pick the course from the ESG Academy catalog. It may stay empty on entry; it is required to qualify (SQL).</help>
+    <label>Course of interest (catalog)</label>
+    <lookupFilter>
+        <errorMessage>Choose a course from the ESG Academy catalog.</errorMessage>
+    </lookupFilter>
+    <name>ESG_Curso_Interesse__c</name>
+    <relationshipLabel>Interested leads (ESG)</relationshipLabel>
+</CustomFieldTranslation>

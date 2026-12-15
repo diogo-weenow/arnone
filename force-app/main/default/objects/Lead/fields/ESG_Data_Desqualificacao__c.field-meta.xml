@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Data_Desqualificacao__c</fullName>
+    <description>CLICKUP-12722 (US-12). Data e hora da última entrada do Lead da ESG Academy em Desqualificado, inclusive quando já nasce desqualificado. Limpa quando o Lead sai de Desqualificado. Gravada só pelo Flow ESG_Lead_BeforeSave_Marcos; somente leitura para os usuários.</description>
+    <inlineHelpText>Preenchida automaticamente quando o Lead entra em Desqualificado e limpa quando sai.</inlineHelpText>
+    <label>Data da desqualificação</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

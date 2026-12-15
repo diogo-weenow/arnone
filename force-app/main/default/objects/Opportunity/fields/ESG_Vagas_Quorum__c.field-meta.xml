@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Vagas_Quorum__c</fullName>
+    <description>ESG Academy (CLICKUP-12746, US-36): vagas desta venda que contam para o quórum da turma. Conta ESG_Quantidade_Vagas__c quando: RT ESG, turma preenchida, etapa Paga, Matrícula Realizada ou Ganho, PF Pago ou PJ com compromisso formalizado, desconto até 20% e tipo de vaga diferente de Cortesia e Reserva. Senão 0.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+  AND(
+    RecordType.DeveloperName = &quot;ESG&quot;,
+    NOT(ISBLANK(ESG_Turma__c)),
+    OR(
+      ISPICKVAL(StageName, &quot;Paga — Aguardando Turma&quot;),
+      ISPICKVAL(StageName, &quot;Matrícula Realizada — Aguardando Turma&quot;),
+      ISPICKVAL(StageName, &quot;Ganho&quot;)
+    ),
+    OR(
+      AND(ISPICKVAL(ESG_Tipo_Cliente__c, &quot;PF&quot;), ISPICKVAL(ESG_Situacao_Pagamento__c, &quot;Pago&quot;)),
+      AND(ISPICKVAL(ESG_Tipo_Cliente__c, &quot;PJ&quot;), ESG_Compromisso_Formalizado__c)
+    ),
+    BLANKVALUE(ESG_Desconto__c, 0) &lt;= 0.20,
+    NOT(ISPICKVAL(ESG_Tipo_Vaga__c, &quot;Cortesia&quot;)),
+    NOT(ISPICKVAL(ESG_Tipo_Vaga__c, &quot;Reserva&quot;))
+  ),
+  BLANKVALUE(ESG_Quantidade_Vagas__c, 0),
+  0
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Vagas desta venda que contam para o quórum da turma.</inlineHelpText>
+    <label>Vagas válidas para o quórum</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Ecommerce_Campos_So_No_Canal</fullName>
+    <active>true</active>
+    <description>ESG Academy: venda assistida e data da compra no site só valem com canal E-commerce (canal vazio vale como Vendedor). US-33, CLICKUP-12743.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, NOT(ISPICKVAL(ESG_Canal_Venda__c, &quot;E_commerce&quot;)), OR(ESG_Venda_Assistida__c, NOT(ISBLANK(ESG_Data_Compra__c))))</errorConditionFormula>
+    <errorDisplayField>ESG_Canal_Venda__c</errorDisplayField>
+    <errorMessage>Venda assistida e data da compra no site valem só para o canal E-commerce.</errorMessage>
+</ValidationRule>

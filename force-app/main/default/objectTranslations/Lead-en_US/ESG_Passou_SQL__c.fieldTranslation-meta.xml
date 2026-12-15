@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Checked when the lead has been qualified as SQL at least once.</help>
+    <label>Reached SQL</label>
+    <name>ESG_Passou_SQL__c</name>
+</CustomFieldTranslation>

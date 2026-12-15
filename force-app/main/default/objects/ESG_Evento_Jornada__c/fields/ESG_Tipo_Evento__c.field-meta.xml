@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Tipo_Evento__c</fullName>
+    <description>CLICKUP-12724/12726. Como o SQL chegou ao vendedor: preservação, rodízio ou redistribuição por prazo (esta só é gravada pela L4).</description>
+    <inlineHelpText>Origem da atribuição deste ciclo.</inlineHelpText>
+    <label>Tipo de evento</label>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Atribuicao_Preservada</fullName>
+                <default>false</default>
+                <label>Atribuição por preservação</label>
+            </value>
+            <value>
+                <fullName>Atribuicao_Rodizio</fullName>
+                <default>false</default>
+                <label>Atribuição por rodízio</label>
+            </value>
+            <value>
+                <fullName>Redistribuicao_Prazo</fullName>
+                <default>false</default>
+                <label>Redistribuição por prazo</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+</CustomField>

@@ -123,7 +123,7 @@ private class ImportacaoLeadsControllerTest {
   }
 
   @IsTest
-  static void busPorPersonaEsgEScoNuncaAparecem() {
+  static void busPorPersonaComTodosOsPs() {
     User sol = ImportacaoLeadsTestFactory.persona(
       'sol',
       new List<String>{ ImportacaoLeadsTestFactory.PS_BASE, ImportacaoLeadsTestFactory.PS_SOL }
@@ -150,13 +150,19 @@ private class ImportacaoLeadsControllerTest {
       Assert.isFalse(ps[0].mapeamentos.isEmpty(), 'Perfil traz a matriz de campos.');
     }
     System.runAs(todos) {
+      // CLICKUP-12716: o perfil ESG_Generico passou a ativo (chave EMAIL).
+      // S Company: o SCO_Generico foi ativado na UAT em 03/12 e versionado depois.
       Assert.areEqual(
-        new List<String>{ 'SOL', 'STE' },
+        new List<String>{ 'SOL', 'STE', 'ESG', 'SCO' },
         valores(ImportacaoLeadsController.getBus()),
-        'Com todos os PS: SOL e STE; ESG e SCO são inativos e nunca aparecem.'
+        'Com todos os PS: SOL, STE, ESG e SCO.'
       );
-      Assert.areEqual(0, ImportacaoLeadsController.getPerfis('ESG').size(), 'ESG inativo.');
-      Assert.areEqual(0, ImportacaoLeadsController.getPerfis('SCO').size(), 'SCO inativo.');
+      List<ImportacaoLeadsController.PerfilDTO> esg = ImportacaoLeadsController.getPerfis('ESG');
+      Assert.areEqual(1, esg.size(), 'ESG ativo (CLICKUP-12716).');
+      Assert.areEqual('EMAIL', esg[0].chave, 'ESG com chave EMAIL (CLICKUP-12716).');
+      List<ImportacaoLeadsController.PerfilDTO> sco = ImportacaoLeadsController.getPerfis('SCO');
+      Assert.areEqual(1, sco.size(), 'SCO ativo.');
+      Assert.areEqual('CNPJ', sco[0].chave, 'SCO com chave CNPJ.');
     }
   }
 
@@ -166,6 +172,18 @@ private class ImportacaoLeadsControllerTest {
       UserInfo.getUserId(),
       new List<String>{ ImportacaoLeadsTestFactory.PS_ESG }
     );
+    // Massa (CLICKUP-12716): o ESG_Generico real passou a ativo; o perfil
+    // inativo do teste é o ESG injetado com Ativo = false.
+    ImportacaoLeadsController.perfisOverride = new Map<String, Perfil_Importacao__mdt>{
+      'ESG_Generico' => ImportacaoLeadsTestFactory.perfil(
+        'ESG_Generico',
+        'ESG',
+        'EMAIL',
+        ImportacaoLeadsController.MODO_REGRA_ATRIBUICAO,
+        true,
+        false
+      )
+    };
     Assert.isTrue(lancou('ESG_Generico', 'inativo'), 'ESG inativo deveria lançar.');
     Assert.isTrue(lancou('Perfil_Que_Nao_Existe', 'não encontrado'), 'Perfil inexistente lança.');
   }
@@ -252,7 +270,17 @@ private class ImportacaoLeadsControllerTest {
     System.runAs(operador()) {
       ImportacaoLeadsTestFactory.montarFila(2);
       ImportacaoLeadsTestFactory.aplicarOverridesSol();
-      Lead esg = ImportacaoLeadsTestFactory.novoLeadCnpj('ESG', 'Esg', 'Emp ESG', ImportacaoLeadsTestFactory.CNPJ_A);
+      // ESG_Lead_Exige_Email (CLICKUP-12709): Lead da ESG Academy exige e-mail. Mesma
+      // massa do ImportacaoLeadsTestFactory.novoLeadCnpj, com o e-mail.
+      Lead esg = new Lead(
+        RecordTypeId = ImportacaoLeadsTestFactory.rt('ESG'),
+        LastName = 'Esg',
+        Company = 'Emp ESG',
+        CNPJ__c = ImportacaoLeadsDocumento.formatarCnpj(ImportacaoLeadsTestFactory.CNPJ_A),
+        Status = ImportacaoLeadsTestFactory.statusPadrao(),
+        Email = 'importacao.esg.cnpj@exemplo.invalid'
+      );
+      insert esg;
       Lead antes = [SELECT OwnerId, NumberOfEmployees, RecordTypeId FROM Lead WHERE Id = :esg.Id];
 
       ImportacaoLeadsController.PreviewDTO pv = carregar(

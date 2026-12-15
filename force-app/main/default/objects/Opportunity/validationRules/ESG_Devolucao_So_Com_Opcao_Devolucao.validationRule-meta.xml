@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Devolucao_So_Com_Opcao_Devolucao</fullName>
+    <active>true</active>
+    <description>ESG Academy (CLICKUP-12768): os campos de devolução só são usados com a opção Devolução.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;ESG&quot;,
+  OR(
+    NOT(ISBLANK(TEXT(ESG_Situacao_Devolucao__c))),
+    NOT(ISBLANK(ESG_Data_Devolucao__c)),
+    NOT(ISBLANK(ESG_Valor_Devolvido__c)),
+    NOT(ISBLANK(ESG_Comprovante_Devolucao__c))
+  ),
+  NOT(ISPICKVAL(ESG_Opcao_Reprogramacao__c, &quot;Devolucao&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>ESG_Situacao_Devolucao__c</errorDisplayField>
+    <errorMessage>Registre devolução só quando o cliente escolheu Devolução.</errorMessage>
+</ValidationRule>

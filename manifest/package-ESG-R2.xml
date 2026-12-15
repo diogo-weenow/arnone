@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Gerencial_ESG/ESG_Academy_Vendas_Descontos</members>
+        <name>Dashboard</name>
+    </types>
+    <types>
+        <members>Gerencial_ESG/ESG_Descontos_Alcada</members>
+        <members>Gerencial_ESG/ESG_Descontos_Vendedor_Curso</members>
+        <members>Gerencial_ESG/ESG_Motivos_Desqualificacao</members>
+        <members>Gerencial_ESG/ESG_Motivos_Perda</members>
+        <members>Gerencial_ESG/ESG_Receita_Curso_Mes_Compra</members>
+        <members>Gerencial_ESG/ESG_Receita_Curso_Mes_Ganho</members>
+        <members>Gerencial_ESG/ESG_Vendas_Canal_Tipo</members>
+        <members>Gerencial_ESG/ESG_Vendas_PJ_A_Receber</members>
+        <name>Report</name>
+    </types>
+    <version>67.0</version>
+</Package>

@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <customErrors>
+        <description>Fault path de todo DML: desfaz o salvamento da campanha com a mensagem da plataforma, para o Marketing saber que os status não foram configurados.</description>
+        <name>Erro_Status_Membro</name>
+        <label>Erro ao configurar os status de membro</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Não foi possível configurar os status de membro da campanha ESG (Inscrito e Participou). Detalhe: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <description>Cria "Inscrito" só se a campanha ainda não tem esse status (idempotente).</description>
+        <name>Decidir_Falta_Inscrito</name>
+        <label>Falta o status Inscrito?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Obter_Status_Participou</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Já existe</defaultConnectorLabel>
+        <rules>
+            <name>Falta_Inscrito</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Status_Inscrito</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Criar_Status_Inscrito</targetReference>
+            </connector>
+            <label>Falta</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Cria "Participou" só se a campanha ainda não tem esse status (idempotente).</description>
+        <name>Decidir_Falta_Participou</name>
+        <label>Falta o status Participou?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Obter_Status_Enviado</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Já existe</defaultConnectorLabel>
+        <rules>
+            <name>Falta_Participou</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Status_Participou</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Criar_Status_Participou</targetReference>
+            </connector>
+            <label>Falta</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Só apaga o status padrão "Sent" se nenhum membro da campanha está com ele.</description>
+        <name>Decidir_Apagar_Enviado</name>
+        <label>Pode apagar Sent?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Obter_Status_Respondeu</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Há membros com Sent</defaultConnectorLabel>
+        <rules>
+            <name>Sem_Membro_Enviado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Status_Enviado</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Obter_Membro_Enviado</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Apagar_Status_Enviado</targetReference>
+            </connector>
+            <label>Sem membros</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Só apaga o status padrão "Responded" se nenhum membro da campanha está com ele.</description>
+        <name>Decidir_Apagar_Respondeu</name>
+        <label>Pode apagar Responded?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Há membros com Responded</defaultConnectorLabel>
+        <rules>
+            <name>Sem_Membro_Respondeu</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obter_Status_Respondeu</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Obter_Membro_Respondeu</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Apagar_Status_Respondeu</targetReference>
+            </connector>
+            <label>Sem membros</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12717 (US-07). Campanha da ESG Academy (Unidade = ESG), na criação ou quando a Unidade passa a ESG: garante os status de membro "Inscrito" (padrão, não respondido, ordem 3) e "Participou" (respondido, ordem 4) e depois apaga, se existirem, os status padrão "Sent" e "Responded" que não tenham membros. Idempotente: só cria o que falta. Os status padrão da plataforma podem vir gravados com o rótulo do idioma de quem cria a campanha (nesta org pt_BR: "Enviado" e "Respondeu"); por isso as consultas aceitam os dois rótulos. A presença é marcada só pelo Marketing; nada aqui deduz presença. AFTER-SAVE; fault path com erro na tela em todo DML.</description>
+    <environments>Default</environments>
+    <interviewLabel>ESG_Campanha_Status_Membro {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>ESG_Campanha_Status_Membro</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>"Inscrito": status padrão da campanha ESG, não respondido. Ao nascer como padrão, tira o padrão do "Sent".</description>
+        <name>Criar_Status_Inscrito</name>
+        <label>Criar o status Inscrito</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Status_Participou</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Erro_Status_Membro</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>CampaignId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>HasResponded</field>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>IsDefault</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Label</field>
+            <value>
+                <stringValue>Inscrito</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SortOrder</field>
+            <value>
+                <numberValue>3.0</numberValue>
+            </value>
+        </inputAssignments>
+        <object>CampaignMemberStatus</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>"Participou": status respondido, marcado só pelo Marketing depois do evento.</description>
+        <name>Criar_Status_Participou</name>
+        <label>Criar o status Participou</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Status_Enviado</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Erro_Status_Membro</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>CampaignId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>HasResponded</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>IsDefault</field>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Label</field>
+            <value>
+                <stringValue>Participou</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SortOrder</field>
+            <value>
+                <numberValue>4.0</numberValue>
+            </value>
+        </inputAssignments>
+        <object>CampaignMemberStatus</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordDeletes>
+        <description>Apaga o status padrão "Sent" (rótulo em inglês ou pt_BR) desta campanha.</description>
+        <name>Apagar_Status_Enviado</name>
+        <label>Apagar o status Sent</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Status_Respondeu</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Erro_Status_Membro</targetReference>
+        </faultConnector>
+        <inputReference>Obter_Status_Enviado</inputReference>
+    </recordDeletes>
+    <recordDeletes>
+        <description>Apaga o status padrão "Responded" (rótulo em inglês ou pt_BR) desta campanha.</description>
+        <name>Apagar_Status_Respondeu</name>
+        <label>Apagar o status Responded</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Erro_Status_Membro</targetReference>
+        </faultConnector>
+        <inputReference>Obter_Status_Respondeu</inputReference>
+    </recordDeletes>
+    <recordLookups>
+        <description>Status padrão "Sent" desta campanha (rótulo em inglês ou pt_BR), se existir.</description>
+        <name>Obter_Status_Enviado</name>
+        <label>Obter o status Sent</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Obter_Membro_Enviado</targetReference>
+        </connector>
+        <filterLogic>1 AND (2 OR 3)</filterLogic>
+        <filters>
+            <field>CampaignId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Label</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Sent</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Label</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Enviado</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CampaignMemberStatus</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Status padrão "Responded" desta campanha (rótulo em inglês ou pt_BR), se existir.</description>
+        <name>Obter_Status_Respondeu</name>
+        <label>Obter o status Responded</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Obter_Membro_Respondeu</targetReference>
+        </connector>
+        <filterLogic>1 AND (2 OR 3)</filterLogic>
+        <filters>
+            <field>CampaignId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Label</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Responded</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Label</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Respondeu</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CampaignMemberStatus</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Algum membro desta campanha com o status Sent?</description>
+        <name>Obter_Membro_Enviado</name>
+        <label>Obter membro com Sent</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Apagar_Enviado</targetReference>
+        </connector>
+        <filterLogic>1 AND (2 OR 3)</filterLogic>
+        <filters>
+            <field>CampaignId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Sent</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Enviado</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CampaignMember</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Algum membro desta campanha com o status Responded?</description>
+        <name>Obter_Membro_Respondeu</name>
+        <label>Obter membro com Responded</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Apagar_Respondeu</targetReference>
+        </connector>
+        <filterLogic>1 AND (2 OR 3)</filterLogic>
+        <filters>
+            <field>CampaignId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Responded</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Respondeu</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CampaignMember</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Status "Inscrito" desta campanha, se já existir.</description>
+        <name>Obter_Status_Inscrito</name>
+        <label>Obter o status Inscrito</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Falta_Inscrito</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>CampaignId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Label</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Inscrito</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CampaignMemberStatus</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Status "Participou" desta campanha, se já existir.</description>
+        <name>Obter_Status_Participou</name>
+        <label>Obter o status Participou</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Decidir_Falta_Participou</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>CampaignId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Label</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Participou</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CampaignMemberStatus</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obter_Status_Inscrito</targetReference>
+        </connector>
+        <filterFormula>AND(
+  ISPICKVAL({!$Record.Unidade__c}, &apos;ESG&apos;),
+  OR(ISNEW(), ISCHANGED({!$Record.Unidade__c}))
+)</filterFormula>
+        <object>Campaign</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1000</triggerOrder>
+</Flow>

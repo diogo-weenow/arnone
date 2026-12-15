@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ESG_Compromisso_Exige_Data</fullName>
+    <active>true</active>
+    <description>US-28 (B8 b): compromisso marcado exige a data; data sem o compromisso é recusada; data não pode ser futura. CLICKUP-12738 / CLICKUP-12736.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &quot;ESG&quot;, OR(AND(ESG_Compromisso_Formalizado__c, ISBLANK(ESG_Data_Compromisso__c)), AND(NOT(ESG_Compromisso_Formalizado__c), NOT(ISBLANK(ESG_Data_Compromisso__c))), ESG_Data_Compromisso__c &gt; TODAY()))</errorConditionFormula>
+    <errorDisplayField>ESG_Data_Compromisso__c</errorDisplayField>
+    <errorMessage>Informe a data do aceite junto com o compromisso formalizado; a data não pode ser futura.</errorMessage>
+</ValidationRule>
