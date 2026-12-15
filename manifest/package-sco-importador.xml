@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>ImportacaoLeadsControllerTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Perfil_Importacao.SCO_Generico</members>
+        <members>Perfil_Importacao_Campo.SCO_Generico_Origem</members>
+        <name>CustomMetadata</name>
+    </types>
+    <version>67.0</version>
+</Package>
