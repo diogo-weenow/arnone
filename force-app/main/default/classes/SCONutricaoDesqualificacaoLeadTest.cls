@@ -10,6 +10,11 @@
  * desqualificar com "Solicitou não ser contatado" (flow SCO_Lead_Optout_Ao_Desqualificar) e a tarefa
  * "Retomar contato" (subflow SCO_Lead_Criar_Tarefa_Retomada, agendado pelo SCO_Lead_Agendar_Retomada).
  * Os cenários T1..T14 rodam com a persona BDR (Standard User + PS_SCO_Comercial, papel Comercial_SCO).
+ *
+ * 14/12/2026 (SCO-lead-sem-nutricao): "Em nutrição" saiu do funil SCO. As VRs de nutrição foram
+ * desativadas, os flows de retomada ficaram sem versão ativa e os testes de nutrição saíram. O Lead
+ * de "agora não" vai a Desqualificado com um dos 6 motivos ex-nutrição e segue com o Marketing; a
+ * desqualificação é reversível (cenários SN-T1, SN-T2, SN-T5, SN-T6, SN-T7 e SN-T8).
  */
 @IsTest
 private class SCONutricaoDesqualificacaoLeadTest {
@@ -20,7 +25,15 @@ private class SCONutricaoDesqualificacaoLeadTest {
   private static final String MSG_OBS_OUTROS = 'Descreva o motivo na observação.';
   private static final String MSG_NUTRICAO_SO_EM_NUTRICAO = 'O motivo da nutrição só pode ser informado no status Em nutrição.';
   private static final String MSG_DESQ_SO_DESQUALIFICADO = 'O motivo da desqualificação só pode ser informado no status Desqualificado.';
-  private static final String ASSUNTO_RETOMADA = 'Retomar contato';
+  /** Os 6 motivos de "agora não" (ex-nutrição), mesmo API name do SCO_Motivo_Nutricao__c. */
+  private static final List<String> MOTIVOS_AGORA_NAO = new List<String>{
+    'Sem orçamento no momento',
+    'Sem timing',
+    'Sem retorno',
+    'Decisor não identificado',
+    'Já tem fornecedor com contrato vigente',
+    'Não compareceu à reunião'
+  };
   private static final String CNPJ_SOL = '11222333000181';
 
   private static Id rt(String devName) {
@@ -70,91 +83,6 @@ private class SCONutricaoDesqualificacaoLeadTest {
     System.assert(erro != null && erro.contains(esperado), 'Esperado "' + esperado + '", veio: ' + erro);
   }
 
-  // 1. Caminho feliz: "Em contato" -> "Em nutrição" com motivo e retomada em 60 dias.
-  @IsTest
-  static void nutricaoCaminhoFeliz() {
-    Lead l = leadSco('Em contato', null);
-
-    Test.startTest();
-    String erro = erroAoAtualizar(
-      new Lead(
-        Id = l.Id,
-        Status = 'Em nutrição',
-        SCO_Motivo_Nutricao__c = 'Sem retorno',
-        SCO_Data_Retomada__c = Date.today().addDays(60)
-      )
-    );
-    Test.stopTest();
-
-    System.assertEquals(null, erro);
-    Lead depois = recarregar(l.Id);
-    System.assertEquals('Em nutrição', depois.Status);
-    System.assertEquals('Sem retorno', depois.SCO_Motivo_Nutricao__c);
-    System.assertEquals(Date.today().addDays(60), depois.SCO_Data_Retomada__c);
-  }
-
-  // 2. Nutrição sem data de retomada é bloqueada; sem motivo também.
-  @IsTest
-  static void nutricaoSemDataOuMotivoBloqueia() {
-    Lead l = leadSco('Em contato', null);
-
-    Test.startTest();
-    String semData = erroAoAtualizar(
-      new Lead(Id = l.Id, Status = 'Em nutrição', SCO_Motivo_Nutricao__c = 'Sem timing')
-    );
-    String semMotivo = erroAoAtualizar(
-      new Lead(Id = l.Id, Status = 'Em nutrição', SCO_Data_Retomada__c = Date.today().addDays(10))
-    );
-    Test.stopTest();
-
-    assertErro(semData, MSG_DATA_RETOMADA);
-    assertErro(semMotivo, MSG_MOTIVO_NUTRICAO);
-    System.assertEquals('Em contato', recarregar(l.Id).Status);
-  }
-
-  // 3. Data de retomada hoje ou no passado é bloqueada (também na criação já em nutrição).
-  @IsTest
-  static void dataRetomadaHojeOuPassadoBloqueia() {
-    Lead l = leadSco('Em contato', null);
-
-    Test.startTest();
-    String hoje = erroAoAtualizar(
-      new Lead(
-        Id = l.Id,
-        Status = 'Em nutrição',
-        SCO_Motivo_Nutricao__c = 'Sem timing',
-        SCO_Data_Retomada__c = Date.today()
-      )
-    );
-    String passado = erroAoAtualizar(
-      new Lead(
-        Id = l.Id,
-        Status = 'Em nutrição',
-        SCO_Motivo_Nutricao__c = 'Sem timing',
-        SCO_Data_Retomada__c = Date.today().addDays(-1)
-      )
-    );
-    String naCriacao;
-    try {
-      insert new Lead(
-        RecordTypeId = rt('SCO'),
-        LastName = 'Lead Criado Nutricao',
-        Company = 'Empresa Criada Nutricao',
-        LeadSource = 'Lista_Outbound',
-        Status = 'Em nutrição',
-        SCO_Motivo_Nutricao__c = 'Sem timing',
-        SCO_Data_Retomada__c = Date.today()
-      );
-    } catch (DmlException e) {
-      naCriacao = e.getMessage();
-    }
-    Test.stopTest();
-
-    assertErro(hoje, MSG_DATA_RETOMADA);
-    assertErro(passado, MSG_DATA_RETOMADA);
-    assertErro(naCriacao, MSG_DATA_RETOMADA);
-  }
-
   // 4. "Desqualificado" exige motivo; com "Outros" a observação passa a ser obrigatória (CLICKUP-12121).
   @IsTest
   static void desqualificadoExigeMotivoEObservacaoComOutros() {
@@ -183,28 +111,6 @@ private class SCONutricaoDesqualificacaoLeadTest {
     Assert.areEqual('Empresa em recuperação judicial.', depois.SCO_Observacao_Desqualificacao__c, 'Observação gravada');
   }
 
-  // 5a. Reunião realizada -> "Em nutrição" exige motivo da reunião sem avanço.
-  @IsTest
-  static void reuniaoRealizadaParaNutricaoExigeMotivo() {
-    Lead l = leadSco('Em contato', Date.today().addDays(-2));
-    Lead nutricao = new Lead(
-      Id = l.Id,
-      Status = 'Em nutrição',
-      SCO_Motivo_Nutricao__c = 'Sem orçamento no momento',
-      SCO_Data_Retomada__c = Date.today().addDays(90)
-    );
-
-    Test.startTest();
-    String bloqueado = erroAoAtualizar(nutricao);
-    nutricao.SCO_Motivo_Reuniao_Sem_Avanco__c = 'Cliente sem orçamento neste semestre.';
-    String liberado = erroAoAtualizar(nutricao);
-    Test.stopTest();
-
-    assertErro(bloqueado, MSG_REUNIAO_SEM_AVANCO);
-    System.assertEquals(null, liberado);
-    System.assertEquals('Em nutrição', recarregar(l.Id).Status);
-  }
-
   // 5b. Reunião realizada -> "Desqualificado" exige motivo da reunião sem avanço.
   @IsTest
   static void reuniaoRealizadaParaDesqualificadoExigeMotivo() {
@@ -222,7 +128,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
     System.assertEquals('Desqualificado', recarregar(l.Id).Status);
   }
 
-  // 6. Sem reunião realizada, nutrição e desqualificação não pedem o motivo da reunião.
+  // 6. Sem reunião realizada, a desqualificação (agora não ou definitiva) não pede o motivo da reunião.
   @IsTest
   static void semReuniaoRealizadaNaoExigeMotivoReuniao() {
     Lead a = leadSco('Em contato', null);
@@ -230,12 +136,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
 
     Test.startTest();
     String nutricao = erroAoAtualizar(
-      new Lead(
-        Id = a.Id,
-        Status = 'Em nutrição',
-        SCO_Motivo_Nutricao__c = 'Decisor não identificado',
-        SCO_Data_Retomada__c = Date.today().addDays(15)
-      )
+      new Lead(Id = a.Id, Status = 'Desqualificado', SCO_Motivo_Desqualificacao__c = 'Decisor não identificado')
     );
     String desq = erroAoAtualizar(
       new Lead(Id = b.Id, Status = 'Desqualificado', SCO_Motivo_Desqualificacao__c = 'Empresa inexistente ou fechada')
@@ -246,17 +147,11 @@ private class SCONutricaoDesqualificacaoLeadTest {
     System.assertEquals(null, desq);
   }
 
-  // 7. Reengajamento: "Em nutrição" -> "Em contato" sem trava, motivo e data preservados.
+  // 7. Reengajamento: Desqualificado com motivo de agora não -> "Em contato" sem trava, motivo preservado.
   @IsTest
   static void reengajamentoPreservaHistorico() {
     Lead l = leadSco('Em contato', null);
-    Date retomada = Date.today().addDays(60);
-    update new Lead(
-      Id = l.Id,
-      Status = 'Em nutrição',
-      SCO_Motivo_Nutricao__c = 'Sem retorno',
-      SCO_Data_Retomada__c = retomada
-    );
+    update new Lead(Id = l.Id, Status = 'Desqualificado', SCO_Motivo_Desqualificacao__c = 'Sem retorno');
 
     Test.startTest();
     String erro = erroAoAtualizar(new Lead(Id = l.Id, Status = 'Em contato'));
@@ -265,8 +160,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
     System.assertEquals(null, erro);
     Lead depois = recarregar(l.Id);
     System.assertEquals('Em contato', depois.Status);
-    System.assertEquals('Sem retorno', depois.SCO_Motivo_Nutricao__c, 'O motivo anterior não pode ser limpo.');
-    System.assertEquals(retomada, depois.SCO_Data_Retomada__c, 'A data anterior não pode ser limpa.');
+    System.assertEquals('Sem retorno', depois.SCO_Motivo_Desqualificacao__c, 'O motivo anterior não pode ser limpo.');
   }
 
   // 8. Isolamento: SOL desqualifica com as regras dela; ADV, ESG e STE seguem sem as VRs SCO.
@@ -379,60 +273,6 @@ private class SCONutricaoDesqualificacaoLeadTest {
     return [SELECT HasOptedOutOfEmail FROM Lead WHERE Id = :leadId].HasOptedOutOfEmail;
   }
 
-  private static List<Task> tarefasRetomada(Id leadId) {
-    return [
-      SELECT Id, OwnerId, ActivityDate, Description, IsClosed
-      FROM Task
-      WHERE WhoId = :leadId AND Subject = :ASSUNTO_RETOMADA
-    ];
-  }
-
-  private static void rodarSubflowRetomada(Id leadId, Date referencia) {
-    Map<String, Object> entradas = new Map<String, Object>{ 'recordId' => leadId, 'dataReferencia' => referencia };
-    Flow.Interview.createInterview('SCO_Lead_Criar_Tarefa_Retomada', entradas).start();
-  }
-
-  /** Lead SCO inserido já em "Em nutrição", com retomada amanhã, dono e BDR responsável informados. */
-  private static Lead leadEmNutricaoAmanha(String marca, Id ownerId, Id bdrResponsavelId) {
-    Lead l = new Lead(
-      RecordTypeId = rt('SCO'),
-      LastName = 'Lead 12121 ' + marca,
-      Company = 'Empresa 12121 ' + marca,
-      LeadSource = 'Lista_Outbound',
-      Status = 'Em nutrição',
-      OwnerId = ownerId,
-      SCO_BDR_Responsavel__c = bdrResponsavelId,
-      SCO_Motivo_Nutricao__c = 'Sem timing',
-      SCO_Data_Retomada__c = Date.today().addDays(1)
-    );
-    insert l;
-    return l;
-  }
-
-  // T1. BDR: "Em contato" -> "Em nutrição" com "Sem orçamento no momento" e retomada em +60 dias salva.
-  @IsTest
-  static void t1BdrNutricaoSemOrcamentoSalva() {
-    User b = persona('t1');
-    Lead l = leadDoBdr(b, 'T1', 'Em contato');
-
-    Test.startTest();
-    String erro = erroComo(
-      b,
-      new Lead(
-        Id = l.Id,
-        Status = 'Em nutrição',
-        SCO_Motivo_Nutricao__c = 'Sem orçamento no momento',
-        SCO_Data_Retomada__c = Date.today().addDays(60)
-      )
-    );
-    Test.stopTest();
-
-    Assert.isNull(erro, 'Nutrição com motivo v4 e data futura deve salvar.');
-    Lead depois = recarregar(l.Id);
-    Assert.areEqual('Em nutrição', depois.Status, 'Status');
-    Assert.areEqual('Sem orçamento no momento', depois.SCO_Motivo_Nutricao__c, 'Motivo v4 gravado');
-  }
-
   // T2. BDR: "Desqualificado" sem motivo é recusado com a mensagem mantida.
   @IsTest
   static void t2BdrDesqualificadoSemMotivoRecusa() {
@@ -482,31 +322,6 @@ private class SCONutricaoDesqualificacaoLeadTest {
     Lead depois = recarregar(l.Id);
     Assert.areEqual('Fora do perfil', depois.SCO_Motivo_Desqualificacao__c, 'Motivo gravado');
     Assert.isNull(depois.SCO_Observacao_Desqualificacao__c, 'Sem observação');
-  }
-
-  // T5. Regressão: reunião realizada -> "Em nutrição" sem motivo de reunião sem avanço bloqueia.
-  @IsTest
-  static void t5BdrReuniaoRealizadaParaNutricaoBloqueia() {
-    User b = persona('t5');
-    Lead l = leadDoBdr(b, 'T5', 'Em contato');
-    System.runAs(b) {
-      update new Lead(Id = l.Id, SCO_Data_Reuniao_Realizada__c = Date.today().addDays(-1));
-    }
-
-    Test.startTest();
-    String erro = erroComo(
-      b,
-      new Lead(
-        Id = l.Id,
-        Status = 'Em nutrição',
-        SCO_Motivo_Nutricao__c = 'Sem orçamento no momento',
-        SCO_Data_Retomada__c = Date.today().addDays(30)
-      )
-    );
-    Test.stopTest();
-
-    assertErro(erro, MSG_REUNIAO_SEM_AVANCO);
-    Assert.areEqual('Em contato', recarregar(l.Id).Status, 'Status não muda');
   }
 
   // T6. "Desqualificado" + "Solicitou não ser contatado" marca Email Opt Out (transição e criação).
@@ -581,36 +396,6 @@ private class SCONutricaoDesqualificacaoLeadTest {
     Assert.isTrue(c.HasOptedOutOfEmail, 'O Contato deve herdar o Email Opt Out.');
   }
 
-  // T9. Lead em "Em contato" recebendo Motivo da nutrição é recusado.
-  @IsTest
-  static void t9MotivoNutricaoForaDoStatusRecusa() {
-    User b = persona('t9');
-    Lead l = leadDoBdr(b, 'T9', 'Em contato');
-    String naCriacao;
-
-    Test.startTest();
-    String erro = erroComo(b, new Lead(Id = l.Id, SCO_Motivo_Nutricao__c = 'Sem retorno'));
-    System.runAs(b) {
-      try {
-        insert new Lead(
-          RecordTypeId = rt('SCO'),
-          LastName = 'Lead 12121 T9 criacao',
-          Company = 'Empresa 12121 T9 criacao',
-          LeadSource = 'Lista_Outbound',
-          Status = 'Em contato',
-          SCO_Motivo_Nutricao__c = 'Sem retorno'
-        );
-      } catch (DmlException e) {
-        naCriacao = e.getMessage();
-      }
-    }
-    Test.stopTest();
-
-    assertErro(erro, MSG_NUTRICAO_SO_EM_NUTRICAO);
-    assertErro(naCriacao, MSG_NUTRICAO_SO_EM_NUTRICAO);
-    Assert.isNull(recarregar(l.Id).SCO_Motivo_Nutricao__c, 'Motivo não gravado');
-  }
-
   // T10. Lead em "Em contato" recebendo Motivo da desqualificação é recusado.
   @IsTest
   static void t10MotivoDesqualificacaoForaDoStatusRecusa() {
@@ -625,99 +410,7 @@ private class SCONutricaoDesqualificacaoLeadTest {
     Assert.isNull(recarregar(l.Id).SCO_Motivo_Desqualificacao__c, 'Motivo não gravado');
   }
 
-  // T11. Nutrição -> "Em contato": o motivo permanece (não limpa); apagar o valor é permitido.
-  @IsTest
-  static void t11SairDaNutricaoMantemMotivoEApagarPermitido() {
-    User b = persona('t11');
-    Lead l = leadDoBdr(b, 'T11', 'Em contato');
-    System.runAs(b) {
-      update new Lead(
-        Id = l.Id,
-        Status = 'Em nutrição',
-        SCO_Motivo_Nutricao__c = 'Já tem fornecedor com contrato vigente',
-        SCO_Data_Retomada__c = Date.today().addDays(20)
-      );
-    }
-
-    Test.startTest();
-    String volta = erroComo(b, new Lead(Id = l.Id, Status = 'Em contato'));
-    String edicao = erroComo(b, new Lead(Id = l.Id, Description = 'Retomou o contato.'));
-    Lead antesDeApagar = recarregar(l.Id);
-    String apagar = erroComo(b, new Lead(Id = l.Id, SCO_Motivo_Nutricao__c = null));
-    Test.stopTest();
-
-    Assert.isNull(volta, 'Voltar para Em contato salva.');
-    Assert.isNull(edicao, 'Editar outro campo com motivo antigo salva.');
-    Assert.areEqual(
-      'Já tem fornecedor com contrato vigente',
-      antesDeApagar.SCO_Motivo_Nutricao__c,
-      'O motivo não pode ser limpo automaticamente.'
-    );
-    Assert.isNull(apagar, 'Apagar o valor é permitido.');
-    Assert.isNull(recarregar(l.Id).SCO_Motivo_Nutricao__c, 'Valor apagado');
-  }
-
-  // T12. Subflow SCO_Lead_Criar_Tarefa_Retomada: dono, idempotência, elegibilidade e BDR inativo.
-  @IsTest
-  static void t12SubflowCriaTarefaRetomada() {
-    User b = persona('t12a');
-    User dono = persona('t12b');
-    User inativo = persona('t12c');
-    Lead comBdr = leadEmNutricaoAmanha('T12 com BDR', dono.Id, b.Id);
-    Lead semBdr = leadEmNutricaoAmanha('T12 sem BDR', dono.Id, null);
-    Lead foraNutricao = leadEmNutricaoAmanha('T12 fora', dono.Id, b.Id);
-    update new Lead(Id = foraNutricao.Id, Status = 'Em contato');
-    Lead bdrInativo = leadEmNutricaoAmanha('T12 inativo', dono.Id, inativo.Id);
-    System.runAs(new User(Id = UserInfo.getUserId())) {
-      update new User(Id = inativo.Id, IsActive = false);
-    }
-    Date amanha = Date.today().addDays(1);
-
-    Test.startTest();
-    rodarSubflowRetomada(comBdr.Id, amanha);
-    rodarSubflowRetomada(comBdr.Id, amanha); // idempotência
-    rodarSubflowRetomada(semBdr.Id, amanha);
-    rodarSubflowRetomada(foraNutricao.Id, amanha);
-    rodarSubflowRetomada(bdrInativo.Id, amanha);
-    rodarSubflowRetomada(semBdr.Id, Date.today()); // data de referência diferente da retomada
-    Test.stopTest();
-
-    List<Task> tComBdr = tarefasRetomada(comBdr.Id);
-    Assert.areEqual(1, tComBdr.size(), 'Uma tarefa só, mesmo com duas execuções.');
-    Assert.areEqual(b.Id, tComBdr[0].OwnerId, 'Dono = BDR responsável ativo.');
-    Assert.areEqual(amanha, tComBdr[0].ActivityDate, 'Vence na data de retomada.');
-    Assert.areEqual(
-      'Lead em nutrição. Motivo: Sem timing / não é prioridade agora',
-      tComBdr[0].Description,
-      'Descrição com o rótulo do motivo.'
-    );
-    List<Task> tSemBdr = tarefasRetomada(semBdr.Id);
-    Assert.areEqual(1, tSemBdr.size(), 'Sem BDR: uma tarefa.');
-    Assert.areEqual(dono.Id, tSemBdr[0].OwnerId, 'Sem BDR: dono do Lead.');
-    Assert.areEqual(0, tarefasRetomada(foraNutricao.Id).size(), 'Fora de nutrição: nenhuma tarefa.');
-    List<Task> tInativo = tarefasRetomada(bdrInativo.Id);
-    Assert.areEqual(1, tInativo.size(), 'BDR inativo: uma tarefa.');
-    Assert.areEqual(dono.Id, tInativo[0].OwnerId, 'BDR inativo: dono do Lead.');
-  }
-
-  // T12b. Lead em fila e sem BDR: nenhuma tarefa.
-  @IsTest
-  static void t12bLeadEmFilaSemBdrNaoCriaTarefa() {
-    Group fila = new Group(Name = 'Fila 12121 Teste', Type = 'Queue');
-    System.runAs(new User(Id = UserInfo.getUserId())) {
-      insert fila;
-      insert new QueueSobject(QueueId = fila.Id, SobjectType = 'Lead');
-    }
-    Lead l = leadEmNutricaoAmanha('T12b fila', fila.Id, null);
-
-    Test.startTest();
-    rodarSubflowRetomada(l.Id, Date.today().addDays(1));
-    Test.stopTest();
-
-    Assert.areEqual(0, tarefasRetomada(l.Id).size(), 'Dono fila e sem BDR: nenhuma tarefa.');
-  }
-
-  // T13. Volume: 200 Leads SCO para "Em nutrição" com data futura, sem erro de limite.
+  // T13 / SN-T8. Volume: 200 Leads SCO levados a Desqualificado com "Sem orçamento no momento" num só DML.
   @IsTest
   static void t13VolumeNutricao() {
     User b = persona('t13');
@@ -737,9 +430,8 @@ private class SCONutricaoDesqualificacaoLeadTest {
       insert leads;
     }
     for (Lead l : leads) {
-      l.Status = 'Em nutrição';
-      l.SCO_Motivo_Nutricao__c = 'Sem retorno';
-      l.SCO_Data_Retomada__c = Date.today().addDays(45);
+      l.Status = 'Desqualificado';
+      l.SCO_Motivo_Desqualificacao__c = 'Sem orçamento no momento';
     }
 
     Test.startTest();
@@ -750,8 +442,16 @@ private class SCONutricaoDesqualificacaoLeadTest {
 
     Assert.areEqual(
       200,
-      [SELECT COUNT() FROM Lead WHERE Id IN :leads AND Status = 'Em nutrição' AND SCO_Data_Retomada__c != null],
-      '200 Leads em nutrição.'
+      [
+        SELECT COUNT()
+        FROM Lead
+        WHERE
+          Id IN :leads
+          AND Status = 'Desqualificado'
+          AND SCO_Motivo_Desqualificacao__c = 'Sem orçamento no momento'
+          AND SCO_Data_Retomada__c = NULL
+      ],
+      '200 Leads desqualificados com motivo de agora não, sem data de retomada.'
     );
   }
 
@@ -780,5 +480,147 @@ private class SCONutricaoDesqualificacaoLeadTest {
     Assert.isNull(erro, 'SOL desqualifica com as regras dela. Erro: ' + erro);
     Assert.areEqual('Desqualificado', recarregar(sol.Id).Status, 'Status SOL');
     Assert.isFalse(optOut(sol.Id), 'Opt-out é só da S Company.');
+  }
+
+  // ---------------------------------------------------------------------------
+  // 14/12/2026 — Em nutrição saiu do funil SCO (SN-T1..SN-T7).
+  // ---------------------------------------------------------------------------
+
+  // SN-T1 (+T9 persona). Desqualificado com cada um dos 6 motivos de agora não salva, sem data de retomada.
+  @IsTest
+  static void snT1SeisMotivosAgoraNaoSalvamSemRetomada() {
+    User b = persona('sn1');
+    List<Lead> leads = new List<Lead>();
+    for (Integer i = 0; i < MOTIVOS_AGORA_NAO.size(); i++) {
+      leads.add(
+        new Lead(
+          RecordTypeId = rt('SCO'),
+          LastName = 'Lead SN T1 ' + i,
+          Company = 'Empresa SN T1 ' + i,
+          LeadSource = 'Lista_Outbound',
+          Status = 'Em contato'
+        )
+      );
+    }
+    System.runAs(b) {
+      insert leads;
+    }
+    Map<Id, String> esperado = new Map<Id, String>();
+    List<Lead> desq = new List<Lead>();
+    for (Integer i = 0; i < leads.size(); i++) {
+      esperado.put(leads[i].Id, MOTIVOS_AGORA_NAO[i]);
+      desq.add(new Lead(Id = leads[i].Id, Status = 'Desqualificado', SCO_Motivo_Desqualificacao__c = MOTIVOS_AGORA_NAO[i]));
+    }
+    List<String> erros = new List<String>();
+
+    Test.startTest();
+    System.runAs(b) {
+      List<Database.SaveResult> rs = Database.update(desq, false);
+      for (Integer i = 0; i < rs.size(); i++) {
+        if (!rs[i].isSuccess()) {
+          erros.add(MOTIVOS_AGORA_NAO[i] + ': ' + rs[i].getErrors());
+        }
+      }
+    }
+    Test.stopTest();
+
+    Assert.isTrue(erros.isEmpty(), 'Os 6 motivos de agora não devem salvar. Erros: ' + erros);
+    for (Lead d : [SELECT Id, Status, SCO_Motivo_Desqualificacao__c, SCO_Data_Retomada__c FROM Lead WHERE Id IN :leads]) {
+      Assert.areEqual('Desqualificado', d.Status, 'Status');
+      Assert.areEqual(esperado.get(d.Id), d.SCO_Motivo_Desqualificacao__c, 'Motivo gravado');
+      Assert.isNull(d.SCO_Data_Retomada__c, 'Nenhuma data de retomada exigida nem gravada.');
+    }
+  }
+
+  // SN-T2. Status "Em nutrição" sem motivo e sem data salva via DML: nenhuma VR de nutrição dispara.
+  @IsTest
+  static void snT2EmNutricaoSemMotivoNemDataNaoDisparaVr() {
+    Lead l = leadSco('Em contato', null);
+    String naCriacao;
+
+    Test.startTest();
+    String erro = erroAoAtualizar(new Lead(Id = l.Id, Status = 'Em nutrição'));
+    try {
+      insert new Lead(
+        RecordTypeId = rt('SCO'),
+        LastName = 'Lead SN T2 criacao',
+        Company = 'Empresa SN T2 criacao',
+        LeadSource = 'Lista_Outbound',
+        Status = 'Em nutrição'
+      );
+    } catch (DmlException e) {
+      naCriacao = e.getMessage();
+    }
+    Test.stopTest();
+
+    for (String e : new List<String>{ erro, naCriacao }) {
+      Assert.isTrue(
+        e == null ||
+        (!e.contains(MSG_MOTIVO_NUTRICAO) && !e.contains(MSG_DATA_RETOMADA) && !e.contains(MSG_NUTRICAO_SO_EM_NUTRICAO)),
+        'Nenhuma VR de nutrição pode disparar. Veio: ' + e
+      );
+    }
+    Assert.isNull(erro, 'Em nutrição sem motivo e sem data salva via DML. Erro: ' + erro);
+    Assert.isNull(naCriacao, 'Criação em Em nutrição sem motivo e sem data salva. Erro: ' + naCriacao);
+    Lead depois = recarregar(l.Id);
+    Assert.areEqual('Em nutrição', depois.Status, 'Status gravado');
+    Assert.isNull(depois.SCO_Motivo_Nutricao__c, 'Sem motivo de nutrição');
+    Assert.isNull(depois.SCO_Data_Retomada__c, 'Sem data de retomada');
+  }
+
+  // SN-T5. Reunião realizada -> Desqualificado (agora não) sem o motivo da reunião sem avanço é barrado; com ele, salva.
+  @IsTest
+  static void snT5ReuniaoRealizadaDesqualificaAgoraNaoExigeMotivoReuniao() {
+    User b = persona('sn5');
+    Lead l = leadDoBdr(b, 'SN T5', 'Em contato');
+    System.runAs(b) {
+      update new Lead(Id = l.Id, SCO_Data_Reuniao_Realizada__c = Date.today().addDays(-1));
+    }
+    Lead desq = new Lead(Id = l.Id, Status = 'Desqualificado', SCO_Motivo_Desqualificacao__c = 'Sem orçamento no momento');
+
+    Test.startTest();
+    String bloqueado = erroComo(b, desq);
+    desq.SCO_Motivo_Reuniao_Sem_Avanco__c = 'Cliente sem orçamento neste semestre.';
+    String liberado = erroComo(b, desq);
+    Test.stopTest();
+
+    assertErro(bloqueado, MSG_REUNIAO_SEM_AVANCO);
+    Assert.isNull(liberado, 'Com o motivo da reunião sem avanço deve salvar. Erro: ' + liberado);
+    Lead depois = recarregar(l.Id);
+    Assert.areEqual('Desqualificado', depois.Status, 'Status gravado');
+    Assert.areEqual('Sem orçamento no momento', depois.SCO_Motivo_Desqualificacao__c, 'Motivo gravado');
+  }
+
+  // SN-T6. Motivo "Sem retorno" fora de Desqualificado é barrado (VR SCO_Motivo_Desqualif_So_Desqualificado).
+  @IsTest
+  static void snT6SemRetornoForaDeDesqualificadoBarrado() {
+    User b = persona('sn6');
+    Lead l = leadDoBdr(b, 'SN T6', 'Em contato');
+
+    Test.startTest();
+    String erro = erroComo(b, new Lead(Id = l.Id, SCO_Motivo_Desqualificacao__c = 'Sem retorno'));
+    Test.stopTest();
+
+    assertErro(erro, MSG_DESQ_SO_DESQUALIFICADO);
+    Assert.isNull(recarregar(l.Id).SCO_Motivo_Desqualificacao__c, 'Motivo não gravado');
+  }
+
+  // SN-T7 (+T9 persona). Desqualificado com motivo de agora não volta a Novo e salva; o motivo continua gravado.
+  @IsTest
+  static void snT7DesqualificadoAgoraNaoVoltaANovo() {
+    User b = persona('sn7');
+    Lead l = leadDoBdr(b, 'SN T7', 'Em contato');
+    System.runAs(b) {
+      update new Lead(Id = l.Id, Status = 'Desqualificado', SCO_Motivo_Desqualificacao__c = 'Sem timing');
+    }
+
+    Test.startTest();
+    String erro = erroComo(b, new Lead(Id = l.Id, Status = 'Novo'));
+    Test.stopTest();
+
+    Assert.isNull(erro, 'A desqualificação é reversível: voltar a Novo salva. Erro: ' + erro);
+    Lead depois = recarregar(l.Id);
+    Assert.areEqual('Novo', depois.Status, 'Status');
+    Assert.areEqual('Sem timing', depois.SCO_Motivo_Desqualificacao__c, 'O motivo fica como histórico.');
   }
 }

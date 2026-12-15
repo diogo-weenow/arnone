@@ -15,7 +15,6 @@ private class SCOStatusAutomaticoLeadTest {
   private static final String NOVO = 'Novo';
   private static final String EM_CONTATO = 'Em contato';
   private static final String REUNIAO = 'Reunião agendada';
-  private static final String NUTRICAO = 'Em nutrição';
   private static final String DESQUALIFICADO = 'Desqualificado';
 
   @TestSetup
@@ -75,12 +74,14 @@ private class SCOStatusAutomaticoLeadTest {
   }
 
   private static Lead leadSco(String status) {
+    return leadSco(status, 'Fora do perfil');
+  }
+
+  /** Lead SCO no status; em Desqualificado, grava o motivo informado (ex.: "Sem retorno", motivo de agora não). */
+  private static Lead leadSco(String status, String motivoDesqualificacao) {
     Lead l = novoLeadSco(status, 0);
-    if (status == NUTRICAO) {
-      l.SCO_Motivo_Nutricao__c = 'Sem retorno';
-      l.SCO_Data_Retomada__c = Date.today().addDays(30);
-    } else if (status == DESQUALIFICADO) {
-      l.SCO_Motivo_Desqualificacao__c = 'Fora do perfil';
+    if (status == DESQUALIFICADO) {
+      l.SCO_Motivo_Desqualificacao__c = motivoDesqualificacao;
     }
     insert l;
     return l;
@@ -203,15 +204,16 @@ private class SCOStatusAutomaticoLeadTest {
     }
   }
 
-  // T6. Lead em nutrição não retrocede.
+  // T6. Lead Desqualificado com motivo de agora não ("Sem retorno") não retrocede.
+  //     (14/12/2026: "Em nutrição" saiu do funil SCO; o caso equivalente é o Desqualificado.)
   @IsTest
   static void t6NutricaoNaoRetrocede() {
     System.runAs(bdr()) {
-      Lead l = leadSco(NUTRICAO);
+      Lead l = leadSco(DESQUALIFICADO, 'Sem retorno');
       Test.startTest();
       insert tarefa(l.Id, 'Completed', 'Call');
       Test.stopTest();
-      Assert.areEqual(NUTRICAO, recarregar(l.Id).Status, 'Em nutrição não volta para Em contato.');
+      Assert.areEqual(DESQUALIFICADO, recarregar(l.Id).Status, 'Desqualificado (Sem retorno) não volta para Em contato.');
     }
   }
 
@@ -269,22 +271,23 @@ private class SCOStatusAutomaticoLeadTest {
     }
   }
 
-  // T10. Em nutrição e Desqualificado não mudam com evento.
+  // T10 (SN-T4). Desqualificado com motivo de agora não ("Sem retorno") e com motivo
+  //      definitivo não mudam com evento: nem Status nem data agendada.
   @IsTest
   static void t10NutricaoEDesqualificadoNaoMudam() {
     System.runAs(bdr()) {
-      Lead leadNutricao = leadSco(NUTRICAO);
+      Lead leadAgoraNao = leadSco(DESQUALIFICADO, 'Sem retorno');
       Lead leadDesq = leadSco(DESQUALIFICADO);
       Test.startTest();
       insert new List<Event>{
-        evento(leadNutricao.Id, dezHoras(2)),
+        evento(leadAgoraNao.Id, dezHoras(2)),
         evento(leadDesq.Id, dezHoras(2))
       };
       Test.stopTest();
-      Lead n = recarregar(leadNutricao.Id);
+      Lead n = recarregar(leadAgoraNao.Id);
       Lead d = recarregar(leadDesq.Id);
-      Assert.areEqual(NUTRICAO, n.Status, 'Em nutrição não muda.');
-      Assert.isNull(n.SCO_Data_Reuniao_Agendada__c, 'Em nutrição não ganha data.');
+      Assert.areEqual(DESQUALIFICADO, n.Status, 'Desqualificado (Sem retorno) não muda.');
+      Assert.isNull(n.SCO_Data_Reuniao_Agendada__c, 'Desqualificado (Sem retorno) não ganha data.');
       Assert.areEqual(DESQUALIFICADO, d.Status, 'Desqualificado não muda.');
       Assert.isNull(d.SCO_Data_Reuniao_Agendada__c, 'Desqualificado não ganha data.');
     }

@@ -143,6 +143,7 @@ private class SCOConfirmacaoReuniaoTest {
         SCO_Data_Reuniao_Realizada__c,
         SCO_Motivo_Nutricao__c,
         SCO_Data_Retomada__c,
+        SCO_Motivo_Desqualificacao__c,
         SCO_Executivo_Responsavel__c
       FROM Lead
       WHERE Id = :leadId
@@ -458,10 +459,11 @@ private class SCOConfirmacaoReuniaoTest {
     Assert.isTrue(ts[0].Description.contains('1 de 3'), 'T10: Description "1 de 3".');
   }
 
-  // T11. "Não compareceu" com contador 3 -> "Em nutrição", motivo, retomada +60,
-  //      contador 3, sem tarefa de reagendamento.
+  // T11 (SN-T3, 14/12/2026). "Não compareceu" com contador 3 -> "Desqualificado" com
+  //      motivo "Não compareceu à reunião"; data de retomada e motivo de nutrição
+  //      inalterados; contador 3; sem tarefa de reagendamento. ("Em nutrição" saiu do funil.)
   @IsTest
-  static void t11TerceiroReagendamentoVaiParaNutricao() {
+  static void t11TerceiroReagendamentoDesqualifica() {
     User exec = usuario('exec');
     Lead l = novoLeadReuniao(sp(2026, 11, 10, 10, 0), exec.Id);
     l.SCO_Reagendamentos__c = 3;
@@ -474,9 +476,10 @@ private class SCOConfirmacaoReuniaoTest {
 
     Assert.isTrue(r.isSuccess(), 'T11: conclusão aceita. ' + erros(r));
     Lead d = ler(l.Id);
-    Assert.areEqual('Em nutrição', d.Status, 'T11: Lead em nutrição.');
-    Assert.areEqual('Não compareceu à reunião', d.SCO_Motivo_Nutricao__c, 'T11: motivo.');
-    Assert.areEqual(Date.today().addDays(60), d.SCO_Data_Retomada__c, 'T11: retomada em 60 dias.');
+    Assert.areEqual('Desqualificado', d.Status, 'T11: Lead desqualificado.');
+    Assert.areEqual('Não compareceu à reunião', d.SCO_Motivo_Desqualificacao__c, 'T11: motivo da desqualificação.');
+    Assert.isNull(d.SCO_Motivo_Nutricao__c, 'T11: motivo da nutrição não é gravado.');
+    Assert.isNull(d.SCO_Data_Retomada__c, 'T11: data de retomada não é gravada.');
     Assert.areEqual(3, d.SCO_Reagendamentos__c, 'T11: contador fica em 3.');
     Assert.areEqual(0, tarefas(l.Id, TIPO_REAGENDAMENTO).size(), 'T11: sem tarefa de reagendamento.');
   }

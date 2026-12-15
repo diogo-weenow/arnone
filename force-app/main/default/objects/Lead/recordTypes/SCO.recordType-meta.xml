@@ -275,11 +275,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Decisor não identificado</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Empresa inexistente ou fechada</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Fora do perfil</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Já tem fornecedor com contrato vigente</fullName>
             <default>false</default>
         </values>
         <values>
@@ -291,11 +299,27 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Não compareceu à reunião</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Outros</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Perda por preço do pré-orçamento</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem orçamento no momento</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem retorno</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem timing</fullName>
             <default>false</default>
         </values>
         <values>
