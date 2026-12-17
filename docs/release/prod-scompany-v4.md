@@ -72,6 +72,17 @@ Depois da validação, faça **sempre**, com sucesso ou falha:
 1. reagende os 4 jobs (passo 3.1);
 2. confira o estado das PSA do Omar.
 
+**Validação feita em 17/12/2026:** `0AfN50000022V8DKAU`, status Succeeded.
+
+| Item | Resultado |
+|---|---|
+| Componentes | 240 de 240 |
+| Testes | 1330, com 0 falhas |
+| Flows cobertos | 79 de 103 (76,7%) |
+| Menor cobertura de Apex do pacote | `SCOExecutivoResponsavelInvocable`, 76,9% |
+
+A primeira tentativa, `0AfN50000022V09KAE`, falhou antes dos testes: o `Opportunity.object` tinha `<fields>` duplicados do compact layout. A correção está no commit `3b09607`.
+
 ## 2. Deploy (quick deploy da validação), só com autorização do deploy
 
 1. Repita o passo 0.4: desagende os 4 jobs.
