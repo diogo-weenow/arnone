@@ -39,18 +39,6 @@
         <fields>OwnerId</fields>
         <label>Oportunidade — S Company</label>
     </compactLayouts>
-        <fields>Name</fields>
-        <fields>AccountId</fields>
-        <fields>StageName</fields>
-        <fields>Amount</fields>
-        <fields>CloseDate</fields>
-        <fields>OwnerId</fields>
-        <fields>Name</fields>
-        <fields>AccountId</fields>
-        <fields>StageName</fields>
-        <fields>Amount</fields>
-        <fields>CloseDate</fields>
-        <fields>OwnerId</fields>
     <fields>
         <fullName>SCO_BDR_Responsavel__c</fullName>
         <deleteConstraint>SetNull</deleteConstraint>
