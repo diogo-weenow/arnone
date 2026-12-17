@@ -368,6 +368,95 @@ private class SCODistribuicaoLeadTest {
     Assert.areEqual(200, estado().Total_Distribuido__c, 'Total = 200.');
   }
 
+  // ---------------------------------------------------------------- Formulário (correção 17/12/2026)
+
+  /** Usuário de integração com o perfil System Administrator (quem grava o Lead do formulário). */
+  private static User integracao() {
+    User u;
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      Id perfil = [SELECT Id FROM Profile WHERE Name = 'System Administrator' LIMIT 1].Id;
+      u = usuario('integracao', perfil, null);
+      insert u;
+    }
+    return u;
+  }
+
+  // T19. Integração (System Administrator) cria Lead "Formulário" -> B, "Rodízio".
+  @IsTest
+  static void t19FormularioDaIntegracaoEntraNoRodizio() {
+    usarGrupoTeste();
+    List<User> b = bdrs();
+    ponteiro(b[0].Id, true);
+    User integ = integracao();
+    Lead l = novoLead('Formulário', 19);
+
+    Test.startTest();
+    System.runAs(integ) {
+      insert l;
+    }
+    Test.stopTest();
+
+    Lead d = ler(l.Id);
+    Assert.isTrue(SCODistribuicaoLeadService.ORIGENS_INBOUND.contains('Formulário'), 'Formulário é origem inbound.');
+    Assert.areEqual(b[1].Id, d.OwnerId, 'Formulário vai para o próximo BDR do rodízio (B).');
+    Assert.areEqual('Rodízio', d.SCO_Distribuicao__c, 'Formulário: resultado Rodízio.');
+    Assert.areNotEqual(integ.Id, d.OwnerId, 'O usuário de integração não fica como dono.');
+    Assert.areEqual(1, estado().Total_Distribuido__c, 'Total soma 1.');
+  }
+
+  // T20. Integração cria "Lista_Outbound" -> continua "Fora do rodízio", dono inalterado.
+  @IsTest
+  static void t20OutboundDaIntegracaoContinuaFora() {
+    usarGrupoTeste();
+    List<User> b = bdrs();
+    ponteiro(b[0].Id, true);
+    User integ = integracao();
+    Lead l = novoLead('Lista_Outbound', 20);
+
+    Test.startTest();
+    System.runAs(integ) {
+      insert l;
+    }
+    Test.stopTest();
+
+    Lead d = ler(l.Id);
+    Assert.areEqual('Fora do rodízio', d.SCO_Distribuicao__c, 'Lista_Outbound continua fora do rodízio.');
+    Assert.areEqual(integ.Id, d.OwnerId, 'Outbound: dono inalterado.');
+    Assert.areEqual(0, estado().Total_Distribuido__c, 'Total inalterado.');
+  }
+
+  // T21. Lote de 200 "Formulário" pela integração: todos no rodízio, sem erro.
+  @IsTest
+  static void t21Volume200Formulario() {
+    usarGrupoTeste();
+    List<User> b = bdrs();
+    User integ = integracao();
+    List<Lead> ls = new List<Lead>();
+    for (Integer i = 0; i < 200; i++) {
+      ls.add(novoLead('Formulário', 2000 + i));
+    }
+
+    Test.startTest();
+    List<Database.SaveResult> rs;
+    System.runAs(integ) {
+      rs = Database.insert(ls, false);
+    }
+    Test.stopTest();
+
+    for (Database.SaveResult r : rs) {
+      Assert.isTrue(r.isSuccess(), 'Lote de 200 sem erro: ' + r.getErrors());
+    }
+    Set<Id> donos = new Set<Id>{ b[0].Id, b[1].Id, b[2].Id };
+    Integer noRodizio = 0;
+    for (Lead d : [SELECT OwnerId, SCO_Distribuicao__c FROM Lead WHERE Id IN :ls]) {
+      Assert.areEqual('Rodízio', d.SCO_Distribuicao__c, 'Todos os 200 no rodízio.');
+      Assert.isTrue(donos.contains(d.OwnerId), 'Dono é um BDR do rodízio.');
+      noRodizio++;
+    }
+    Assert.areEqual(200, noRodizio, '200 Leads distribuídos.');
+    Assert.areEqual(200, estado().Total_Distribuido__c, 'Total = 200.');
+  }
+
   // T9. Dois inserts em sequência: o segundo continua do seguinte.
   @IsTest
   static void t09DoisInsertsContinuamARotacao() {

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>SCODistribuicaoLeadService</members>
+        <members>SCODistribuicaoLeadTest</members>
+        <members>SCOProdutosDescontoTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Operacional_SCO/SCO_Leads_Status_Origem</members>
+        <members>Operacional_SCO/SCO_Pipeline_Executivo</members>
+        <members>Operacional_SCO/SCO_Pipeline_Produto</members>
+        <name>Report</name>
+    </types>
+    <types>
+        <members>Opportunity.SCO_Emissao_Exige_Desconto_Aprovado</members>
+        <name>ValidationRule</name>
+    </types>
+    <version>67.0</version>
+</Package>
