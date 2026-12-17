@@ -1329,6 +1329,27 @@ $RecordType.DeveloperName &lt;&gt; &apos;SCO&apos;
         <errorMessage>Informe o valor da despesa.</errorMessage>
     </validationRules>
     <validationRules>
+        <fullName>SCO_Emissao_Exige_Desconto_Aprovado</fullName>
+        <active>true</active>
+        <description>S Company: em Proposta Emitida ou Ganho, o maior desconto do ECOA (&gt;= 50%) precisa ser &lt;= SCO_Desconto_Aprovado__c e a aprovação não pode estar Pendente. Fecha o recall (Não necessária) e o salto direto para Ganho. CLICKUP-12156, correção 17/12/2026.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  OR(
+    ISPICKVAL(StageName, &apos;Proposta Emitida&apos;),
+    ISPICKVAL(StageName, &apos;Ganho&apos;)
+  ),
+  OR(
+    ISPICKVAL(SCO_Status_Aprovacao_Desconto__c, &apos;Pendente&apos;),
+    AND(
+      BLANKVALUE(SCO_Maior_Desconto_ECOA__c, 0) &gt;= 0.5,
+      BLANKVALUE(SCO_Maior_Desconto_ECOA__c, 0) &gt; BLANKVALUE(SCO_Desconto_Aprovado__c, 0)
+    )
+  )
+)</errorConditionFormula>
+        <errorDisplayField>StageName</errorDisplayField>
+        <errorMessage>O maior desconto do ECOA (50% ou mais) precisa estar aprovado antes de emitir a proposta ou marcar como Ganho. Volte para &quot;Proposta em Emissão&quot; e ajuste o desconto da linha para reenviar à aprovação.</errorMessage>
+    </validationRules>
+    <validationRules>
         <fullName>SCO_Ganho_Exige_Anexos</fullName>
         <active>true</active>
         <description>S Company: Ganho exige arquivo ligado do tipo &quot;Documento assinado&quot; e outro do tipo &quot;Proposta comercial&quot; (caixas do SCOAnexosOportunidadeService). Só avalia na entrada da etapa. CLICKUP-12148.</description>

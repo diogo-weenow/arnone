@@ -11,6 +11,8 @@
         <members>SCOConfirmacaoReuniaoTest</members>
         <members>SCOConversaoLeadTest</members>
         <members>SCODistribuicaoLeadInvocable</members>
+        <members>SCODistribuicaoLeadService</members>
+        <members>SCODistribuicaoLeadTest</members>
         <members>SCOEncerramentoOportunidadeTest</members>
         <members>SCOEntradaLeadTest</members>
         <members>SCOExecutivoResponsavelInvocable</members>
@@ -28,6 +30,7 @@
         <members>SCOPendenciasPropostaTest</members>
         <members>SCOPrazoHorasUteisInvocable</members>
         <members>SCOPrazoHorasUteisTest</members>
+        <members>SCOProdutosDescontoTest</members>
         <members>SCOPropostaPausadaTest</members>
         <members>SCORodizioService</members>
         <members>SCORodizioServiceTest</members>
@@ -247,7 +250,10 @@
     </types>
     <types>
         <members>Operacional_SCO/SCO_Leads_Em_Nutricao</members>
+        <members>Operacional_SCO/SCO_Leads_Status_Origem</members>
         <members>Operacional_SCO/SCO_Pendencias_Proposta</members>
+        <members>Operacional_SCO/SCO_Pipeline_Executivo</members>
+        <members>Operacional_SCO/SCO_Pipeline_Produto</members>
         <members>Operacional_SCO/SCO_Tarefas_Abertas_Atrasadas</members>
         <name>Report</name>
     </types>
@@ -278,6 +284,7 @@
         <members>Opportunity.SCO_Conversao_Exige_Tipo_SCO</members>
         <members>Opportunity.SCO_Dados_Perda_So_Em_Perdido</members>
         <members>Opportunity.SCO_Despesa_Exige_Valor</members>
+        <members>Opportunity.SCO_Emissao_Exige_Desconto_Aprovado</members>
         <members>Opportunity.SCO_Ganho_Exige_Anexos</members>
         <members>Opportunity.SCO_Pausa_Exige_Motivo_E_Retomada</members>
         <members>Opportunity.SCO_Pausa_Limite_12_Meses</members>

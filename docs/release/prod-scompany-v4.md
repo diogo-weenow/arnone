@@ -11,17 +11,16 @@ Worktree: `/Users/omarfaruk/Dev/Salesforce/arnone/.worktrees/release-prod-scompa
 
 > **Gate.** Nada é escrito em produção sem a frase `AUTORIZADO VALIDAR EM PRD` (validação) e, depois, a autorização do deploy.
 > **Nunca** faça push na `production` nem abra PR para ela: o push dispara o `deploy-prod.yml` com o delta inteiro da uat.
-> **Pendência de montagem:** os arquivos da `fix/sco-desconto-aprovado` ainda precisam entrar no pacote antes da validação (veja a seção 0).
+> **Fix incorporada:** os 8 arquivos da `fix/sco-desconto-aprovado` (commit `3840d56`) já estão no pacote. São 240 componentes.
 
 ---
 
 ## 0. Antes de validar: pré-requisitos
 
-1. **Arquivos da `fix/sco-desconto-aprovado`.** Sem eles o pacote não compila, porque falta `SCODistribuicaoLeadService` e o `SCODistribuicaoLeadInvocable` depende dela. Faça assim:
-   - converta para `release/prd-mdapi` a VR `Opportunity.SCO_Emissao_Exige_Desconto_Aprovado` e inclua-a no `objects/Opportunity.object`;
-   - converta as classes `SCOProdutosDescontoTest`, `SCODistribuicaoLeadService` e `SCODistribuicaoLeadTest`;
-   - converta os relatórios `Operacional_SCO/SCO_Leads_Status_Origem`, `SCO_Pipeline_Executivo` e `SCO_Pipeline_Produto`;
-   - regenere o `package.xml` e copie-o para `manifest/package-prod-scompany-v4.xml`.
+1. **Arquivos da `fix/sco-desconto-aprovado`:** já incorporados (commit `3840d56`):
+   - VR `Opportunity.SCO_Emissao_Exige_Desconto_Aprovado`;
+   - `SCOProdutosDescontoTest`, `SCODistribuicaoLeadService` e `SCODistribuicaoLeadTest`;
+   - relatórios `SCO_Leads_Status_Origem`, `SCO_Pipeline_Executivo` e `SCO_Pipeline_Produto`, agora com escopo amplo.
 2. **Idioma do Omar em produção.** Tem de ser `en_US`. Os testes buscam `Profile.Name = 'Standard User'`.
 3. **PSA do Omar** (deployer), para os testes rodarem com o usuário do deploy. Atribua `PS_SCO_Comercial` e `PS_Importacao_Leads`. Mantenha os PS SOL e ADV que já estão atribuídos.
 
