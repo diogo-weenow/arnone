@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Opportunity</entityName>
+    <fieldName>StageName</fieldName>
+    <masterLabel>S Company</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>SCO_Documento_Assinado_Anexado__c</fieldNames>
+        <fieldNames>SCO_Proposta_Comercial_Anexada__c</fieldNames>
+        <info>&lt;p&gt;Anexe o documento assinado e a proposta comercial e classifique cada arquivo em Editar detalhes.&lt;/p&gt;</info>
+        <picklistValueName>Ganho</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Amount</fieldNames>
+        <info>&lt;p&gt;Levante os dados do cliente e adicione os produtos na lista Produtos.&lt;/p&gt;</info>
+        <picklistValueName>Oportunidade</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SCO_Fato_Gerador_Perda__c</fieldNames>
+        <fieldNames>SCO_Motivo_Perda__c</fieldNames>
+        <fieldNames>SCO_Concorrente__c</fieldNames>
+        <fieldNames>SCO_Observacao_Perda__c</fieldNames>
+        <fieldNames>SCO_Data_Proxima_Rodada__c</fieldNames>
+        <picklistValueName>Perdido</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SCO_Data_Emissao_Proposta__c</fieldNames>
+        <fieldNames>SCO_Data_Proximo_Follow_Up__c</fieldNames>
+        <info>&lt;p&gt;Proposta enviada. Para pausar, a proposta precisa estar emitida.&lt;/p&gt;&lt;p&gt;Confira se há pendências abertas antes de emitir.&lt;/p&gt;&lt;p&gt;Follow-ups automáticos em D+1, D+7 e D+15 úteis (exceto licitação). Data combinada com o cliente: preencha Data do próximo follow-up.&lt;/p&gt;</info>
+        <picklistValueName>Proposta Emitida</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SCO_Motivo_Pausa__c</fieldNames>
+        <fieldNames>SCO_Data_Prevista_Retomada__c</fieldNames>
+        <info>&lt;p&gt;Fora da previsão de fechamento. Retomada em até 12 meses.&lt;/p&gt;&lt;p&gt;Na data de retomada você recebe a tarefa Retomar proposta. Limite de 12 meses em pausa.&lt;/p&gt;</info>
+        <picklistValueName>Proposta Pausada</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SCO_Despesa_Inclusa__c</fieldNames>
+        <fieldNames>SCO_Licitacao__c</fieldNames>
+        <fieldNames>SCO_Valor_Despesa__c</fieldNames>
+        <info>&lt;p&gt;Monte a proposta. Marque Licitação em casos de licitação ou BID.&lt;/p&gt;&lt;p&gt;Desconto de 50% ou mais no ECOA vai para aprovação da Diretora antes da emissão.&lt;/p&gt;&lt;p&gt;Registre as pendências pela ação Nova pendência.&lt;/p&gt;</info>
+        <picklistValueName>Proposta em Emissão</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>SCO</recordTypeName>
+</PathAssistant>

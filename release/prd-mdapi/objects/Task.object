@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <validationRules>
+        <fullName>SCO_Confirmacao_Concluida_Imutavel</fullName>
+        <active>true</active>
+        <description>CLICKUP-12159. Depois de concluída, a tarefa Confirmar reunião da S Company não volta a ser aberta e o Resultado da reunião não muda (o resultado já foi processado no Lead pelo flow SCO_Processar_Confirmacao_Reuniao).</description>
+        <errorConditionFormula>AND(
+  ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Confirmação de reunião&apos;),
+  ISPICKVAL(PRIORVALUE(Status), &apos;Completed&apos;),
+  OR(
+    ISCHANGED(Status),
+    ISCHANGED(SCO_Resultado_Reuniao__c)
+  )
+)</errorConditionFormula>
+        <errorMessage>A confirmação de reunião já foi concluída e não pode ser alterada.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Confirmacao_Exige_Resultado</fullName>
+        <active>true</active>
+        <description>CLICKUP-12159. A tarefa automática Confirmar reunião da S Company só é concluída com o Resultado da reunião (Realizada ou Não compareceu). Não usa IsClosed: o campo não funciona em VR de Task.</description>
+        <errorConditionFormula>AND(
+  ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Confirmação de reunião&apos;),
+  ISPICKVAL(Status, &apos;Completed&apos;),
+  ISBLANK(TEXT(SCO_Resultado_Reuniao__c))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Resultado_Reuniao__c</errorDisplayField>
+        <errorMessage>Informe o resultado da reunião antes de concluir a tarefa.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_FollowUp_Exige_Resultado</fullName>
+        <active>true</active>
+        <description>CLICKUP-12164 (US-16). Follow-up da proposta e Follow-up combinado da S Company só são concluídos com o Resultado do follow-up. Não usa IsClosed: o campo não funciona em VR de Task.</description>
+        <errorConditionFormula>AND(
+  OR(
+    ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Follow-up da proposta&apos;),
+    ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Follow-up combinado&apos;)
+  ),
+  ISPICKVAL(Status, &apos;Completed&apos;),
+  ISBLANK(TEXT(SCO_Resultado_Follow_Up__c))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Resultado_Follow_Up__c</errorDisplayField>
+        <errorMessage>Informe o resultado do follow-up.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_FollowUp_Resultado_Imutavel</fullName>
+        <active>true</active>
+        <description>CLICKUP-12164 (US-16). Depois de concluído, o Resultado do follow-up da S Company não muda: o Com resposta já cancelou os follow-ups padrão e encerrou o aviso de 30 dias.</description>
+        <errorConditionFormula>AND(
+  ISPICKVAL(PRIORVALUE(Status), &apos;Completed&apos;),
+  ISCHANGED(SCO_Resultado_Follow_Up__c)
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Resultado_Follow_Up__c</errorDisplayField>
+        <errorMessage>O resultado do follow-up não pode ser alterado.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Pendencia_Exige_Data</fullName>
+        <active>true</active>
+        <description>CLICKUP-12163 (US-21). A pendência da proposta da S Company (SCO_Tipo_Tarefa__c = Pendência da proposta) exige a data prevista de resolução (ActivityDate).</description>
+        <errorConditionFormula>AND(
+  ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Pendência da proposta&apos;),
+  ISBLANK(ActivityDate)
+)</errorConditionFormula>
+        <errorDisplayField>ActivityDate</errorDisplayField>
+        <errorMessage>Informe a data prevista de resolução.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Pendencia_Exige_Responsavel</fullName>
+        <active>true</active>
+        <description>CLICKUP-12163 (US-21). A pendência da proposta da S Company exige o Responsável pela pendência (Cliente, Área técnica ou Interno). Decisão do PO (5a): responsável obrigatório junto com a data.</description>
+        <errorConditionFormula>AND(
+  ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Pendência da proposta&apos;),
+  ISBLANK(TEXT(SCO_Responsavel_Pendencia__c))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Responsavel_Pendencia__c</errorDisplayField>
+        <errorMessage>Informe quem deve resolver a pendência.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Responsavel_So_Na_Pendencia</fullName>
+        <active>true</active>
+        <description>CLICKUP-12163 (US-21). O Responsável pela pendência só se aplica à tarefa do tipo Pendência da proposta. Também impede tirar o tipo de uma pendência sem limpar o responsável, o que deixaria o contador da Oportunidade desatualizado.</description>
+        <errorConditionFormula>AND(
+  NOT(ISBLANK(TEXT(SCO_Responsavel_Pendencia__c))),
+  NOT(ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Pendência da proposta&apos;))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Responsavel_Pendencia__c</errorDisplayField>
+        <errorMessage>O responsável pela pendência só se aplica à pendência da proposta.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Resultado_FollowUp_So_No_FollowUp</fullName>
+        <active>true</active>
+        <description>CLICKUP-12164 (US-16). O Resultado do follow-up só se aplica às tarefas Follow-up da proposta e Follow-up combinado da S Company.</description>
+        <errorConditionFormula>AND(
+  NOT(ISBLANK(TEXT(SCO_Resultado_Follow_Up__c))),
+  NOT(ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Follow-up da proposta&apos;)),
+  NOT(ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Follow-up combinado&apos;))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Resultado_Follow_Up__c</errorDisplayField>
+        <errorMessage>O resultado do follow-up só se aplica aos follow-ups.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Resultado_So_Na_Confirmacao</fullName>
+        <active>true</active>
+        <description>CLICKUP-12159. O Resultado da reunião só se aplica à tarefa automática Confirmar reunião da S Company (SCO_Tipo_Tarefa__c = Confirmação de reunião).</description>
+        <errorConditionFormula>AND(
+  NOT(ISBLANK(TEXT(SCO_Resultado_Reuniao__c))),
+  NOT(ISPICKVAL(SCO_Tipo_Tarefa__c, &apos;Confirmação de reunião&apos;))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Resultado_Reuniao__c</errorDisplayField>
+        <errorMessage>O resultado da reunião só se aplica à tarefa Confirmar reunião.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SOL_Cancelada_Exige_Classificacao</fullName>
+        <active>true</active>
+        <description>CLICKUP-9417: &quot;Cancelada&quot; só em tarefa de automação SOL (tipo e motivo). CLICKUP-9425: exceção do tipo com Cancelada por perda e motivo Negócio perdido. CLICKUP-12159: não se aplica às tarefas automáticas da S Company (SCO_Tipo_Tarefa__c preenchido).</description>
+        <errorConditionFormula>AND(
+  ISBLANK( TEXT( SCO_Tipo_Tarefa__c ) ),
+  ISPICKVAL( Status , &quot;Cancelada&quot; ),
+  OR(
+    ISBLANK( TEXT( SOL_Motivo_Cancelamento__c ) ),
+    AND(
+      ISBLANK( TEXT( SOL_Tipo_Tarefa__c ) ),
+      NOT(
+        AND(
+          SOL_Cancelada_Por_Perda__c,
+          ISPICKVAL( SOL_Motivo_Cancelamento__c , &quot;Negócio perdido&quot; )
+        )
+      )
+    )
+  )
+)</errorConditionFormula>
+        <errorDisplayField>Status</errorDisplayField>
+        <errorMessage>O status &quot;Cancelada&quot; é exclusivo das tarefas de automação Arnone Soluções (tipo e motivo do cancelamento obrigatórios). Tarefa sem tipo só é cancelada pelo encerramento automático por perda do negócio.</errorMessage>
+    </validationRules>
+</CustomObject>

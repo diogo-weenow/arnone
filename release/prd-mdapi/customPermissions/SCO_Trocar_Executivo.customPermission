@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>CLICKUP-12161. Libera trocar ou apagar o Executivo responsável já preenchido do Lead S Company para administradores e integração. A Diretora Comercial é liberada pelo papel Diretoria_SCO.</description>
+    <isLicensed>false</isLicensed>
+    <label>S Company — Trocar Executivo responsável</label>
+</CustomPermission>

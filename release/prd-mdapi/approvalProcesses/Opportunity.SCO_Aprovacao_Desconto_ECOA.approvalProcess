@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ApprovalProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <allowRecall>true</allowRecall>
+    <allowedSubmitters>
+        <type>owner</type>
+    </allowedSubmitters>
+    <allowedSubmitters>
+        <type>creator</type>
+    </allowedSubmitters>
+    <approvalPageFields>
+        <field>Name</field>
+        <field>Owner</field>
+        <field>Account</field>
+        <field>Amount</field>
+        <field>SCO_Maior_Desconto_ECOA__c</field>
+        <field>SCO_Desconto_Aprovado__c</field>
+        <field>SCO_Status_Aprovacao_Desconto__c</field>
+    </approvalPageFields>
+    <approvalStep>
+        <allowDelegate>false</allowDelegate>
+        <assignedApprover>
+            <approver>
+                <type>adhoc</type>
+            </approver>
+            <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
+        </assignedApprover>
+        <description>Aprovador escolhido na submissão: o flow SCO_Oportunidade_Aprovacao_Desconto passa o Id da fila SCO_Aprovacao_Desconto (Opportunity não aceita fila como aprovador direto). Membros mantidos pelo administrador.</description>
+        <label>Aprovação da Diretoria</label>
+        <name>Aprovacao_Diretoria</name>
+    </approvalStep>
+    <description>CLICKUP-12156. S Company: aprovação do desconto do ECOA de 50% ou mais (maior desconto entre as linhas ECOA). Submissão automática pelo flow SCO_Oportunidade_Aprovacao_Desconto. Aprovadora: fila SCO_Aprovacao_Desconto, passada pelo flow como próximo aprovador (Opportunity não aceita fila como aprovador direto). Registro bloqueado durante a aprovação; ao final, desbloqueado.</description>
+    <enableMobileDeviceAccess>false</enableMobileDeviceAccess>
+    <entryCriteria>
+        <formula>AND(RecordType.DeveloperName = &apos;SCO&apos;, SCO_Maior_Desconto_ECOA__c &gt;= 0.5)</formula>
+    </entryCriteria>
+    <finalApprovalActions>
+        <action>
+            <name>SCO_Desconto_Status_Aprovado</name>
+            <type>FieldUpdate</type>
+        </action>
+        <action>
+            <name>SCO_Desconto_Status_Valor_Aprovado</name>
+            <type>FieldUpdate</type>
+        </action>
+    </finalApprovalActions>
+    <finalApprovalRecordLock>false</finalApprovalRecordLock>
+    <finalRejectionActions>
+        <action>
+            <name>SCO_Alerta_Desconto_Rejeitado</name>
+            <type>Alert</type>
+        </action>
+        <action>
+            <name>SCO_Desconto_Status_Rejeitado</name>
+            <type>FieldUpdate</type>
+        </action>
+    </finalRejectionActions>
+    <finalRejectionRecordLock>false</finalRejectionRecordLock>
+    <initialSubmissionActions>
+        <action>
+            <name>SCO_Desconto_Status_Pendente</name>
+            <type>FieldUpdate</type>
+        </action>
+    </initialSubmissionActions>
+    <label>SCO Aprovação Desconto ECOA</label>
+    <processOrder>1</processOrder>
+    <recallActions>
+        <action>
+            <name>SCO_Desconto_Status_Nao_Necessaria</name>
+            <type>FieldUpdate</type>
+        </action>
+    </recallActions>
+    <recordEditability>AdminOnly</recordEditability>
+    <showApprovalHistory>true</showApprovalHistory>
+</ApprovalProcess>

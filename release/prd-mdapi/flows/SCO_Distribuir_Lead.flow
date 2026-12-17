@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Distribuir_Lead_SCO</name>
+        <label>Distribuir Lead S Company</label>
+        <locationX>176</locationX>
+        <locationY>276</locationY>
+        <actionName>SCODistribuicaoLeadInvocable</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>leadId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>SCODistribuicaoLeadInvocable</nameSegment>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>CLICKUP-12157 — Rodízio de Leads inbound entre BDRs da S Company. Aciona SCODistribuicaoLeadInvocable para Lead SCO não convertido ainda sem Distribuição do Lead (filtro magro, padrão SOL_Distribuir_Lead, sem ISNEW: a regra de atribuição regrava o Lead e o after-save é avaliado como atualização). Idempotência e vigência (Inicio_Vigencia__c do estado SCO_BDR) ficam no SCODistribuicaoLeadService. Não altera campos aqui.</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_Distribuir_Lead {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Distribuir_Lead</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Distribuir_Lead_SCO</targetReference>
+        </connector>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;SCO&apos;, ISBLANK(TEXT({!$Record.SCO_Distribuicao__c})), NOT({!$Record.IsConverted}))</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

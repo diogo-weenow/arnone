@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <customErrors>
+        <name>Erro_Cancelamento</name>
+        <label>Erro ao cancelar os follow-ups</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Não foi possível cancelar os follow-ups padrão da proposta da S Company: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <description>Sem Oportunidade relacionada não há o que cancelar (e o filtro por WhatId vazio pegaria tarefas soltas).</description>
+        <name>Dec_Tem_Oportunidade</name>
+        <label>Tem registro relacionado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Tem_Oportunidade_Sim</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.WhatId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Cancelar_FollowUps_Padrao</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
+    <description>CLICKUP-12164 (US-16). Cliente respondeu: quando um Follow-up da proposta da S Company é concluído com Resultado do follow-up = Com resposta, os follow-ups padrão (tipo Follow-up da proposta) ainda abertos da mesma Oportunidade passam a Cancelada. Os próximos passam a ser agendados pela Data do próximo follow-up da Oportunidade (SCO_Oportunidade_Cadencia_FollowUp). Follow-up combinado não é cancelado. triggerOrder 2000.</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_FollowUp_Resposta_Cancela_Padrao {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_FollowUp_Resposta_Cancela_Padrao</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <description>Follow-ups padrão abertos da mesma Oportunidade passam a Cancelada.</description>
+        <name>Cancelar_FollowUps_Padrao</name>
+        <label>Cancelar os follow-ups padrão abertos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Erro_Cancelamento</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SCO_Tipo_Tarefa__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Follow-up da proposta</stringValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Cancelada</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Dec_Tem_Oportunidade</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>AND(ISPICKVAL({!$Record.SCO_Tipo_Tarefa__c}, &apos;Follow-up da proposta&apos;), ISPICKVAL({!$Record.Status}, &apos;Completed&apos;), ISPICKVAL({!$Record.SCO_Resultado_Follow_Up__c}, &apos;Com resposta&apos;))</filterFormula>
+        <object>Task</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>2000</triggerOrder>
+</Flow>

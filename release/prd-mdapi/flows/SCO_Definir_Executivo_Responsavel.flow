@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Definir_Executivo_SCO</name>
+        <label>Definir Executivo responsável S Company</label>
+        <locationX>176</locationX>
+        <locationY>276</locationY>
+        <actionName>SCOExecutivoResponsavelInvocable</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>leadId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>SCOExecutivoResponsavelInvocable</nameSegment>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>CLICKUP-12161 — Executivo responsável automático do Lead S Company. Quando o Lead SCO entra em Reunião agendada (criação, mudança de Status ou de record type) com o Executivo vazio, aciona SCOExecutivoResponsavelInvocable: executivo da Conta cliente com o mesmo CNPJ ou o próximo do rodízio SCO_Rodizio_Executivo; sem executivo, campo vazio e e-mail à Diretoria_SCO. triggerOrder 1600: roda depois dos after-save sem ordem (SCO_Distribuir_Lead, Lead_AfterCreate_DefinirUnidade) e do SCO_Tarefa_Primeiro_Contato (1500). Não altera campos aqui.</description>
+    <environments>Default</environments>
+    <interviewLabel>SCO_Definir_Executivo_Responsavel {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>SCO_Definir_Executivo_Responsavel</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Definir_Executivo_SCO</targetReference>
+        </connector>
+        <filterFormula>AND({!$Record.RecordType.DeveloperName} = &apos;SCO&apos;, ISPICKVAL({!$Record.Status}, &apos;Reunião agendada&apos;), ISBLANK({!$Record.SCO_Executivo_Responsavel__c}), NOT({!$Record.IsConverted}), OR(ISNEW(), ISCHANGED({!$Record.Status}), ISCHANGED({!$Record.RecordTypeId})))</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>1600</triggerOrder>
+</Flow>
