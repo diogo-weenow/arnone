@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>AcessoPorBUAtividadeTest</members>
+        <members>AcessoPorBUTest</members>
+        <members>ImportacaoLeadsControllerTest</members>
+        <members>SOLDuracaoEtapaTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Opportunity.Funil_SCO</members>
+        <name>BusinessProcess</name>
+    </types>
+    <types>
+        <members>ADV</members>
+        <members>Arnone</members>
+        <members>Arnone_Atendimento</members>
+        <members>SCO</members>
+        <members>SOL</members>
+        <members>standard__LightningSales</members>
+        <members>standard__LightningSalesConsole</members>
+        <name>CustomApplication</name>
+    </types>
+    <types>
+        <members>Perfil_Importacao.SCO_Generico</members>
+        <name>CustomMetadata</name>
+    </types>
+    <types>
+        <members>Account-Account Layout</members>
+        <members>Contact-Contact Layout</members>
+        <members>ContentVersion-Content Version</members>
+        <members>OpportunityLineItem-Opportunity Product Layout</members>
+        <members>Task-Task Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>LeadConvertSettings</members>
+        <name>LeadConvertSettings</name>
+    </types>
+    <types>
+        <members>PS_Admin</members>
+        <members>PS_Cargo_Gestor</members>
+        <members>PS_SCO_Comercial</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Lead.SCO</members>
+        <members>Opportunity.SCO</members>
+        <name>RecordType</name>
+    </types>
+    <types>
+        <members>BusinessHours</members>
+        <name>Settings</name>
+    </types>
+    <types>
+        <members>LeadSource</members>
+        <members>LeadStatus</members>
+        <members>OpportunityStage</members>
+        <name>StandardValueSet</name>
+    </types>
+    <types>
+        <members>Task.SOL_Cancelada_Exige_Classificacao</members>
+        <name>ValidationRule</name>
+    </types>
+    <version>67.0</version>
+</Package>

@@ -1,0 +1,1284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <businessProcesses>
+        <fullName>Captacao_SCO</fullName>
+        <description>Captação S Company: novo, em contato, reunião agendada, desqualificado e convertido. Em nutrição saiu do funil SCO em 14/12/2026 (agora não = Desqualificado com motivo de agora não). Separado do Captacao_Padrao. CLICKUP-11812.</description>
+        <isActive>true</isActive>
+        <values>
+            <fullName>Convertido</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Desqualificado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Em contato</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Novo</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Reunião agendada</fullName>
+            <default>false</default>
+        </values>
+    </businessProcesses>
+    <fields>
+        <fullName>SCO_BDR_Responsavel__c</fullName>
+        <deleteConstraint>SetNull</deleteConstraint>
+        <description>BDR que prospectou o Lead da S Company. Preenchido pelo Flow SCO_Definir_BDR_Responsavel com o dono do Lead na primeira vez que o Status entra em &quot;Em contato&quot;, só quando o campo ainda está vazio e o dono é um usuário (Lead em fila fica vazio). Depois disso é editável manualmente e nunca mais sobrescrito pela automação. CLICKUP-11812.</description>
+        <inlineHelpText>Quem prospectou o Lead. Preenchido automaticamente com o dono ao entrar em &quot;Em contato&quot;; pode ser ajustado manualmente.</inlineHelpText>
+        <label>BDR responsável</label>
+        <referenceTo>User</referenceTo>
+        <relationshipName>SCO_Leads_BDR</relationshipName>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Lookup</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Retomada__c</fullName>
+        <description>Data em que o Lead da S Company em nutrição deve ser retomado. Obrigatória e futura ao estar em &quot;Em nutrição&quot; (VR SCO_Nutricao_Exige_Data_Retomada_Futura). Nenhuma automação limpa o valor quando o Lead sai da nutrição. CLICKUP-11813.</description>
+        <inlineHelpText>Quando retomar o contato. Obrigatória no status &quot;Em nutrição&quot; e precisa ser uma data futura.</inlineHelpText>
+        <label>Data de retomada</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Reuniao_Agendada__c</fullName>
+        <description>Data e hora da reunião agendada com o Lead da S Company. Obrigatória para o Status &quot;Reunião agendada&quot; (VR SCO_Reuniao_Agendada_Exige_Dados). CLICKUP-11812.</description>
+        <inlineHelpText>Data e hora da reunião. Obrigatória em &quot;Reunião agendada&quot;.</inlineHelpText>
+        <label>Data da reunião agendada</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>DateTime</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Reuniao_Realizada__c</fullName>
+        <description>Data em que a reunião com o Lead da S Company foi efetivamente realizada. Preenchimento manual; não aceita data futura (VR SCO_Reuniao_Realizada_Nao_Futura). Nenhuma automação limpa este campo, nem em caso de desqualificação. CLICKUP-11812.</description>
+        <inlineHelpText>Data em que a reunião aconteceu. Não pode ser futura.</inlineHelpText>
+        <label>Data da reunião realizada</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Distribuicao__c</fullName>
+        <description>CLICKUP-12157. Como o Lead S Company foi distribuído na entrada: Rodízio (origem inbound, qualquer que seja o criador), Contingência (sem BDR disponível; fila S Company — Inbound) ou Fora do rodízio (origem outbound). Gravado uma vez pelo SCODistribuicaoLeadService; nunca reprocessado.</description>
+        <inlineHelpText>Como o Lead foi distribuído quando entrou. Preenchido automaticamente.</inlineHelpText>
+        <label>Distribuição do Lead</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Rodízio</fullName>
+                    <default>false</default>
+                    <label>Rodízio</label>
+                </value>
+                <value>
+                    <fullName>Contingência</fullName>
+                    <default>false</default>
+                    <label>Contingência</label>
+                </value>
+                <value>
+                    <fullName>Fora do rodízio</fullName>
+                    <default>false</default>
+                    <label>Fora do rodízio</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>SCO_Executivo_Responsavel__c</fullName>
+        <deleteConstraint>SetNull</deleteConstraint>
+        <description>Executivo da S Company que conduz a reunião. Preenchido automaticamente quando o Lead entra em Reunião agendada com o campo vazio: o Executivo S Company da Conta cliente com o mesmo CNPJ ou, se não houver, o próximo do rodízio (flow SCO_Definir_Executivo_Responsavel). Somente leitura para BDR e Executivo; só a Diretoria S.Company troca (FLS + VR SCO_Executivo_Troca_So_Diretoria). CLICKUP-11812/12117/12161.</description>
+        <inlineHelpText>Definido automaticamente ao agendar a reunião: o executivo da conta cliente ou o próximo do rodízio. Só a Diretora Comercial pode trocar.</inlineHelpText>
+        <label>Executivo responsável</label>
+        <referenceTo>User</referenceTo>
+        <relationshipName>SCO_Leads_Executivo</relationshipName>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Lookup</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Motivo_Desqualificacao__c</fullName>
+        <description>Motivo da desqualificação do Lead da S Company. A desqualificação é reversível: o Marketing pode devolver o Lead a uma etapa ativa e o motivo fica como histórico. Os 6 motivos de &quot;agora não&quot; (ex-nutrição: Sem orçamento no momento, Sem timing, Sem retorno, Decisor não identificado, Já tem fornecedor com contrato vigente, Não compareceu à reunião) marcam o Lead recuperável pelo Marketing; os demais são definitivos. Em nutrição saiu do funil SCO em 14/12/2026. Obrigatório ao estar em &quot;Desqualificado&quot; (VR SCO_Desqualificado_Exige_Motivo). Cadastro duplicado não é desqualificação: unifique pelo merge nativo de Leads. Não confundir com SOL_Motivo_Desqualificacao__c (Arnone Soluções). CLICKUP-11813. Valores v4 (CLICKUP-12121). Só pode ser preenchido em Desqualificado.</description>
+        <inlineHelpText>Use &apos;Abaixo do mínimo do ECOA&apos; para empresas com menos de 50 colaboradores. Com &apos;Outros&apos;, descreva na observação. Cadastro duplicado não se desqualifica: unifique os Leads. Agora não (sem orçamento, sem timing, sem retorno etc.): use o motivo correspondente; o Marketing segue com o Lead.</inlineHelpText>
+        <label>Motivo da desqualificação</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Fora do perfil</fullName>
+                    <default>false</default>
+                    <label>Fora do perfil de cliente (ICP)</label>
+                </value>
+                <value>
+                    <fullName>Abaixo do mínimo do ECOA (menos de 50 colaboradores)</fullName>
+                    <default>false</default>
+                    <label>Abaixo do mínimo do ECOA (menos de 50 colaboradores)</label>
+                </value>
+                <value>
+                    <fullName>Concorrente ou fornecedor</fullName>
+                    <default>false</default>
+                    <label>Concorrente ou fornecedor</label>
+                </value>
+                <value>
+                    <fullName>Empresa inexistente ou fechada</fullName>
+                    <default>false</default>
+                    <label>Empresa inexistente ou encerrada (CNPJ baixado, empresa fechada ou sem atividade)</label>
+                </value>
+                <value>
+                    <fullName>Dados inválidos (sem nenhum canal válido de contato)</fullName>
+                    <default>false</default>
+                    <label>Dados inválidos (sem nenhum canal válido de contato)</label>
+                </value>
+                <value>
+                    <fullName>Contato sem relação com a empresa</fullName>
+                    <default>false</default>
+                    <label>Contato sem relação com a empresa</label>
+                </value>
+                <value>
+                    <fullName>Solicitou não ser contatado</fullName>
+                    <default>false</default>
+                    <label>Solicitou não ser contatado</label>
+                </value>
+                <value>
+                    <fullName>Necessidade fora do portfólio</fullName>
+                    <default>false</default>
+                    <label>Necessidade fora do portfólio</label>
+                </value>
+                <value>
+                    <fullName>Perda por preço do pré-orçamento</fullName>
+                    <default>false</default>
+                    <label>Perda por preço do pré-orçamento</label>
+                </value>
+                <value>
+                    <fullName>Lead de teste ou spam</fullName>
+                    <default>false</default>
+                    <label>Lead de teste ou spam</label>
+                </value>
+                <value>
+                    <fullName>Sem orçamento no momento</fullName>
+                    <default>false</default>
+                    <label>Sem orçamento no momento</label>
+                </value>
+                <value>
+                    <fullName>Sem timing</fullName>
+                    <default>false</default>
+                    <label>Sem timing / não é prioridade agora</label>
+                </value>
+                <value>
+                    <fullName>Sem retorno</fullName>
+                    <default>false</default>
+                    <label>Sem retorno após as tentativas de contato</label>
+                </value>
+                <value>
+                    <fullName>Decisor não identificado</fullName>
+                    <default>false</default>
+                    <label>Decisor não identificado ou sem acesso ao decisor</label>
+                </value>
+                <value>
+                    <fullName>Já tem fornecedor com contrato vigente</fullName>
+                    <default>false</default>
+                    <label>Já tem fornecedor com contrato vigente</label>
+                </value>
+                <value>
+                    <fullName>Não compareceu à reunião</fullName>
+                    <default>false</default>
+                    <label>Não compareceu à reunião</label>
+                </value>
+                <value>
+                    <fullName>Outros</fullName>
+                    <default>false</default>
+                    <label>Outros</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>SCO_Motivo_Nutricao__c</fullName>
+        <description>Por que o Lead da S Company foi para &quot;Em nutrição&quot; (agora não, com retomada futura). Obrigatório ao estar em &quot;Em nutrição&quot; (VR SCO_Nutricao_Exige_Motivo_E_Retomada). Nenhuma automação limpa o valor quando o Lead sai da nutrição: fica como histórico. CLICKUP-11813. Valores v4 (CLICKUP-12121). Só pode ser preenchido em Em nutrição (VR SCO_Motivo_Nutricao_So_Em_Nutricao).</description>
+        <inlineHelpText>Por que o Lead foi para nutrição. Obrigatório no status &quot;Em nutrição&quot;.</inlineHelpText>
+        <label>Motivo da nutrição</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Sem orçamento no momento</fullName>
+                    <default>false</default>
+                    <label>Sem orçamento no momento</label>
+                </value>
+                <value>
+                    <fullName>Sem timing</fullName>
+                    <default>false</default>
+                    <label>Sem timing / não é prioridade agora</label>
+                </value>
+                <value>
+                    <fullName>Sem retorno</fullName>
+                    <default>false</default>
+                    <label>Sem retorno após as tentativas de contato</label>
+                </value>
+                <value>
+                    <fullName>Decisor não identificado</fullName>
+                    <default>false</default>
+                    <label>Decisor não identificado ou sem acesso ao decisor</label>
+                </value>
+                <value>
+                    <fullName>Já tem fornecedor com contrato vigente</fullName>
+                    <default>false</default>
+                    <label>Já tem fornecedor com contrato vigente</label>
+                </value>
+                <value>
+                    <fullName>Não compareceu à reunião</fullName>
+                    <default>false</default>
+                    <label>Não compareceu à reunião</label>
+                </value>
+                <value>
+                    <fullName>Sem interesse no momento</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Sem interesse no momento</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>SCO_Motivo_Reuniao_Sem_Avanco__c</fullName>
+        <description>Campo de texto livre; será convertido em lista de opções fechada em desenvolvimento futuro. Obrigatório quando o Lead da S Company tem reunião realizada e vai para &quot;Em nutrição&quot; ou &quot;Desqualificado&quot; (VR SCO_Reuniao_Sem_Avanco_Exige_Motivo). CLICKUP-11813.</description>
+        <inlineHelpText>Por que a reunião realizada não gerou avanço. Obrigatório para ir a &quot;Em nutrição&quot; ou &quot;Desqualificado&quot; depois de uma reunião realizada.</inlineHelpText>
+        <label>Motivo da reunião sem avanço</label>
+        <length>500</length>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>LongTextArea</type>
+        <visibleLines>3</visibleLines>
+    </fields>
+    <fields>
+        <fullName>SCO_Observacao_Desqualificacao__c</fullName>
+        <description>Complemento da desqualificação do Lead da S Company. Obrigatória com motivo Outros (VR SCO_Desqualif_Outros_Exige_Observacao), opcional nos demais. CLICKUP-11813/12121.</description>
+        <inlineHelpText>Obrigatória quando o motivo é Outros.</inlineHelpText>
+        <label>Observação da desqualificação</label>
+        <length>2000</length>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>LongTextArea</type>
+        <visibleLines>4</visibleLines>
+    </fields>
+    <fields>
+        <fullName>SCO_Reagendamentos__c</fullName>
+        <defaultValue>0</defaultValue>
+        <description>CLICKUP-12159. Quantas vezes o cliente não compareceu à reunião e o BDR precisou reagendar. Soma 1 a cada Não compareceu; no 4º não comparecimento o Lead vai para Em nutrição. Somente leitura; alterado pela automação.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Reagendamentos por não comparecimento (máximo 3).</inlineHelpText>
+        <label>Nº de reagendamentos</label>
+        <precision>2</precision>
+        <required>false</required>
+        <scale>0</scale>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Number</type>
+        <unique>false</unique>
+    </fields>
+    <recordTypes>
+        <fullName>SCO</fullName>
+        <active>true</active>
+        <businessProcess>Captacao_SCO</businessProcess>
+        <description>Leads captados para a unidade S.Company.</description>
+        <label>S.Company</label>
+        <picklistValues>
+            <picklist>GenderIdentity</picklist>
+            <values>
+                <fullName>Female</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Male</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Nonbinary</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Not Listed</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Industry</picklist>
+            <values>
+                <fullName>Agriculture</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Apparel</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Banking</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Biotechnology</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Chemicals</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Communications</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Construction</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Consulting</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Education</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Electronics</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Energy</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Engineering</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Entertainment</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Environmental</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Finance</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Food %26 Beverage</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Government</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Healthcare</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Hospitality</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Insurance</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Machinery</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Manufacturing</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Media</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Not For Profit</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Other</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Recreation</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Retail</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Shipping</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Technology</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Telecommunications</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Transportation</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Utilities</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>LeadSource</picklist>
+            <values>
+                <fullName>Advertisement</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Customer Event</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Employee Referral</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>External Referral</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Formulário</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Google AdWords</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Other</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Partner</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Purchased List</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Trade Show</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Webinar</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Website</fullName>
+                <default>false</default>
+            </values>
+            <values>
+            <fullName>Carteira_Vendedor</fullName>
+            <default>false</default>
+        </values>
+            <values>
+            <fullName>Evento_Webinar</fullName>
+            <default>false</default>
+        </values>
+            <values>
+            <fullName>Indicacao</fullName>
+            <default>false</default>
+        </values>
+            <values>
+            <fullName>Lista_Outbound</fullName>
+            <default>false</default>
+        </values>
+            <values>
+            <fullName>Organico_Site</fullName>
+            <default>false</default>
+        </values>
+            <values>
+            <fullName>Pago</fullName>
+            <default>false</default>
+        </values>
+            <values>
+            <fullName>Parceiro</fullName>
+            <default>false</default>
+        </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Name</picklist>
+            <values>
+                <fullName>Dr%2E</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Mr%2E</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Mrs%2E</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Ms%2E</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Mx%2E</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Prof%2E</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Pronouns</picklist>
+            <values>
+                <fullName>He%2FHim</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>He%2FThey</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Not Listed</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>She%2FHer</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>She%2FThey</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>They%2FThem</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Rating</picklist>
+            <values>
+                <fullName>Cold</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Hot</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Warm</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+        <picklist>SCO_Motivo_Desqualificacao__c</picklist>
+        <values>
+            <fullName>Abaixo do mínimo do ECOA %28menos de 50 colaboradores%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Concorrente ou fornecedor</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contato sem relação com a empresa</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dados inválidos %28sem nenhum canal válido de contato%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Decisor não identificado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Empresa inexistente ou fechada</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fora do perfil</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Já tem fornecedor com contrato vigente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lead de teste ou spam</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Necessidade fora do portfólio</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Não compareceu à reunião</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outros</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Perda por preço do pré-orçamento</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem orçamento no momento</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem retorno</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem timing</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Solicitou não ser contatado</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+        <picklistValues>
+        <picklist>SCO_Motivo_Nutricao__c</picklist>
+        <values>
+            <fullName>Decisor não identificado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Já tem fornecedor com contrato vigente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Não compareceu à reunião</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem orçamento no momento</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem retorno</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem timing</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Contato_Com_Decisor__c</picklist>
+            <values>
+                <fullName>Não</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sim</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Duracao_Pendencia_Motivo__c</picklist>
+            <values>
+                <fullName>Calendário indisponível</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Intervalo inconsistente</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Motivo_Desqualificacao__c</picklist>
+            <values>
+                <fullName>Opt-out</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Produto_Interesse__c</picklist>
+            <values>
+                <fullName>ART 360</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Recuperação Tributária</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Produtos_Interesse__c</picklist>
+            <values>
+                <fullName>ART 360</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Recuperação Tributária</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Revisão trabalhista</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Regime_Tributario__c</picklist>
+            <values>
+                <fullName>Lucro Presumido</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Lucro Real</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Simples Nacional</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Status_Distribuicao__c</picklist>
+            <values>
+                <fullName>Distribuido</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Erro</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Fallback</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Pendente</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Status_Procuracao__c</picklist>
+            <values>
+                <fullName>Não aplicável</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Recebida</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Solicitada</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Status_Reatribuicao__c</picklist>
+            <values>
+                <fullName>Em acompanhamento</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Reatribuido</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sem outro vendedor</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Tipo_Captacao__c</picklist>
+            <values>
+                <fullName>Inbound</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Outbound</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_CNH_Status__c</picklist>
+            <values>
+                <fullName>Apto</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Não Apto</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_CNH_Validada__c</picklist>
+            <values>
+                <fullName>Não</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sim</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Classificacao_Fila__c</picklist>
+            <values>
+                <fullName>Fria</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Morna</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Quente</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Etapa_Bot__c</picklist>
+            <values>
+                <fullName>Aguardando arquivo da CNH</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Aguardando e-mail</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Aguardando empresa anterior</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Aguardando escolha da CNH</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Aguardando experiência</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Aguardando faixa etária</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Aguardando nome</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Aguardando pré-inscrição</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Concluído</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Faixa_Etaria__c</picklist>
+            <values>
+                <fullName>De 20 a 50 anos</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Fora da faixa</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Genero__c</picklist>
+            <values>
+                <fullName>Feminino</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Masculino</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Não binário</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Prefiro não informar</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Interesse_Pre_Inscricao__c</picklist>
+            <values>
+                <fullName>Quero saber mais</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sim%2C vamos lá%21</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Ja_Trabalhou_Telecom__c</picklist>
+            <values>
+                <fullName>Não</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sim</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Possui_CNH__c</picklist>
+            <values>
+                <fullName>Não</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sim%2C envio imediato</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sim%2C envio posterior</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Recuperacao_Etapa__c</picklist>
+            <values>
+                <fullName>E01 %E2%80%94 Lembrete da CNH</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>E02 %E2%80%94 Depoimento</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>E03 %E2%80%94 Benefícios da formação</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>E04 %E2%80%94 Depoimento em vídeo</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>E05 %E2%80%94 Última chamada</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Regioes_De_SP__c</picklist>
+            <values>
+                <fullName>ABCD Paulista</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Centro</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Cotia</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Guarulhos</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Mairiporã</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Osasco</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Paranapiacaba</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Zona Leste</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Zona Norte</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Zona Oeste</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Zona Sul</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Status_da_CNH_2__c</picklist>
+            <values>
+                <fullName>Inválida</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Válida</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Stech_ArquivoECNH__c</picklist>
+            <values>
+                <fullName>Não</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sim%2C é CNH</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Tipo_de_CNH__c</picklist>
+            <values>
+                <fullName>%28B%2B%29 DEFINITIVA</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>%28B%2B%29 PROVISÓRIA</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>CATEGORIA%3A  A</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Unidade_Origem__c</picklist>
+            <values>
+                <fullName>ADV</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>ESG</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>SCO</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>SOL</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>STE</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+    </recordTypes>
+    <validationRules>
+        <fullName>SCO_Conversao_Exige_Reuniao_Realizada</fullName>
+        <active>true</active>
+        <description>CLICKUP-12122 (US-05). Bloqueia a conversão do Lead S Company sem a Data da reunião realizada. Vale na conversão porque a org exige validação em Leads convertidos (shouldLeadConvertRequireValidation = true).</description>
+        <errorConditionFormula>AND(
+$RecordType.DeveloperName = &apos;SCO&apos;,
+IsConverted,
+ISBLANK(SCO_Data_Reuniao_Realizada__c)
+)</errorConditionFormula>
+        <errorMessage>Registre a data da reunião realizada antes de converter.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Desqualif_Outros_Exige_Observacao</fullName>
+        <active>true</active>
+        <description>CLICKUP-12121. Lead da S Company em &quot;Desqualificado&quot; com motivo &quot;Outros&quot; exige a Observação da desqualificação. Nos demais motivos a observação é opcional.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(Status, &apos;Desqualificado&apos;),
+  ISPICKVAL(SCO_Motivo_Desqualificacao__c, &apos;Outros&apos;),
+  ISBLANK(SCO_Observacao_Desqualificacao__c)
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Observacao_Desqualificacao__c</errorDisplayField>
+        <errorMessage>Descreva o motivo na observação.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Desqualificado_Exige_Motivo</fullName>
+        <active>true</active>
+        <description>CLICKUP-11813. Lead da S Company em &quot;Desqualificado&quot; exige o Motivo da desqualificação. Com motivo &quot;Outros&quot;, a Observação da desqualificação é exigida pela VR SCO_Desqualif_Outros_Exige_Observacao (CLICKUP-12121).</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(Status, &apos;Desqualificado&apos;),
+  ISBLANK(TEXT(SCO_Motivo_Desqualificacao__c))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Motivo_Desqualificacao__c</errorDisplayField>
+        <errorMessage>Informe o motivo da desqualificação.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Executivo_Troca_So_Diretoria</fullName>
+        <active>true</active>
+        <description>CLICKUP-12117/12161. Só a Diretoria S.Company troca ou apaga o Executivo já preenchido. Liberados: custom permission SCO_Trocar_Executivo (admin/integração) e Automated Process. 1º preenchimento livre para o flow SCO_Definir_Executivo_Responsavel.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISNEW()),
+  ISCHANGED(SCO_Executivo_Responsavel__c),
+  NOT(ISBLANK(PRIORVALUE(SCO_Executivo_Responsavel__c))),
+  $UserRole.DeveloperName &lt;&gt; &apos;Diretoria_SCO&apos;,
+  NOT($Permission.SCO_Trocar_Executivo),
+  NOT(ISPICKVAL($User.UserType, &apos;AutomatedProcess&apos;))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Executivo_Responsavel__c</errorDisplayField>
+        <errorMessage>Só a Diretora Comercial pode trocar o Executivo responsável.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Lead_Exige_Origem</fullName>
+        <active>true</active>
+        <description>CLICKUP-11811. Lead da S Company exige a Origem do Lead (LeadSource) na criacao, edicao e importacao. O guarda olha record type E unidade de origem porque o record type e definido depois da criacao, pelo Lead_AfterCreate_DefinirUnidade.</description>
+        <errorConditionFormula>AND(
+  OR(
+    $RecordType.DeveloperName = &apos;SCO&apos;,
+    ISPICKVAL(Unidade_Origem__c, &apos;SCO&apos;)
+  ),
+  ISBLANK(TEXT(LeadSource))
+)</errorConditionFormula>
+        <errorDisplayField>LeadSource</errorDisplayField>
+        <errorMessage>Informe a Origem do Lead.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Motivo_Desqualif_So_Desqualificado</fullName>
+        <active>true</active>
+        <description>CLICKUP-12121. O Motivo da desqualificação do Lead da S Company só pode ser preenchido ou trocado com o Lead em &quot;Desqualificado&quot;. Apagar o valor é permitido; o valor já gravado continua no registro quando o status muda (nada limpa automaticamente).</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISBLANK(TEXT(SCO_Motivo_Desqualificacao__c))),
+  OR(ISNEW(), ISCHANGED(SCO_Motivo_Desqualificacao__c)),
+  NOT(ISPICKVAL(Status, &apos;Desqualificado&apos;))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Motivo_Desqualificacao__c</errorDisplayField>
+        <errorMessage>O motivo da desqualificação só pode ser informado no status Desqualificado.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Motivo_Nutricao_So_Em_Nutricao</fullName>
+        <active>false</active>
+        <description>CLICKUP-12121. O Motivo da nutrição do Lead SCO só pode ser preenchido ou trocado em &quot;Em nutrição&quot;; apagar é permitido. Desativada: Em nutrição saiu do funil SCO (14/12/2026).</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISBLANK(TEXT(SCO_Motivo_Nutricao__c))),
+  OR(ISNEW(), ISCHANGED(SCO_Motivo_Nutricao__c)),
+  NOT(ISPICKVAL(Status, &apos;Em nutrição&apos;))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Motivo_Nutricao__c</errorDisplayField>
+        <errorMessage>O motivo da nutrição só pode ser informado no status Em nutrição.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Nutricao_Exige_Data_Retomada_Futura</fullName>
+        <active>false</active>
+        <description>CLICKUP-11813. SCO em &quot;Em nutrição&quot; exige Data de retomada. Data futura é cobrada ao entrar no status ou mudar a data: vencida a retomada, o Lead segue editável. Desativada: Em nutrição saiu do funil SCO (14/12/2026).</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(Status, &apos;Em nutrição&apos;),
+  OR(
+    ISBLANK(SCO_Data_Retomada__c),
+    AND(
+      SCO_Data_Retomada__c &lt;= TODAY(),
+      OR(ISNEW(), ISCHANGED(Status), ISCHANGED(SCO_Data_Retomada__c))
+    )
+  )
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Data_Retomada__c</errorDisplayField>
+        <errorMessage>Informe a data de retomada.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Nutricao_Exige_Motivo_E_Retomada</fullName>
+        <active>false</active>
+        <description>CLICKUP-11813. Lead SCO em &quot;Em nutrição&quot; exige o Motivo da nutrição; a data fica na SCO_Nutricao_Exige_Data_Retomada_Futura. Desativada: Em nutrição saiu do funil SCO (14/12/2026).</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(Status, &apos;Em nutrição&apos;),
+  ISBLANK(TEXT(SCO_Motivo_Nutricao__c))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Motivo_Nutricao__c</errorDisplayField>
+        <errorMessage>Informe o motivo da nutrição.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Reagendamento_Exige_Nova_Data</fullName>
+        <active>true</active>
+        <description>CLICKUP-12159. Lead S Company com reagendamento por não comparecimento (SCO_Reagendamentos__c &gt; 0) só volta para Reunião agendada com nova Data da reunião agendada. Nova data em Em contato já reagenda (flow SCO_Lead_Reagendar_Por_Data).</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISCHANGED(Status),
+  ISPICKVAL(Status, &apos;Reunião agendada&apos;),
+  SCO_Reagendamentos__c &gt; 0,
+  NOT(ISCHANGED(SCO_Data_Reuniao_Agendada__c))
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Data_Reuniao_Agendada__c</errorDisplayField>
+        <errorMessage>Informe a nova data da reunião.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Reuniao_Agendada_Exige_Dados</fullName>
+        <active>true</active>
+        <description>CLICKUP-11812/12117. Lead da S Company em Reunião agendada exige a Data da reunião agendada. O Executivo responsável é preenchido pela automação (CLICKUP-12161) após o salvamento e por isso não é exigido aqui.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(Status, &apos;Reunião agendada&apos;),
+  ISBLANK(SCO_Data_Reuniao_Agendada__c)
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Data_Reuniao_Agendada__c</errorDisplayField>
+        <errorMessage>Informe a data da reunião agendada.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Reuniao_Realizada_Nao_Futura</fullName>
+        <active>true</active>
+        <description>CLICKUP-11812. Lead da S Company não aceita Data da reunião realizada no futuro.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISBLANK(SCO_Data_Reuniao_Realizada__c)),
+  SCO_Data_Reuniao_Realizada__c &gt; TODAY()
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Data_Reuniao_Realizada__c</errorDisplayField>
+        <errorMessage>A data da reunião realizada não pode ser futura.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Reuniao_Sem_Avanco_Exige_Motivo</fullName>
+        <active>true</active>
+        <description>CLICKUP-11813. Lead da S Company com Data da reunião realizada preenchida exige o Motivo da reunião sem avanço para estar em &quot;Desqualificado&quot;. &quot;Em nutrição&quot; saiu da regra em 14/12/2026, quando deixou o funil SCO.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISBLANK(SCO_Data_Reuniao_Realizada__c)),
+  ISPICKVAL(Status, &apos;Desqualificado&apos;),
+  ISBLANK(SCO_Motivo_Reuniao_Sem_Avanco__c)
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Motivo_Reuniao_Sem_Avanco__c</errorDisplayField>
+        <errorMessage>Informe o motivo da reunião sem avanço.</errorMessage>
+    </validationRules>
+</CustomObject>

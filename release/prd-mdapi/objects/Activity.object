@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fields>
+        <fullName>SCO_Alerta_Metade_Enviado__c</fullName>
+        <defaultValue>false</defaultValue>
+        <description>CLICKUP-12145. Marcado quando o alerta de metade do prazo é enviado; garante envio único.</description>
+        <inlineHelpText>Preenchido automaticamente quando o alerta de metade do prazo é enviado.</inlineHelpText>
+        <label>Alerta de metade enviado</label>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Alerta_Metade_Prazo__c</fullName>
+        <description>CLICKUP-12145. Momento do alerta por e-mail de metade do prazo (horas úteis entre a criação e SCO_Prazo__c). Calculado pelo flow SCO_Tarefa_Calcular_Alerta_Metade.</description>
+        <inlineHelpText>Preenchido automaticamente: momento do alerta de metade do prazo.</inlineHelpText>
+        <label>Alerta de metade do prazo</label>
+        <required>false</required>
+        <type>DateTime</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Prazo__c</fullName>
+        <description>CLICKUP-12144. Vencimento exato da tarefa automática da S Company, calculado em horas úteis sobre o Business Hours S Company - Horário Comercial (feriados inclusos). A Data de vencimento recebe o dia deste prazo.</description>
+        <inlineHelpText>Data e hora exatas do prazo, em horário comercial.</inlineHelpText>
+        <label>Prazo (data e hora)</label>
+        <required>false</required>
+        <type>DateTime</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Responsavel_Pendencia__c</fullName>
+        <description>CLICKUP-12163 (US-21). Quem deve resolver a pendência da proposta da S Company (tarefa com SCO_Tipo_Tarefa__c = Pendência da proposta). Obrigatório na pendência (VR SCO_Pendencia_Exige_Responsavel) e vedado nos demais tipos (VR SCO_Responsavel_So_Na_Pendencia).</description>
+        <inlineHelpText>Quem deve resolver a pendência.</inlineHelpText>
+        <label>Responsável pela pendência</label>
+        <required>false</required>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Cliente</fullName>
+                    <default>false</default>
+                    <label>Cliente</label>
+                </value>
+                <value>
+                    <fullName>Área técnica</fullName>
+                    <default>false</default>
+                    <label>Área técnica</label>
+                </value>
+                <value>
+                    <fullName>Interno</fullName>
+                    <default>false</default>
+                    <label>Interno</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>SCO_Resultado_Follow_Up__c</fullName>
+        <description>CLICKUP-12164 (US-16). Resultado das tarefas de follow-up da proposta da S Company (tipos Follow-up da proposta e Follow-up combinado). Obrigatório para concluir e imutável depois da conclusão (VRs SCO_FollowUp_*). O primeiro Com resposta cancela os follow-ups padrão abertos (flow SCO_FollowUp_Resposta_Cancela_Padrao) e encerra o aviso de 30 dias.</description>
+        <inlineHelpText>Informe se o cliente respondeu ao follow-up.</inlineHelpText>
+        <label>Resultado do follow-up</label>
+        <required>false</required>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Com resposta</fullName>
+                    <default>false</default>
+                    <label>Com resposta</label>
+                </value>
+                <value>
+                    <fullName>Sem resposta</fullName>
+                    <default>false</default>
+                    <label>Sem resposta</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>SCO_Resultado_Reuniao__c</fullName>
+        <description>CLICKUP-12159. Resultado da tarefa automática Confirmar reunião da S Company. Obrigatório para concluir; processado pelo flow SCO_Processar_Confirmacao_Reuniao.</description>
+        <inlineHelpText>Informe se a reunião aconteceu.</inlineHelpText>
+        <label>Resultado da reunião</label>
+        <required>false</required>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Realizada</fullName>
+                    <default>false</default>
+                    <label>Realizada</label>
+                </value>
+                <value>
+                    <fullName>Não compareceu</fullName>
+                    <default>false</default>
+                    <label>Não compareceu</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>SCO_Situacao_Prazo__c</fullName>
+        <description>CLICKUP-12168 (US-11). Situação do prazo da atividade para o relatório Tarefas abertas e atrasadas (pasta Operacional S.Company): Concluída (fechada), Sem prazo (sem data de vencimento), Atrasada (vencimento antes de hoje) ou No prazo. Fórmula, sem automação.</description>
+        <externalId>false</externalId>
+        <formula>IF(IsClosed, &quot;Concluída&quot;, IF(ISBLANK(ActivityDate), &quot;Sem prazo&quot;, IF(ActivityDate &lt; TODAY(), &quot;Atrasada&quot;, &quot;No prazo&quot;)))</formula>
+        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+        <inlineHelpText>Calculado: Atrasada quando a data de vencimento já passou e a tarefa segue aberta.</inlineHelpText>
+        <label>Situação do prazo</label>
+        <required>false</required>
+        <type>Text</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>SCO_Tipo_Tarefa__c</fullName>
+        <description>CLICKUP-12144. Classificador técnico das tarefas automáticas da S Company; chave de idempotência e de relatório. Preenchido só pelas automações SCO_Tarefa_*. US-07/14/16 acrescentam valores. CLICKUP-12159 (US-14): Confirmação de reunião (SCO_Lead_Criar_Confirmacao_Reuniao) e Reagendamento de reunião (SCO_Processar_Confirmacao_Reuniao). CLICKUP-12163 (US-21): Pendência da proposta, gravada pela ação rápida Nova pendência da Oportunidade (Opportunity.SCO_Nova_Pendencia). CLICKUP-12164 (US-16): Follow-up da proposta (D+1/D+7/D+15 úteis, SCO_Oportunidade_Cadencia_FollowUp) e Follow-up combinado (Data do próximo follow-up da Oportunidade). CLICKUP-12165 (US-17): Retomada de proposta (SCO_Oportunidade_Criar_Tarefa_Retomada, na data prevista de retomada). CLICKUP-12166 (US-18): Abordagem de próxima rodada (SCO_Oportunidade_Criar_Futura, na nova Oportunidade vinculada).</description>
+        <inlineHelpText>Tipo da tarefa automática da S Company.</inlineHelpText>
+        <label>Tipo de tarefa S Company</label>
+        <required>false</required>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Primeiro contato</fullName>
+                    <default>false</default>
+                    <label>Primeiro contato</label>
+                </value>
+                <value>
+                    <fullName>Agendamento de reunião</fullName>
+                    <default>false</default>
+                    <label>Agendamento de reunião</label>
+                </value>
+                <value>
+                    <fullName>Emissão de proposta</fullName>
+                    <default>false</default>
+                    <label>Emissão de proposta</label>
+                </value>
+                <value>
+                    <fullName>Confirmação de reunião</fullName>
+                    <default>false</default>
+                    <label>Confirmação de reunião</label>
+                </value>
+                <value>
+                    <fullName>Reagendamento de reunião</fullName>
+                    <default>false</default>
+                    <label>Reagendamento de reunião</label>
+                </value>
+                <value>
+                    <fullName>Pendência da proposta</fullName>
+                    <default>false</default>
+                    <label>Pendência da proposta</label>
+                </value>
+                <value>
+                    <fullName>Follow-up da proposta</fullName>
+                    <default>false</default>
+                    <label>Follow-up da proposta</label>
+                </value>
+                <value>
+                    <fullName>Follow-up combinado</fullName>
+                    <default>false</default>
+                    <label>Follow-up combinado</label>
+                </value>
+                <value>
+                    <fullName>Retomada de proposta</fullName>
+                    <default>false</default>
+                    <label>Retomada de proposta</label>
+                </value>
+                <value>
+                    <fullName>Abordagem de próxima rodada</fullName>
+                    <default>false</default>
+                    <label>Abordagem de próxima rodada</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+</CustomObject>

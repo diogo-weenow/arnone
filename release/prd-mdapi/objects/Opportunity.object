@@ -1,0 +1,1501 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <businessProcesses>
+        <fullName>Funil_SCO</fullName>
+        <description>Funil comercial da S Company (CLICKUP-12146): Oportunidade, Proposta em Emissão, Proposta Emitida, Proposta Pausada, Ganho e Perdido. Mudança de etapa manual pelo Path.</description>
+        <isActive>true</isActive>
+        <values>
+            <fullName>Oportunidade</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposta em Emissão</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposta Emitida</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposta Pausada</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ganho</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Perdido</fullName>
+            <default>false</default>
+        </values>
+    </businessProcesses>
+    <compactLayouts>
+        <fullName>SCO_Oportunidade</fullName>
+        <fields>Name</fields>
+        <fields>AccountId</fields>
+        <fields>StageName</fields>
+        <fields>Amount</fields>
+        <fields>CloseDate</fields>
+        <fields>OwnerId</fields>
+        <label>Oportunidade — S Company</label>
+    </compactLayouts>
+    <fields>
+        <fullName>SCO_BDR_Responsavel__c</fullName>
+        <deleteConstraint>SetNull</deleteConstraint>
+        <description>BDR que prospectou o Lead da S Company que originou esta Oportunidade. Copiado do Lead na conversão pela mapping de conversão (LeadConvertSettings). Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+        <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+        <label>BDR responsável</label>
+        <referenceTo>User</referenceTo>
+        <relationshipName>SCO_Oportunidades_BDR</relationshipName>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Lookup</type>
+    </fields>
+    <fields>
+        <fullName>SCO_CNPJ__c</fullName>
+        <description>CNPJ do Lead da S Company que originou esta Oportunidade (Lead.CNPJ__c, só números). Copiado pela mapping de conversão (LeadConvertSettings). Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+        <label>CNPJ</label>
+        <length>18</length>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Text</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>SCO_Colaboradores__c</fullName>
+        <description>Nº de colaboradores do Lead da S Company que originou esta Oportunidade (Lead.NumberOfEmployees). Gravado pelo Flow SCO_Lead_Conversao_Copiar_Dados na conversão, porque campo padrão do Lead não pode ser mapeado para campo custom. Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+        <label>Nº de colaboradores</label>
+        <precision>9</precision>
+        <required>false</required>
+        <scale>0</scale>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Number</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>SCO_Concorrente__c</fullName>
+        <description>S Company: concorrente para o qual a Oportunidade foi perdida. Opcional; só preenchível em &quot;Perdido&quot; (VR SCO_Dados_Perda_So_Em_Perdido). CLICKUP-12148.</description>
+        <label>Concorrente</label>
+        <length>255</length>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Text</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Criacao_Lead__c</fullName>
+        <description>Data e hora de criação do Lead da S Company que originou esta Oportunidade (Lead.CreatedDate). Base de medição do ciclo de venda (US-12). Gravada pelo Flow SCO_Lead_Conversao_Copiar_Dados na conversão, porque campo padrão do Lead não pode ser mapeado para campo custom. Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+        <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+        <label>Data de criação do Lead</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>DateTime</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Decisao__c</fullName>
+        <description>Data da decisão do cliente na Oportunidade da S Company. Gravada pelo Flow SCO_Oportunidade_Datas_Etapa com a data do dia sempre que a etapa muda para &quot;Ganho&quot; ou &quot;Perdido&quot;. Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12146.</description>
+        <inlineHelpText>Gravada ao entrar em Ganho ou Perdido.</inlineHelpText>
+        <label>Data da decisão</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Emissao_Proposta__c</fullName>
+        <description>Data em que a proposta da S Company foi emitida. Gravada pelo Flow SCO_Oportunidade_Datas_Etapa com a data do dia na primeira entrada em &quot;Proposta Emitida&quot;, só se estiver vazia; depois continua editável. CLICKUP-12146.</description>
+        <inlineHelpText>Gravada na primeira entrada em Proposta Emitida; pode ser ajustada.</inlineHelpText>
+        <label>Data de emissão da proposta</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Entrada_Pausa__c</fullName>
+        <description>CLICKUP-12165 (US-17). Data em que a Oportunidade S Company entrou em &quot;Proposta Pausada&quot; pela última vez. Gravada pelo flow before-save SCO_Oportunidade_Pausa_Datas a cada entrada na etapa. Base do limite de 12 meses (VR SCO_Pausa_Limite_12_Meses), do aviso de 11 meses e do cálculo de Dias em pausa. Somente leitura para o comercial (FLS só de leitura no PS_SCO_Comercial).</description>
+        <inlineHelpText>Gravada automaticamente ao entrar em Proposta Pausada.</inlineHelpText>
+        <label>Data de entrada na pausa</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Prevista_Retomada__c</fullName>
+        <description>Data em que a proposta pausada da S Company deve ser retomada. Obrigatória na etapa &quot;Proposta Pausada&quot;, futura e em até 12 meses (VRs SCO_Pausa_Exige_Motivo_E_Retomada, SCO_Retomada_Futura e SCO_Retomada_Ate_12_Meses); as regras de data só valem quando a etapa ou a data mudam. Nenhuma automação limpa o valor. CLICKUP-12146.</description>
+        <inlineHelpText>Data futura, em até 12 meses.</inlineHelpText>
+        <label>Data prevista de retomada</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Proxima_Rodada__c</fullName>
+        <description>S Company: data da próxima rodada de contratação ou do término do contrato vigente. Opcional; só em &quot;Perdido&quot; com motivo &quot;Timing ou prioridade do cliente&quot; ou &quot;Concorrência&quot; e sempre futura (VRs SCO_Proxima_Rodada_So_Timing_Concorr e SCO_Proxima_Rodada_Futura). 60 dias antes, o SCO_Oportunidade_Futura_Agendar cria uma nova Oportunidade vinculada (uma única vez). CLICKUP-12166.</description>
+        <inlineHelpText>Data da próxima rodada / término do contrato vigente. Só em perdas por timing ou concorrência, sempre futura. 60 dias antes, uma nova Oportunidade é criada para você.</inlineHelpText>
+        <label>Próxima rodada / fim do contrato vigente</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Proximo_Follow_Up__c</fullName>
+        <description>CLICKUP-12164 (US-16). Data combinada com o cliente para o próximo follow-up da proposta S Company. Ao mudar, o flow SCO_Oportunidade_Cadencia_FollowUp ajusta o vencimento do próximo follow-up aberto ou cria um Follow-up combinado. Deve ser futura (VR SCO_Proximo_FollowUp_Futuro).</description>
+        <inlineHelpText>Data combinada com o cliente. Ajusta o próximo follow-up aberto ou cria um novo.</inlineHelpText>
+        <label>Data do próximo follow-up</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Data_Reuniao_Realizada__c</fullName>
+        <description>Data da reunião realizada no Lead da S Company que originou esta Oportunidade. Copiada pela mapping de conversão (LeadConvertSettings). Preenchida, marca a Oportunidade como vinda de Lead S Company: a VR SCO_Conversao_Exige_Tipo_SCO exige o RT S.Company e o Flow SCO_Oportunidade_Conversao_Ajustes força a etapa e o dono. Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+        <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+        <label>Data da reunião realizada</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Desconto_Aprovado__c</fullName>
+        <description>S Company: maior desconto do ECOA aprovado pela fila SCO_Aprovacao_Desconto. Gravado pela ação de aprovação final do processo SCO_Aprovacao_Desconto_ECOA. Um aumento acima deste valor reenvia para aprovação. CLICKUP-12156.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Maior desconto do ECOA já aprovado. Aumentar o desconto acima deste valor envia de novo para aprovação.</inlineHelpText>
+        <label>Desconto aprovado</label>
+        <precision>5</precision>
+        <required>false</required>
+        <scale>2</scale>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Percent</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Despesa_Inclusa__c</fullName>
+        <defaultValue>false</defaultValue>
+        <description>Indica se a proposta da S Company inclui as despesas. Premissa: sim/não, aguardando a pergunta 4 ao PO. CLICKUP-12146.</description>
+        <inlineHelpText>Marque se a proposta inclui as despesas.</inlineHelpText>
+        <label>Despesa inclusa</label>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Dias_Em_Pausa__c</fullName>
+        <description>CLICKUP-12165 (US-17). Total acumulado de dias corridos em &quot;Proposta Pausada&quot; da Oportunidade S Company, somando todos os períodos. Ao sair da pausa, o flow before-save SCO_Oportunidade_Pausa_Datas soma hoje menos a Data de entrada na pausa (vazio conta como 0). Somente leitura para o comercial.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Soma de todos os períodos em pausa; usado no ciclo de venda sem pausa.</inlineHelpText>
+        <label>Dias em pausa</label>
+        <precision>5</precision>
+        <required>false</required>
+        <scale>0</scale>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Number</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>SCO_Documento_Assinado_Anexado__c</fullName>
+        <defaultValue>false</defaultValue>
+        <description>S Company: marcado pelo SCOAnexosOportunidadeService quando há ao menos um arquivo ligado à Oportunidade cuja versão mais recente é do tipo &quot;Documento assinado&quot;. Exigido para &quot;Ganho&quot; (VR SCO_Ganho_Exige_Anexos). Somente leitura para o comercial. CLICKUP-12148.</description>
+        <inlineHelpText>Marcado automaticamente quando há um arquivo do tipo Documento assinado.</inlineHelpText>
+        <label>Documento assinado anexado</label>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Executivo_Responsavel__c</fullName>
+        <deleteConstraint>SetNull</deleteConstraint>
+        <description>Executivo da S Company responsável pelo Lead que originou esta Oportunidade. Copiado do Lead na conversão pela mapping de conversão (LeadConvertSettings); se for usuário ativo, o Flow SCO_Oportunidade_Conversao_Ajustes o torna dono da Oportunidade. Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial). CLICKUP-12122.</description>
+        <inlineHelpText>Copiado do Lead na conversão.</inlineHelpText>
+        <label>Executivo responsável</label>
+        <referenceTo>User</referenceTo>
+        <relationshipName>SCO_Oportunidades_Executivo</relationshipName>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Lookup</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Fato_Gerador_Perda__c</fullName>
+        <description>S Company: fato gerador da perda. Obrigatório em &quot;Perdido&quot; (VR SCO_Perdido_Exige_Fato_E_Motivo) e só preenchível nessa etapa (VR SCO_Dados_Perda_So_Em_Perdido). Nada limpa o valor ao reabrir. CLICKUP-12148.</description>
+        <label>Fato gerador da perda</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Perdido para concorrência</fullName>
+                    <default>false</default>
+                    <label>Perdido para concorrência</label>
+                </value>
+                <value>
+                    <fullName>Cancelado</fullName>
+                    <default>false</default>
+                    <label>Cancelado</label>
+                </value>
+                <value>
+                    <fullName>Abandonado</fullName>
+                    <default>false</default>
+                    <label>Abandonado</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>SCO_Follow_Ups_Gerados__c</fullName>
+        <defaultValue>false</defaultValue>
+        <description>CLICKUP-12164 (US-16). Controle técnico da cadência de follow-up da proposta S Company: marcado pelo flow SCO_Oportunidade_Cadencia_FollowUp ao criar os 3 follow-ups padrão na primeira entrada em Proposta Emitida, para não recriá-los. Licitação não gera follow-ups e não marca. Somente leitura.</description>
+        <inlineHelpText>Marcado quando os follow-ups automáticos da proposta foram criados.</inlineHelpText>
+        <label>Follow-ups gerados</label>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Licitacao__c</fullName>
+        <defaultValue>false</defaultValue>
+        <description>Indica que a proposta da S Company é de licitação ou BID e segue o Termo de Referência. Neste card só registra a informação; o desligamento do follow-up automático é do US-16. CLICKUP-12146.</description>
+        <inlineHelpText>Marque em licitação ou BID (segue o Termo de Referência). Desliga o follow-up automático.</inlineHelpText>
+        <label>Licitação / proposta customizada</label>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Maior_Desconto_ECOA__c</fullName>
+        <description>S Company: maior desconto (%) entre as linhas ECOA da Oportunidade (roll-up MAX de OpportunityLineItem.Discount com SCO_E_ECOA__c = verdadeiro). Com 50% ou mais, o flow SCO_Oportunidade_Aprovacao_Desconto envia ao processo SCO_Aprovacao_Desconto_ECOA. CLICKUP-12156.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Maior desconto entre as linhas do ECOA. Com 50% ou mais, o desconto vai para aprovação.</inlineHelpText>
+        <label>Maior desconto do ECOA</label>
+        <summarizedField>OpportunityLineItem.Discount</summarizedField>
+        <summaryFilterItems>
+            <field>OpportunityLineItem.SCO_E_ECOA__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </summaryFilterItems>
+        <summaryForeignKey>OpportunityLineItem.OpportunityId</summaryForeignKey>
+        <summaryOperation>max</summaryOperation>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Summary</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Motivo_Pausa__c</fullName>
+        <description>Motivo pelo qual a proposta da S Company foi pausada a pedido do cliente. Obrigatório na etapa &quot;Proposta Pausada&quot; (VR SCO_Pausa_Exige_Motivo_E_Retomada). Nenhuma automação limpa o valor quando a Oportunidade sai da pausa. CLICKUP-12146.</description>
+        <inlineHelpText>Por que o cliente pediu para retomar depois.</inlineHelpText>
+        <label>Motivo da pausa</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Aguardando budget do cliente</fullName>
+                    <default>false</default>
+                    <label>Aguardando budget do cliente</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>SCO_Motivo_Perda__c</fullName>
+        <description>S Company: motivo da perda. Obrigatório em &quot;Perdido&quot; (VR SCO_Perdido_Exige_Fato_E_Motivo); &quot;Outros&quot; exige observação (VR SCO_Perda_Outros_Exige_Observacao). Só preenchível em &quot;Perdido&quot;. Separado de Loss_Reason__c e dos motivos das outras BUs. CLICKUP-12148.</description>
+        <label>Motivo da perda</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Concorrência</fullName>
+                    <default>false</default>
+                    <label>Concorrência</label>
+                </value>
+                <value>
+                    <fullName>Preço</fullName>
+                    <default>false</default>
+                    <label>Preço</label>
+                </value>
+                <value>
+                    <fullName>Perda por preço do pré-orçamento</fullName>
+                    <default>false</default>
+                    <label>Perda por preço do pré-orçamento</label>
+                </value>
+                <value>
+                    <fullName>Budget</fullName>
+                    <default>false</default>
+                    <label>Budget</label>
+                </value>
+                <value>
+                    <fullName>Condições contratuais</fullName>
+                    <default>false</default>
+                    <label>Condições contratuais</label>
+                </value>
+                <value>
+                    <fullName>Timing ou prioridade do cliente</fullName>
+                    <default>false</default>
+                    <label>Timing ou prioridade do cliente</label>
+                </value>
+                <value>
+                    <fullName>Escopo não atende</fullName>
+                    <default>false</default>
+                    <label>Escopo não atende</label>
+                </value>
+                <value>
+                    <fullName>Sem acesso ao decisor</fullName>
+                    <default>false</default>
+                    <label>Sem acesso ao decisor</label>
+                </value>
+                <value>
+                    <fullName>Vai fazer internamente</fullName>
+                    <default>false</default>
+                    <label>Vai fazer internamente</label>
+                </value>
+                <value>
+                    <fullName>Outros</fullName>
+                    <default>false</default>
+                    <label>Outros</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>SCO_Observacao_Perda__c</fullName>
+        <description>S Company: descrição da perda. Obrigatória quando o motivo é &quot;Outros&quot; (VR SCO_Perda_Outros_Exige_Observacao); só preenchível em &quot;Perdido&quot;. CLICKUP-12148.</description>
+        <inlineHelpText>Obrigatória quando o motivo é Outros.</inlineHelpText>
+        <label>Observação da perda</label>
+        <length>32768</length>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>LongTextArea</type>
+        <visibleLines>4</visibleLines>
+    </fields>
+    <fields>
+        <fullName>SCO_Oportunidade_Futura__c</fullName>
+        <defaultValue>false</defaultValue>
+        <description>S Company: marca a Oportunidade criada automaticamente para a próxima rodada de uma perdida (SCO_Oportunidade_Criar_Futura). Sai (false) quando ela avança para &quot;Proposta em Emissão&quot; (SCO_Oportunidade_Futura_Desmarca). Somente leitura. CLICKUP-12166.</description>
+        <inlineHelpText>Criada automaticamente para a próxima rodada; deixa de ser futura ao chegar em Proposta em Emissão.</inlineHelpText>
+        <label>Oportunidade futura</label>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Oportunidade_Futura_Gerada__c</fullName>
+        <deleteConstraint>SetNull</deleteConstraint>
+        <description>S Company: nova Oportunidade criada a partir desta perdida para a próxima rodada. Controle de execução única: preenchido, nada novo é criado. Somente leitura; preenchido pelo subflow SCO_Oportunidade_Criar_Futura. CLICKUP-12166.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Nova Oportunidade criada para a próxima rodada deste cliente.</inlineHelpText>
+        <label>Oportunidade futura gerada</label>
+        <referenceTo>Opportunity</referenceTo>
+        <relationshipLabel>Origens de oportunidade futura</relationshipLabel>
+        <relationshipName>SCO_Origens_Futuras</relationshipName>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Lookup</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Oportunidade_Origem__c</fullName>
+        <deleteConstraint>SetNull</deleteConstraint>
+        <description>S Company: Oportunidade perdida que originou esta Oportunidade futura. Somente leitura; preenchido pelo subflow SCO_Oportunidade_Criar_Futura. CLICKUP-12166.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Oportunidade perdida que deu origem a esta, na próxima rodada.</inlineHelpText>
+        <label>Oportunidade de origem</label>
+        <referenceTo>Opportunity</referenceTo>
+        <relationshipLabel>Oportunidades futuras</relationshipLabel>
+        <relationshipName>SCO_Oportunidades_Futuras</relationshipName>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Lookup</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Pendencias_Abertas__c</fullName>
+        <defaultValue>0</defaultValue>
+        <description>CLICKUP-12163 (US-21). Número de tarefas abertas do tipo Pendência da proposta ligadas a esta Oportunidade S Company (WhatId). Recalculado pelos flows SCO_Pendencia_Contar_Abertas (criar, concluir, reabrir, trocar de Oportunidade) e SCO_Pendencia_Recontar_Ao_Excluir (exclusão). Somente leitura para o comercial (FLS sem edição no PS_SCO_Comercial).</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Pendências da proposta ainda abertas.</inlineHelpText>
+        <label>Pendências abertas</label>
+        <precision>4</precision>
+        <required>false</required>
+        <scale>0</scale>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Number</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>SCO_Proposta_Comercial_Anexada__c</fullName>
+        <defaultValue>false</defaultValue>
+        <description>S Company: marcado pelo SCOAnexosOportunidadeService quando há ao menos um arquivo ligado à Oportunidade cuja versão mais recente é do tipo &quot;Proposta comercial&quot;. Exigido para &quot;Ganho&quot; (VR SCO_Ganho_Exige_Anexos). Somente leitura para o comercial. CLICKUP-12148.</description>
+        <inlineHelpText>Marcado automaticamente quando há um arquivo do tipo Proposta comercial.</inlineHelpText>
+        <label>Proposta comercial anexada</label>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Status_Aprovacao_Desconto__c</fullName>
+        <description>S Company: status da aprovação do desconto do ECOA. Somente leitura na página; gravado pelo processo SCO_Aprovacao_Desconto_ECOA (Pendente, Aprovado, Rejeitado, recall) e pelo flow SCO_Oportunidade_Aprovacao_Desconto (volta a Não necessária quando o maior desconto cai abaixo de 50%). CLICKUP-12156.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Preenchido automaticamente pelo processo de aprovação do desconto do ECOA.</inlineHelpText>
+        <label>Status da aprovação do desconto</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Não necessária</fullName>
+                    <default>true</default>
+                    <label>Não necessária</label>
+                </value>
+                <value>
+                    <fullName>Pendente</fullName>
+                    <default>false</default>
+                    <label>Pendente</label>
+                </value>
+                <value>
+                    <fullName>Aprovado</fullName>
+                    <default>false</default>
+                    <label>Aprovado</label>
+                </value>
+                <value>
+                    <fullName>Rejeitado</fullName>
+                    <default>false</default>
+                    <label>Rejeitado</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>SCO_Ultima_Movimentacao__c</fullName>
+        <description>CLICKUP-12145. Último instante de movimentação da Oportunidade S Company (criação, mudança de etapa, tarefa/evento criados ou tarefa concluída). Base do alerta de oportunidade parada (7 dias corridos).</description>
+        <inlineHelpText>Preenchido automaticamente: última movimentação da Oportunidade.</inlineHelpText>
+        <label>Última movimentação</label>
+        <required>false</required>
+        <type>DateTime</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Valor_Base_Comissao__c</fullName>
+        <description>S Company: valor base para comissão = Valor da Oportunidade (Amount) menos o valor da despesa (vazio conta como zero). CLICKUP-12156.</description>
+        <externalId>false</externalId>
+        <formula>Amount - BLANKVALUE(SCO_Valor_Despesa__c, 0)</formula>
+        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+        <inlineHelpText>Valor da Oportunidade menos o valor da despesa.</inlineHelpText>
+        <label>Valor base para comissão</label>
+        <precision>18</precision>
+        <required>false</required>
+        <scale>2</scale>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Currency</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Valor_Despesa__c</fullName>
+        <description>S Company: valor da despesa inclusa na proposta. Obrigatório quando SCO_Despesa_Inclusa__c está marcado (VR SCO_Despesa_Exige_Valor). Descontado do valor na base para comissão. Sem bloqueio para despesa maior que o valor (decisão do PO). CLICKUP-12156.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Informe o valor da despesa inclusa na proposta. Ele é descontado do valor da Oportunidade na base para comissão.</inlineHelpText>
+        <label>Valor da despesa</label>
+        <precision>16</precision>
+        <required>false</required>
+        <scale>2</scale>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Currency</type>
+    </fields>
+    <recordTypes>
+        <fullName>SCO</fullName>
+        <active>true</active>
+        <businessProcess>Funil_SCO</businessProcess>
+        <compactLayoutAssignment>SCO_Oportunidade</compactLayoutAssignment>
+        <description>Oportunidades da unidade S.Company.</description>
+        <label>S.Company</label>
+        <picklistValues>
+            <picklist>ADV_Area_Juridica__c</picklist>
+            <values>
+                <fullName>Cível</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Empresarial</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Trabalhista</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Tributário</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>ADV_Motivo_Perda__c</picklist>
+            <values>
+                <fullName>Desistência</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Falta de Retorno</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Honorários %28Custo%29</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Outros</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sem Fit</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sem Interesse</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>ADV_Origem_Proposta__c</picklist>
+            <values>
+                <fullName>Inbound</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Indicações</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Marketing</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Outbound</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Parceiros</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Prospecção Ativa</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>ForecastCategoryName</picklist>
+            <values>
+                <fullName>Best Case</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Closed</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Commit</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Omitted</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Pipeline</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>LeadSource</picklist>
+            <values>
+                <fullName>Advertisement</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Customer Event</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Employee Referral</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>External Referral</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Google AdWords</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Other</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Partner</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Purchased List</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Trade Show</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Webinar</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Website</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Loss_Reason__c</picklist>
+            <values>
+                <fullName>Lost to Competitor</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>No Budget %2F Lost Funding</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>No Decision %2F Non-Responsive</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Other</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Price</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+        <picklist>SCO_Fato_Gerador_Perda__c</picklist>
+        <values>
+            <fullName>Abandonado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cancelado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Perdido para concorrência</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+        <picklistValues>
+        <picklist>SCO_Motivo_Pausa__c</picklist>
+        <values>
+            <fullName>Aguardando budget do cliente</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+        <picklistValues>
+        <picklist>SCO_Motivo_Perda__c</picklist>
+        <values>
+            <fullName>Budget</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Concorrência</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condições contratuais</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Escopo não atende</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outros</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Perda por preço do pré-orçamento</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Preço</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem acesso ao decisor</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Timing ou prioridade do cliente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vai fazer internamente</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+        <picklistValues>
+        <picklist>SCO_Status_Aprovacao_Desconto__c</picklist>
+        <values>
+            <fullName>Aprovado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Não necessária</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Pendente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rejeitado</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Duracao_Pendencia_Motivo__c</picklist>
+            <values>
+                <fullName>Calendário indisponível</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Intervalo inconsistente</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_ECAC_Resultado__c</picklist>
+            <values>
+                <fullName>Débito</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sem valor</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Valor a recuperar</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Motivo_Perda__c</picklist>
+            <values>
+                <fullName>Não houve acordo na negociação</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Outros</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Recusou usar o valor apurado</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sem valor a recuperar no e-CAC</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Produto_Negocio__c</picklist>
+            <values>
+                <fullName>ART 360</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Recuperação Tributária</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Produtos_Negocio__c</picklist>
+            <values>
+                <fullName>ART 360</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Recuperação Tributária</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Revisão trabalhista</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Resultado_Apresentacao__c</picklist>
+            <values>
+                <fullName>Aguardando retorno</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sem sucesso</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sucesso</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>SOL_Status_Reatribuicao_Prazo__c</picklist>
+            <values>
+                <fullName>Reatribuido</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sem outro vendedor</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_CNH_Status__c</picklist>
+            <values>
+                <fullName>Apto</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Não Apto</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Classificacao_Fila__c</picklist>
+            <values>
+                <fullName>Fria</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Morna</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Quente</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Comparecimento__c</picklist>
+            <values>
+                <fullName>Aguardando</fullName>
+                <default>true</default>
+            </values>
+            <values>
+                <fullName>Compareceu</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Não compareceu</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Estado__c</picklist>
+            <values>
+                <fullName>AC</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>AL</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>AM</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>AP</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>BA</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>CE</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>DF</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>ES</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>GO</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>MA</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>MG</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>MS</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>MT</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>PA</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>PB</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>PE</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>PI</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>PR</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>RJ</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>RN</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>RO</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>RR</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>RS</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>SC</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>SE</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>SP</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>TO</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Faixa_Etaria__c</picklist>
+            <values>
+                <fullName>De 20 a 50 anos</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Fora da faixa</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Genero__c</picklist>
+            <values>
+                <fullName>Feminino</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Masculino</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Não binário</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Prefiro não informar</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Ja_Trabalhou_Telecom__c</picklist>
+            <values>
+                <fullName>Não</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sim</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Jornada_PreCurso_Etapa__c</picklist>
+            <values>
+                <fullName>Boas-vindas</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Conclusão</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>D-1 É amanhã</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>D-12 Conquistas</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>D-15 Inspiração</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>D-3 Três dias</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>D-7 Uma semana</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>D-9 Conteúdo</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Dia D Bom dia</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Durante o curso</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>No-show</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Reta final</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Possui_CNH__c</picklist>
+            <values>
+                <fullName>Não</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sim%2C envio imediato</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sim%2C envio posterior</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Resultado_Antecedentes__c</picklist>
+            <values>
+                <fullName>Aprovado</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Pendente</fullName>
+                <default>true</default>
+            </values>
+            <values>
+                <fullName>Reprovado</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Resultado_Exame_Saude__c</picklist>
+            <values>
+                <fullName>Aprovado</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Pendente</fullName>
+                <default>true</default>
+            </values>
+            <values>
+                <fullName>Reprovado</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Tipo_Conta__c</picklist>
+            <values>
+                <fullName>Corrente</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Poupança</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_Turma__c</picklist>
+            <values>
+                <fullName>Barra Funda</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Itaim Paulista</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>STE_VT_Tipo__c</picklist>
+            <values>
+                <fullName>Bilhete Único</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Metrô</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Não utiliza VT</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Trem</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Ônibus</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+        <picklist>StageName</picklist>
+        <values>
+            <fullName>Oportunidade</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Proposta em Emissão</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposta Emitida</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposta Pausada</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ganho</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Perdido</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+        <picklistValues>
+            <picklist>Type</picklist>
+            <values>
+                <fullName>Existing Business</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>New Business</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+    </recordTypes>
+    <validationRules>
+        <fullName>SCO_Conversao_Exige_Tipo_SCO</fullName>
+        <active>true</active>
+        <description>CLICKUP-12122 (US-05). Oportunidade vinda de Lead S Company tem de ser S.Company. Marcador: a Data da reunião realizada, copiada pela mapping de conversão e obrigatória na conversão do Lead SCO.</description>
+        <errorConditionFormula>AND(
+ISNEW(),
+NOT(ISBLANK(SCO_Data_Reuniao_Realizada__c)),
+$RecordType.DeveloperName &lt;&gt; &apos;SCO&apos;
+)</errorConditionFormula>
+        <errorMessage>Na conversão de um Lead S Company, escolha o tipo de oportunidade S.Company.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Dados_Perda_So_Em_Perdido</fullName>
+        <active>true</active>
+        <description>S Company: fato gerador, motivo, concorrente e observação da perda só podem ser preenchidos ou alterados com a etapa em &quot;Perdido&quot;. Apagar é permitido; valor já gravado continua ao reabrir (nada limpa). CLICKUP-12148.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISPICKVAL(StageName, &apos;Perdido&apos;)),
+  OR(
+    AND(
+      NOT(ISBLANK(TEXT(SCO_Fato_Gerador_Perda__c))),
+      OR(ISNEW(), ISCHANGED(SCO_Fato_Gerador_Perda__c))
+    ),
+    AND(
+      NOT(ISBLANK(TEXT(SCO_Motivo_Perda__c))),
+      OR(ISNEW(), ISCHANGED(SCO_Motivo_Perda__c))
+    ),
+    AND(
+      NOT(ISBLANK(SCO_Concorrente__c)),
+      OR(ISNEW(), ISCHANGED(SCO_Concorrente__c))
+    ),
+    AND(
+      LEN(SCO_Observacao_Perda__c) &gt; 0,
+      OR(ISNEW(), ISCHANGED(SCO_Observacao_Perda__c))
+    )
+  )
+)</errorConditionFormula>
+        <errorMessage>Os dados da perda só podem ser preenchidos na etapa Perdido.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Despesa_Exige_Valor</fullName>
+        <active>true</active>
+        <description>S Company: com &quot;Despesa inclusa&quot; marcada, o valor da despesa é obrigatório. Sem bloqueio para despesa maior que o valor (decisão do PO). CLICKUP-12156.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  SCO_Despesa_Inclusa__c,
+  ISBLANK(SCO_Valor_Despesa__c)
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Valor_Despesa__c</errorDisplayField>
+        <errorMessage>Informe o valor da despesa.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Emissao_Exige_Desconto_Aprovado</fullName>
+        <active>true</active>
+        <description>S Company: em Proposta Emitida ou Ganho, o maior desconto do ECOA (&gt;= 50%) precisa ser &lt;= SCO_Desconto_Aprovado__c e a aprovação não pode estar Pendente. Fecha o recall (Não necessária) e o salto direto para Ganho. CLICKUP-12156, correção 17/12/2026.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  OR(
+    ISPICKVAL(StageName, &apos;Proposta Emitida&apos;),
+    ISPICKVAL(StageName, &apos;Ganho&apos;)
+  ),
+  OR(
+    ISPICKVAL(SCO_Status_Aprovacao_Desconto__c, &apos;Pendente&apos;),
+    AND(
+      BLANKVALUE(SCO_Maior_Desconto_ECOA__c, 0) &gt;= 0.5,
+      BLANKVALUE(SCO_Maior_Desconto_ECOA__c, 0) &gt; BLANKVALUE(SCO_Desconto_Aprovado__c, 0)
+    )
+  )
+)</errorConditionFormula>
+        <errorDisplayField>StageName</errorDisplayField>
+        <errorMessage>O maior desconto do ECOA (50% ou mais) precisa estar aprovado antes de emitir a proposta ou marcar como Ganho. Volte para &quot;Proposta em Emissão&quot; e ajuste o desconto da linha para reenviar à aprovação.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Ganho_Exige_Anexos</fullName>
+        <active>true</active>
+        <description>S Company: Ganho exige arquivo ligado do tipo &quot;Documento assinado&quot; e outro do tipo &quot;Proposta comercial&quot; (caixas do SCOAnexosOportunidadeService). Só avalia na entrada da etapa. CLICKUP-12148.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Ganho&apos;),
+  OR(ISNEW(), ISCHANGED(StageName)),
+  OR(
+    NOT(SCO_Documento_Assinado_Anexado__c),
+    NOT(SCO_Proposta_Comercial_Anexada__c)
+  )
+)</errorConditionFormula>
+        <errorMessage>Anexe o documento assinado e a proposta comercial para marcar como Ganho.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Pausa_Exige_Motivo_E_Retomada</fullName>
+        <active>true</active>
+        <description>S Company: em &quot;Proposta Pausada&quot; o motivo da pausa e a data prevista de retomada são obrigatórios. CLICKUP-12146.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Pausada&apos;),
+  OR(
+    ISBLANK(TEXT(SCO_Motivo_Pausa__c)),
+    ISBLANK(SCO_Data_Prevista_Retomada__c)
+  )
+)</errorConditionFormula>
+        <errorMessage>Informe o motivo da pausa e a data prevista de retomada.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Pausa_Limite_12_Meses</fullName>
+        <active>true</active>
+        <description>CLICKUP-12165 (US-17). S Company: com 12 meses ou mais desde a entrada na pausa, a data prevista de retomada não pode ser adiada. Antecipar continua permitido. Não muda a etapa.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Pausada&apos;),
+  NOT(ISBLANK(SCO_Data_Entrada_Pausa__c)),
+  TODAY() &gt;= ADDMONTHS(SCO_Data_Entrada_Pausa__c, 12),
+  ISCHANGED(SCO_Data_Prevista_Retomada__c),
+  SCO_Data_Prevista_Retomada__c &gt; PRIORVALUE(SCO_Data_Prevista_Retomada__c)
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Data_Prevista_Retomada__c</errorDisplayField>
+        <errorMessage>O limite de 12 meses em pausa foi atingido: retome ou encerre a oportunidade.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Pausa_So_De_Emitida</fullName>
+        <active>true</active>
+        <description>S Company: a Oportunidade só entra em &quot;Proposta Pausada&quot; a partir de &quot;Proposta Emitida&quot;. Vale também para a criação direta em Pausada. CLICKUP-12146.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Pausada&apos;),
+  OR(
+    ISNEW(),
+    AND(
+      ISCHANGED(StageName),
+      NOT(ISPICKVAL(PRIORVALUE(StageName), &apos;Proposta Emitida&apos;))
+    )
+  )
+)</errorConditionFormula>
+        <errorMessage>Só é possível pausar uma proposta já emitida.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Perda_Outros_Exige_Observacao</fullName>
+        <active>true</active>
+        <description>S Company: em &quot;Perdido&quot; com motivo &quot;Outros&quot;, a observação da perda é obrigatória. CLICKUP-12148.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Perdido&apos;),
+  ISPICKVAL(SCO_Motivo_Perda__c, &apos;Outros&apos;),
+  ISBLANK(SCO_Observacao_Perda__c)
+)</errorConditionFormula>
+        <errorMessage>Descreva a perda na observação.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Perdido_Exige_Fato_E_Motivo</fullName>
+        <active>true</active>
+        <description>S Company: em &quot;Perdido&quot; o fato gerador e o motivo da perda são obrigatórios. CLICKUP-12148.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Perdido&apos;),
+  OR(
+    ISBLANK(TEXT(SCO_Fato_Gerador_Perda__c)),
+    ISBLANK(TEXT(SCO_Motivo_Perda__c))
+  )
+)</errorConditionFormula>
+        <errorMessage>Informe o fato gerador e o motivo da perda.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Proxima_Rodada_Futura</fullName>
+        <active>true</active>
+        <description>S Company: a data da próxima rodada precisa ser futura. Só valida quando a data é preenchida ou alterada, para não travar edição posterior de uma data vencida. CLICKUP-12166.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISBLANK(SCO_Data_Proxima_Rodada__c)),
+  OR(ISNEW(), ISCHANGED(SCO_Data_Proxima_Rodada__c)),
+  SCO_Data_Proxima_Rodada__c &lt;= TODAY()
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Data_Proxima_Rodada__c</errorDisplayField>
+        <errorMessage>A data da próxima rodada deve ser futura.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Proxima_Rodada_So_Timing_Concorr</fullName>
+        <active>true</active>
+        <description>S Company: a data da próxima rodada só pode ser preenchida ou alterada em &quot;Perdido&quot; com motivo &quot;Timing ou prioridade do cliente&quot; ou &quot;Concorrência&quot;. Apagar é permitido. CLICKUP-12166.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  NOT(ISBLANK(SCO_Data_Proxima_Rodada__c)),
+  OR(ISNEW(), ISCHANGED(SCO_Data_Proxima_Rodada__c)),
+  NOT(
+    AND(
+      ISPICKVAL(StageName, &apos;Perdido&apos;),
+      OR(
+        ISPICKVAL(SCO_Motivo_Perda__c, &apos;Timing ou prioridade do cliente&apos;),
+        ISPICKVAL(SCO_Motivo_Perda__c, &apos;Concorrência&apos;)
+      )
+    )
+  )
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Data_Proxima_Rodada__c</errorDisplayField>
+        <errorMessage>A próxima rodada só se aplica a perdas por timing ou concorrência.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Proximo_FollowUp_Futuro</fullName>
+        <active>true</active>
+        <description>CLICKUP-12164 (US-16). S Company: a Data do próximo follow-up precisa ser futura. Só valida quando a data muda, para não travar edição posterior com uma data já vencida.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISCHANGED(SCO_Data_Proximo_Follow_Up__c),
+  NOT(ISBLANK(SCO_Data_Proximo_Follow_Up__c)),
+  SCO_Data_Proximo_Follow_Up__c &lt;= TODAY()
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Data_Proximo_Follow_Up__c</errorDisplayField>
+        <errorMessage>A data do próximo follow-up deve ser futura.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Retomada_Ate_12_Meses</fullName>
+        <active>true</active>
+        <description>S Company: a retomada da pausa deve ocorrer em até 12 meses. Só valida quando a etapa ou a data mudam. CLICKUP-12146.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Pausada&apos;),
+  OR(ISNEW(), ISCHANGED(StageName), ISCHANGED(SCO_Data_Prevista_Retomada__c)),
+  SCO_Data_Prevista_Retomada__c &gt; ADDMONTHS(TODAY(), 12)
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Data_Prevista_Retomada__c</errorDisplayField>
+        <errorMessage>A retomada deve ocorrer em até 12 meses.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Retomada_Futura</fullName>
+        <active>true</active>
+        <description>S Company: a data prevista de retomada da pausa precisa ser futura. Só valida quando a etapa ou a data mudam, para não travar edição posterior de uma pausa vencida. CLICKUP-12146.</description>
+        <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &apos;SCO&apos;,
+  ISPICKVAL(StageName, &apos;Proposta Pausada&apos;),
+  OR(ISNEW(), ISCHANGED(StageName), ISCHANGED(SCO_Data_Prevista_Retomada__c)),
+  NOT(ISBLANK(SCO_Data_Prevista_Retomada__c)),
+  SCO_Data_Prevista_Retomada__c &lt;= TODAY()
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Data_Prevista_Retomada__c</errorDisplayField>
+        <errorMessage>A data prevista de retomada deve ser futura.</errorMessage>
+    </validationRules>
+</CustomObject>

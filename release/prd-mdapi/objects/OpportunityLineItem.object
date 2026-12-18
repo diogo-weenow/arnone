@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fields>
+        <fullName>SCO_Colaboradores_Reais__c</fullName>
+        <description>S Company, ECOA: número real de colaboradores do cliente. Define a quantidade faturada da linha (100 até 100 colaboradores; acima disso, o número real), gravada pelo flow SCO_Linha_Produto_Regras. CLICKUP-12156.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>ECOA: informe o número real de colaboradores. Até 100, a quantidade faturada é 100; acima de 100, é o número real.</inlineHelpText>
+        <label>Nº real de colaboradores</label>
+        <precision>9</precision>
+        <required>false</required>
+        <scale>0</scale>
+        <trackHistory>false</trackHistory>
+        <type>Number</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>SCO_Duracao_Contrato_Meses__c</fullName>
+        <description>S Company, ECOA: duração do contrato em meses. Informativo; obrigatório no ECOA pela VR SCO_ECOA_Exige_Duracao_E_Mensal. CLICKUP-12156.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>ECOA: duração do contrato, em meses.</inlineHelpText>
+        <label>Duração do contrato (meses)</label>
+        <precision>3</precision>
+        <required>false</required>
+        <scale>0</scale>
+        <trackHistory>false</trackHistory>
+        <type>Number</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>SCO_E_ECOA__c</fullName>
+        <defaultValue>false</defaultValue>
+        <description>Técnico. Marcado pelo flow before-save SCO_Linha_Produto_Regras quando o ProductCode da linha é SCO-ECOA (Oportunidade SCO). Serve de filtro do roll-up Opportunity.SCO_Maior_Desconto_ECOA__c, que não aceita fórmula entre objetos, e das VRs do ECOA. Não vai para layout. CLICKUP-12156.</description>
+        <inlineHelpText>Campo técnico, marcado automaticamente para a linha do produto ECOA.</inlineHelpText>
+        <label>É ECOA</label>
+        <trackHistory>false</trackHistory>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SCO_Valor_Mensal_Recorrente__c</fullName>
+        <description>S Company, ECOA: valor mensal recorrente do contrato. Informativo, não entra no total da linha; obrigatório no ECOA pela VR SCO_ECOA_Exige_Duracao_E_Mensal. CLICKUP-12156.</description>
+        <externalId>false</externalId>
+        <inlineHelpText>ECOA: valor mensal recorrente do contrato. Informativo; o total da linha é quantidade × preço de venda − desconto.</inlineHelpText>
+        <label>Valor mensal recorrente</label>
+        <precision>16</precision>
+        <required>false</required>
+        <scale>2</scale>
+        <trackHistory>false</trackHistory>
+        <type>Currency</type>
+    </fields>
+    <validationRules>
+        <fullName>SCO_ECOA_Exige_Colaboradores</fullName>
+        <active>true</active>
+        <description>S Company: a linha do ECOA (SCO_E_ECOA__c, gravado pelo before-save SCO_Linha_Produto_Regras) exige o número real de colaboradores maior que zero. CLICKUP-12156.</description>
+        <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &apos;SCO&apos;,
+  SCO_E_ECOA__c,
+  BLANKVALUE(SCO_Colaboradores_Reais__c, 0) &lt;= 0
+)</errorConditionFormula>
+        <errorDisplayField>SCO_Colaboradores_Reais__c</errorDisplayField>
+        <errorMessage>Informe o número real de colaboradores do ECOA.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_ECOA_Exige_Duracao_E_Mensal</fullName>
+        <active>true</active>
+        <description>S Company: a linha do ECOA exige a duração do contrato (meses) e o valor mensal recorrente, ambos maiores que zero. Informativos; não entram no total. CLICKUP-12156.</description>
+        <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &apos;SCO&apos;,
+  SCO_E_ECOA__c,
+  OR(
+    BLANKVALUE(SCO_Duracao_Contrato_Meses__c, 0) &lt;= 0,
+    BLANKVALUE(SCO_Valor_Mensal_Recorrente__c, 0) &lt;= 0
+  )
+)</errorConditionFormula>
+        <errorMessage>Informe a duração do contrato e o valor mensal recorrente do ECOA.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Linha_Exige_Preco</fullName>
+        <active>true</active>
+        <description>S Company: a linha de produto da Oportunidade SCO exige preço de venda negociado maior que zero (o preço de lista do catálogo é R$ 0,00). CLICKUP-12156.</description>
+        <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &apos;SCO&apos;,
+  BLANKVALUE(UnitPrice, 0) &lt;= 0
+)</errorConditionFormula>
+        <errorDisplayField>UnitPrice</errorDisplayField>
+        <errorMessage>Informe o preço de venda negociado.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>SCO_Linha_Exige_Quantidade</fullName>
+        <active>true</active>
+        <description>S Company: a linha de produto da Oportunidade SCO exige quantidade mínima 1. CLICKUP-12156.</description>
+        <errorConditionFormula>AND(
+  Opportunity.RecordType.DeveloperName = &apos;SCO&apos;,
+  BLANKVALUE(Quantity, 0) &lt; 1
+)</errorConditionFormula>
+        <errorDisplayField>Quantity</errorDisplayField>
+        <errorMessage>Informe a quantidade (mínimo 1).</errorMessage>
+    </validationRules>
+</CustomObject>
