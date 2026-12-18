@@ -51,7 +51,9 @@ public without sharing class SCODistribuicaoLeadService {
     'Organico_Site',
     'Indicacao',
     'Evento_Webinar',
-    'Parceiro'
+    'Parceiro',
+    // Formulário do site/landing page (valor API = rótulo). Correção de 17/12/2026.
+    'Formulário'
   };
 
   /** Papel que recebe o aviso de contingência. */

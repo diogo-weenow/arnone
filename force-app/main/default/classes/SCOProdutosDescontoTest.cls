@@ -18,7 +18,7 @@ private class SCOProdutosDescontoTest {
   private static final String MSG_PRECO = 'Informe o preço de venda negociado.';
   private static final String MSG_COLAB = 'Informe o número real de colaboradores do ECOA.';
   private static final String MSG_DURACAO = 'Informe a duração do contrato e o valor mensal recorrente do ECOA.';
-  private static final String MSG_EMISSAO = 'O desconto precisa ser aprovado antes da emissão da proposta.';
+  private static final String MSG_EMISSAO = 'O maior desconto do ECOA (50% ou mais) precisa estar aprovado antes de emitir a proposta ou marcar como Ganho. Volte para "Proposta em Emissão" e ajuste o desconto da linha para reenviar à aprovação.';
   private static final String MSG_DESPESA = 'Informe o valor da despesa.';
   private static final String CATALOGO = 'Catálogo S.Company';
   private static final String CONTA = 'Conta SCO12156';
@@ -243,7 +243,8 @@ private class SCOProdutosDescontoTest {
 
   private static void assertErro(String erro, String esperado) {
     Assert.isNotNull(erro, 'Esperava o erro: ' + esperado);
-    Assert.isTrue(erro.contains(esperado), 'Mensagem esperada "' + esperado + '", veio: ' + erro);
+    // A plataforma devolve a mensagem da VR com entidades HTML (&quot;): compara o texto decodificado.
+    Assert.isTrue(erro.unescapeHtml4().contains(esperado), 'Mensagem esperada "' + esperado + '", veio: ' + erro);
   }
 
   /** O Executivo (dono) salva a linha; o flow submete em nome dele. */
@@ -521,7 +522,11 @@ private class SCOProdutosDescontoTest {
 
   // ============================================================ T10–T12 Oportunidade
 
-  /** T10. Proposta Emitida com Pendente ou Rejeitado é barrada; com Aprovado ou Não necessária salva. */
+  /**
+   * T10. Proposta Emitida com Pendente é barrada (inclusive na criação); com Aprovado ou Não necessária
+   * salva. Correção de 17/12/2026: o status Rejeitado sozinho (sem ECOA >= 50%) não barra mais; quem
+   * governa é a comparação maior desconto x desconto aprovado (rejeição com ECOA em d04).
+   */
   @IsTest
   static void t10EmissaoExigeDescontoAprovado() {
     Id exec = persona('Executivo').Id;
@@ -545,10 +550,278 @@ private class SCOProdutosDescontoTest {
     Test.stopTest();
 
     assertErro(ePend, MSG_EMISSAO);
-    assertErro(eRej, MSG_EMISSAO);
+    Assert.isNull(eRej, 'Rejeitado sem ECOA >= 50% emite (a comparação governa): ' + eRej);
     assertErro(eNova, MSG_EMISSAO);
     Assert.isNull(eApr, 'Aprovado emite: ' + eApr);
     Assert.isNull(eNao, 'Não necessária emite: ' + eNao);
+  }
+
+  // ============================================================ d01–d10 correção de 17/12/2026
+  // VR SCO_Emissao_Exige_Desconto_Aprovado: em Proposta Emitida ou Ganho, o maior desconto do ECOA
+  // (>= 50%) precisa ser <= SCO_Desconto_Aprovado__c e o status não pode estar Pendente.
+
+  /** Oportunidade SCO do Executivo em "Proposta em Emissão". */
+  private static Opportunity oppEmEmissao() {
+    Opportunity o = novaOppSco('Proposta em Emissão', persona('Executivo').Id);
+    insert as system o;
+    return o;
+  }
+
+  /** Muda a etapa; para Ganho marca as duas caixas de anexo (VR SCO_Ganho_Exige_Anexos). */
+  private static String mudarEtapa(Id oppId, String etapa) {
+    Opportunity o = new Opportunity(Id = oppId, StageName = etapa);
+    if (etapa == 'Ganho') {
+      o.SCO_Documento_Assinado_Anexado__c = true;
+      o.SCO_Proposta_Comercial_Anexada__c = true;
+    }
+    return erroAoAtualizar(o);
+  }
+
+  /** O Executivo (quem submeteu) faz o recall do item pendente. */
+  private static void recallComoExecutivo(Id oppId) {
+    Id item = [
+      SELECT Id
+      FROM ProcessInstanceWorkitem
+      WHERE ProcessInstance.TargetObjectId = :oppId
+      WITH SYSTEM_MODE
+      LIMIT 1
+    ].Id;
+    System.runAs(persona('Executivo')) {
+      Approval.ProcessWorkitemRequest req = new Approval.ProcessWorkitemRequest();
+      req.setWorkitemId(item);
+      req.setAction('Removed');
+      req.setComments('recall teste desconto');
+      Approval.ProcessResult res = Approval.process(req);
+      Assert.isTrue(res.isSuccess(), 'O Executivo deve conseguir fazer o recall: ' + res.getErrors());
+    }
+  }
+
+  /** d01. ECOA a 49,99% -> Não necessária; Emitida e Ganho passam (limiar: abaixo de 50%). */
+  @IsTest
+  static void d01Ecoa4999EmiteEGanha() {
+    Opportunity o = oppEmEmissao();
+    inserirComoExecutivo(linhaEcoa(o.Id, 80, 49.99));
+
+    Test.startTest();
+    String eEmitida = mudarEtapa(o.Id, 'Proposta Emitida');
+    String eGanho = mudarEtapa(o.Id, 'Ganho');
+    Test.stopTest();
+
+    Opportunity depois = recarregar(o.Id);
+    Assert.areEqual(49.99, depois.SCO_Maior_Desconto_ECOA__c, 'Roll-up 49,99.');
+    Assert.areEqual(NAO_NECESSARIA, depois.SCO_Status_Aprovacao_Desconto__c, '49,99% não exige aprovação.');
+    Assert.isNull(eEmitida, '49,99% emite: ' + eEmitida);
+    Assert.isNull(eGanho, '49,99% ganha: ' + eGanho);
+    Assert.areEqual('Ganho', depois.StageName);
+  }
+
+  /** d02. ECOA a 50% (limiar), status Pendente -> Emitida barrada com a mensagem exata. */
+  @IsTest
+  static void d02Ecoa50PendenteBarraEmissao() {
+    Opportunity o = oppEmEmissao();
+    inserirComoExecutivo(linhaEcoa(o.Id, 80, 50));
+
+    Test.startTest();
+    String erro = mudarEtapa(o.Id, 'Proposta Emitida');
+    Test.stopTest();
+
+    Assert.areEqual(PENDENTE, recarregar(o.Id).SCO_Status_Aprovacao_Desconto__c, '50% exige aprovação.');
+    assertErro(erro, MSG_EMISSAO);
+    Assert.areEqual('Proposta em Emissão', recarregar(o.Id).StageName, 'Etapa inalterada.');
+  }
+
+  /** d03. ECOA a 50%, submetida e recall -> Não necessária; Emitida e Ganho continuam barradas. */
+  @IsTest
+  static void d03RecallNaoLiberaEmissaoNemGanho() {
+    Opportunity o = oppEmEmissao();
+    inserirComoExecutivo(linhaEcoa(o.Id, 80, 50));
+
+    Test.startTest();
+    recallComoExecutivo(o.Id);
+    Opportunity aposRecall = recarregar(o.Id);
+    String eEmitida = mudarEtapa(o.Id, 'Proposta Emitida');
+    String eGanho = mudarEtapa(o.Id, 'Ganho');
+    Test.stopTest();
+
+    Assert.areEqual(NAO_NECESSARIA, aposRecall.SCO_Status_Aprovacao_Desconto__c, 'Recall grava Não necessária.');
+    Assert.areEqual(0, pendentes(o.Id), 'Nada pendente após o recall.');
+    assertErro(eEmitida, MSG_EMISSAO);
+    assertErro(eGanho, MSG_EMISSAO);
+  }
+
+  /** d04. ECOA a 60% rejeitada -> Ganho direto a partir de "Proposta em Emissão" barrado. */
+  @IsTest
+  static void d04RejeitadaGanhoDiretoBarrado() {
+    Opportunity o = oppEmEmissao();
+    inserirComoExecutivo(linhaEcoa(o.Id, 80, 60));
+
+    Test.startTest();
+    decidirComoDiretora(o.Id, 'Reject');
+    String eGanho = mudarEtapa(o.Id, 'Ganho');
+    Test.stopTest();
+
+    Assert.areEqual(REJEITADO, recarregar(o.Id).SCO_Status_Aprovacao_Desconto__c);
+    assertErro(eGanho, MSG_EMISSAO);
+    Assert.areEqual('Proposta em Emissão', recarregar(o.Id).StageName, 'Etapa inalterada.');
+  }
+
+  /** d05. ECOA a 60% aprovada -> Emitida passa -> Ganho passa. */
+  @IsTest
+  static void d05AprovadaEmiteEGanha() {
+    Opportunity o = oppEmEmissao();
+    inserirComoExecutivo(linhaEcoa(o.Id, 80, 60));
+
+    Test.startTest();
+    decidirComoDiretora(o.Id, 'Approve');
+    String eEmitida = mudarEtapa(o.Id, 'Proposta Emitida');
+    String eGanho = mudarEtapa(o.Id, 'Ganho');
+    Test.stopTest();
+
+    Opportunity depois = recarregar(o.Id);
+    Assert.areEqual(60, depois.SCO_Desconto_Aprovado__c, 'Aprovado a 60%.');
+    Assert.isNull(eEmitida, 'Aprovada emite: ' + eEmitida);
+    Assert.isNull(eGanho, 'Aprovada ganha: ' + eGanho);
+    Assert.areEqual('Ganho', depois.StageName);
+  }
+
+  /** d06. Aprovada a 60%, linha baixada a 55% -> Emitida passa. */
+  @IsTest
+  static void d06AprovadaReduzidaEmite() {
+    Opportunity o = oppEmEmissao();
+    OpportunityLineItem l = linhaEcoa(o.Id, 80, 60);
+    inserirComoExecutivo(l);
+
+    Test.startTest();
+    decidirComoDiretora(o.Id, 'Approve');
+    atualizarComoExecutivo(new OpportunityLineItem(Id = l.Id, Discount = 55));
+    String eEmitida = mudarEtapa(o.Id, 'Proposta Emitida');
+    Test.stopTest();
+
+    Opportunity depois = recarregar(o.Id);
+    Assert.areEqual(55, depois.SCO_Maior_Desconto_ECOA__c);
+    Assert.areEqual(APROVADO, depois.SCO_Status_Aprovacao_Desconto__c);
+    Assert.isNull(eEmitida, '55% <= 60% aprovado emite: ' + eEmitida);
+  }
+
+  /** d07. Aprovada a 60%, Opp em Emitida, linha a 70% -> o update da linha falha com a mensagem. */
+  @IsTest
+  static void d07EmitidaSubirLinhaFalha() {
+    Opportunity o = oppEmEmissao();
+    OpportunityLineItem l = linhaEcoa(o.Id, 80, 60);
+    inserirComoExecutivo(l);
+    decidirComoDiretora(o.Id, 'Approve');
+    Assert.isNull(mudarEtapa(o.Id, 'Proposta Emitida'), 'Pré-condição: Emitida com 60% aprovado.');
+
+    Test.startTest();
+    String erro;
+    System.runAs(persona('Executivo')) {
+      try {
+        update new OpportunityLineItem(Id = l.Id, Discount = 70);
+      } catch (DmlException e) {
+        erro = e.getMessage();
+      }
+    }
+    Test.stopTest();
+
+    assertErro(erro, MSG_EMISSAO);
+    Assert.areEqual(60, recarregarLinha(l.Id).Discount, 'Linha inalterada.');
+    Opportunity depois = recarregar(o.Id);
+    Assert.areEqual('Proposta Emitida', depois.StageName);
+    Assert.areEqual(60, depois.SCO_Maior_Desconto_ECOA__c, 'Roll-up inalterado.');
+  }
+
+  /** d08. Aprovada a 60%, linha a 70% em "Proposta em Emissão" -> Pendente -> Emitida barrada. */
+  @IsTest
+  static void d08EmEmissaoSubirLinhaReenviaEBarra() {
+    Opportunity o = oppEmEmissao();
+    OpportunityLineItem l = linhaEcoa(o.Id, 80, 60);
+    inserirComoExecutivo(l);
+
+    Test.startTest();
+    decidirComoDiretora(o.Id, 'Approve');
+    atualizarComoExecutivo(new OpportunityLineItem(Id = l.Id, Discount = 70));
+    Opportunity reenviada = recarregar(o.Id);
+    String eEmitida = mudarEtapa(o.Id, 'Proposta Emitida');
+    Test.stopTest();
+
+    Assert.areEqual(PENDENTE, reenviada.SCO_Status_Aprovacao_Desconto__c, '70% acima do aprovado reenvia.');
+    assertErro(eEmitida, MSG_EMISSAO);
+  }
+
+  /** d09. Oportunidade SOL com status Pendente em Ganho: a VR da S Company não se aplica. */
+  @IsTest
+  static void d09SolGanhoNaoAfetada() {
+    Opportunity sol = new Opportunity(
+      RecordTypeId = rtOpp('SOL'),
+      Name = 'Opp SOL desconto',
+      AccountId = contaId(),
+      CloseDate = Date.today().addDays(60),
+      StageName = 'Diagnóstico',
+      SOL_Apresentacao_Realizada__c = true,
+      SOL_Data_Apresentacao__c = Date.today(),
+      SOL_Resultado_Apresentacao__c = 'Sucesso',
+      SCO_Status_Aprovacao_Desconto__c = PENDENTE
+    );
+    insert as system sol;
+
+    Test.startTest();
+    String erro = erroAoAtualizar(new Opportunity(Id = sol.Id, StageName = 'Ganho'));
+    Test.stopTest();
+
+    Assert.isNull(erro, 'SOL em Ganho não é afetada pela VR da S Company: ' + erro);
+    Assert.areEqual('Ganho', recarregar(sol.Id).StageName);
+  }
+
+  /** d10. Volume: 200 Oportunidades SCO com ECOA a 40% -> Emitida num DML, sem erro. */
+  @IsTest
+  static void d10Volume200Emitidas() {
+    Id exec = persona('Executivo').Id;
+    List<Opportunity> opps = new List<Opportunity>();
+    for (Integer i = 0; i < 200; i++) {
+      opps.add(novaOppSco('Proposta em Emissão', exec));
+    }
+    insert as system opps;
+    Id pbeEcoa = entrada(ECOA);
+    List<OpportunityLineItem> linhas = new List<OpportunityLineItem>();
+    for (Opportunity o : opps) {
+      linhas.add(
+        new OpportunityLineItem(
+          OpportunityId = o.Id,
+          PricebookEntryId = pbeEcoa,
+          Quantity = 1,
+          UnitPrice = 10,
+          Discount = 40,
+          SCO_Colaboradores_Reais__c = 150,
+          SCO_Duracao_Contrato_Meses__c = 12,
+          SCO_Valor_Mensal_Recorrente__c = 100
+        )
+      );
+    }
+    insert as system linhas;
+
+    List<Opportunity> emitir = new List<Opportunity>();
+    for (Opportunity o : opps) {
+      emitir.add(new Opportunity(Id = o.Id, StageName = 'Proposta Emitida'));
+    }
+
+    Test.startTest();
+    List<Database.SaveResult> rs = Database.update(emitir, false, AccessLevel.SYSTEM_MODE);
+    Test.stopTest();
+
+    for (Database.SaveResult r : rs) {
+      Assert.isTrue(r.isSuccess(), '40% emite em volume: ' + r.getErrors());
+    }
+    Set<Id> ids = new Map<Id, Opportunity>(opps).keySet();
+    Assert.areEqual(
+      200,
+      [
+        SELECT COUNT()
+        FROM Opportunity
+        WHERE Id IN :ids AND StageName = 'Proposta Emitida' AND SCO_Maior_Desconto_ECOA__c = 40
+        WITH SYSTEM_MODE
+      ],
+      '200 Oportunidades emitidas com 40%.'
+    );
   }
 
   /** T11. Despesa inclusa exige valor; base para comissão = Amount - despesa. */

@@ -2,16 +2,21 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>SCO_Emissao_Exige_Desconto_Aprovado</fullName>
     <active>true</active>
-    <description>S Company: não pode entrar em &quot;Proposta Emitida&quot; com o desconto do ECOA pendente ou rejeitado. CLICKUP-12156.</description>
+    <description>S Company: em Proposta Emitida ou Ganho, o maior desconto do ECOA (&gt;= 50%) precisa ser &lt;= SCO_Desconto_Aprovado__c e a aprovação não pode estar Pendente. Fecha o recall (Não necessária) e o salto direto para Ganho. CLICKUP-12156, correção 17/12/2026.</description>
     <errorConditionFormula>AND(
   $RecordType.DeveloperName = &apos;SCO&apos;,
-  ISPICKVAL(StageName, &apos;Proposta Emitida&apos;),
-  OR(ISNEW(), ISCHANGED(StageName)),
+  OR(
+    ISPICKVAL(StageName, &apos;Proposta Emitida&apos;),
+    ISPICKVAL(StageName, &apos;Ganho&apos;)
+  ),
   OR(
     ISPICKVAL(SCO_Status_Aprovacao_Desconto__c, &apos;Pendente&apos;),
-    ISPICKVAL(SCO_Status_Aprovacao_Desconto__c, &apos;Rejeitado&apos;)
+    AND(
+      BLANKVALUE(SCO_Maior_Desconto_ECOA__c, 0) &gt;= 0.5,
+      BLANKVALUE(SCO_Maior_Desconto_ECOA__c, 0) &gt; BLANKVALUE(SCO_Desconto_Aprovado__c, 0)
+    )
   )
 )</errorConditionFormula>
     <errorDisplayField>StageName</errorDisplayField>
-    <errorMessage>O desconto precisa ser aprovado antes da emissão da proposta.</errorMessage>
+    <errorMessage>O maior desconto do ECOA (50% ou mais) precisa estar aprovado antes de emitir a proposta ou marcar como Ganho. Volte para &quot;Proposta em Emissão&quot; e ajuste o desconto da linha para reenviar à aprovação.</errorMessage>
 </ValidationRule>
