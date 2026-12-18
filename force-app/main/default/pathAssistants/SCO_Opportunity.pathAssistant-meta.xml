@@ -7,7 +7,7 @@
     <pathAssistantSteps>
         <fieldNames>SCO_Documento_Assinado_Anexado__c</fieldNames>
         <fieldNames>SCO_Proposta_Comercial_Anexada__c</fieldNames>
-        <info>&lt;p&gt;Anexe o documento assinado e a proposta comercial e classifique cada arquivo em Editar detalhes.&lt;/p&gt;</info>
+        <info>&lt;p&gt;Use a ação Anexar documento para subir o documento assinado e a proposta comercial, escolhendo o tipo de cada um.&lt;/p&gt;</info>
         <picklistValueName>Ganho</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>

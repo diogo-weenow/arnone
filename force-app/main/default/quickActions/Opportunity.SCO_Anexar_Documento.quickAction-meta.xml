@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>CLICKUP-12148 ajuste: anexa arquivo já classificado (Tipo do documento). Dynamic Actions da FlexiPage Opportunity_SCO.</description>
+    <flowDefinition>SCO_Oportunidade_Anexar_Documento</flowDefinition>
+    <label>Anexar documento</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>

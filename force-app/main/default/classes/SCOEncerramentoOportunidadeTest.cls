@@ -13,7 +13,7 @@
  */
 @IsTest
 private class SCOEncerramentoOportunidadeTest {
-  private static final String MSG_GANHO = 'Anexe o documento assinado e a proposta comercial para marcar como Ganho.';
+  private static final String MSG_GANHO = 'Anexe o documento assinado e a proposta comercial pela ação Anexar documento para marcar como Ganho.';
   private static final String MSG_PERDIDO = 'Informe o fato gerador e o motivo da perda.';
   private static final String MSG_OUTROS = 'Descreva a perda na observação.';
   private static final String MSG_SO_EM_PERDIDO = 'Os dados da perda só podem ser preenchidos na etapa Perdido.';

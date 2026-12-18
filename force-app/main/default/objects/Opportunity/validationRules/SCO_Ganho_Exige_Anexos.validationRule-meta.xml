@@ -12,5 +12,5 @@
     NOT(SCO_Proposta_Comercial_Anexada__c)
   )
 )</errorConditionFormula>
-    <errorMessage>Anexe o documento assinado e a proposta comercial para marcar como Ganho.</errorMessage>
+    <errorMessage>Anexe o documento assinado e a proposta comercial pela ação Anexar documento para marcar como Ganho.</errorMessage>
 </ValidationRule>
